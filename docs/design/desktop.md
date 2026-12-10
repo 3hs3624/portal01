@@ -61,3 +61,8 @@ HostBridge 분리, 네이티브 파일/SQLite 작업공간, 계정별 보안 키
 ## 차트·일정 위젯 (2026-12-10)
 
 동일한portable-widgets JS/CSS와본문데이터원형을웹/설치형에포함합니다. 설치형smoke의protocol자산검사에두파일을추가합니다. fixture브라우저편집/PNG저장과OS별전체인증/파일업무검수는구분하며실제OS결과는실행이력에남깁니다.
+
+
+## 2026-12-10 Claude 캡처 비교: 위젯 데이터 탭과 표시·작업 메뉴
+
+웹과 Electron은 동일한 portable-widgets.js/CSS를 사용한다. 데이터 탭·기준선·표시 설정·작업 메뉴를 공통 반영한다. PNG 클립보드는 OS/권한 의존이며 실패 시 PNG 저장을 안내한다. 이번 로컬 Chromium fixture 검증은 설치 파일의 실제 단말 검증을 대신하지 않는다.

@@ -85,7 +85,7 @@
 | apps/markdown/folder-model.js | descendants, validate |
 | apps/markdown/knowledge.js | openDocumentLink, references, renderDocumentChoices, renderKnowledge |
 | apps/markdown/page-actions.js | close, commentLock, copy, drawMenu, insert, insertStudioPage, item, notify, open, openComments, pageURL, place, promote, render, show, syncComments, valid |
-| apps/markdown/portable-widgets.js | chart, csv, date, download, edit, exportHTML, paste, png, render, resize, table, token, validate |
+| apps/markdown/portable-widgets.js | chart, controls, csv, date, download, edit, exportHTML, paste, png, pngBlob, render, resize, table, token, validate |
 | apps/markdown/rich-editor.js | codeText, flushSourcePreview, onPreviewInput, previewCommand, previewHasFocus, previewMarkdown, syncPreviewEditable |
 | apps/markdown/rich-v2.js | activeRichBlock, cloneRichBlock, engineRoot, ensureRichEditor, flushSourcePreview, focusRichEditor, indentRichBlock, moveRichBlock, mutateRichBlocks, onPreviewInput, previewCommand, previewHasFocus, previewMarkdown, renderRichDocument, richBlockAt, richBlockRect, richBlocks, richEngineActive, richExportHTML, richSanitize, richSiblingBlocks, richTopBlocks, serializeRichNode, signature, syncPreviewEditable, updateSelectionBubble, visit |
 | apps/markdown/scroll-sync.js | applyDocumentViewOptions, defaultDocumentViewOptions, saveDocumentViewOptions, syncEditorScroll, updateScrollOptions |

@@ -15,3 +15,8 @@
 E01-2 OS 실제 사용자 업무 smoke는 미완료입니다. E03~E12는 기존 계획의 미착수 항목입니다. 설치형 실제 WBS/인증/파일 전체 업무 검증(E04), SQLite(E08), 정식 서명·업데이트(E09)를 이번 CI 작업의 성과로 합치지 않습니다.
 
 Google Drive 관리본: https://docs.google.com/document/d/1MlDTmo4AN__Z8k1PZyX6ml3ETsbDXIhT8VjlUxfmCsA/edit (Portal 폴더, 기존 이력에 후속 실행을 추가).
+
+
+## 2026-12-10 Claude 캡처 비교: 위젯 데이터 탭과 표시·작업 메뉴
+
+[위젯 비교 개선 실행 기록](executions/2026-12-10-widget-comparison.md): 원본/보조 탭, lim 기준선, 메뉴·복사·표시 설정 구현. 실행 결과와 미검증 범위는 해당 기록을 기준으로 한다.

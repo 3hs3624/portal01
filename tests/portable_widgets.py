@@ -29,6 +29,37 @@ def run(base):
   exported=js('richExportHTML()');assert '<svg' in exported and '2026-01-01' in exported and 'portable-widget-actions' not in exported
   with page.expect_download() as download:widget.get_by_role('button',name='PNG 저장').click()
   png=download.value.path();assert Path(png).read_bytes().startswith(b'\x89PNG')
+  # Claude comparison: auxiliary datasets drive the actual chart, not a screenshot.
+  widget.get_by_role('button',name='데이터·이미지 편집').click()
+  dialog.get_by_label('차트 종류',exact=True).select_option('bar')
+  dialog.get_by_label('부제',exact=True).fill('합성 검증 자료')
+  dialog.get_by_label('하단 설명',exact=True).fill('기준선과 원본을 함께 저장')
+  dialog.get_by_label('위젯 글꼴',exact=True).select_option('Georgia')
+  dialog.get_by_label('막대 값 표시',exact=True).check()
+  dialog.get_by_label('보조 데이터 탭 (JSON 객체, lim은 기준선)',exact=True).fill('{"lim":[{"SLUG":"warn","LEVEL":5,"LABEL":"5%p"},{"SLUG":"crit","LEVEL":10,"LABEL":"10%p"}],"rep":[{"NOTE":"합성 보조 자료"}]}')
+  dialog.get_by_role('button',name='적용',exact=True).click()
+  expect(widget.locator('svg [data-threshold]')).to_have_count(2)
+  expect(widget.locator('svg')).to_contain_text('10%p');expect(widget.locator('svg')).to_contain_text('합성 검증 자료')
+  widget.click(button='right');menu=widget.get_by_role('menu');expect(menu).to_be_visible()
+  menu.get_by_role('menuitem',name='데이터 보기',exact=True).click()
+  widget.get_by_role('tab',name='lim',exact=True).click();expect(widget.locator('tbody tr')).to_have_count(2)
+  expect(widget).to_contain_text('행 2개');widget.locator('tbody tr').first.click();expect(widget.locator('tbody tr').first).to_have_attribute('aria-selected','true')
+  widget.get_by_role('tab',name='lim',exact=True).press('ArrowRight');expect(widget.get_by_role('tab',name='rep',exact=True)).to_be_focused();expect(widget).to_contain_text('합성 보조 자료')
+  widget.get_by_role('button',name='데이터 닫기',exact=True).click();expect(widget.get_by_role('tab',name='rows',exact=True)).not_to_be_visible()
+  widget.get_by_role('button',name='위젯 메뉴',exact=True).click();menu.press('Escape');expect(menu).not_to_be_visible()
+  # Test clipboard success and permission failure independently from OS permissions.
+  js('()=>{Object.defineProperty(navigator,"clipboard",{configurable:true,value:{write:async(items)=>{window.__copied=await items[0].getType("image/png");}}});}')
+  widget.get_by_role('button',name='이미지로 복사',exact=True).click();expect(widget.get_by_role('status')).to_contain_text('복사했습니다');assert js('window.__copied.type')=='image/png'
+  js('()=>{navigator.clipboard.write=async()=>{throw Error("permission denied")}}')
+  widget.get_by_role('button',name='이미지로 복사',exact=True).click();expect(widget.get_by_role('status')).to_contain_text('복사하지 못했습니다')
+  widget.get_by_role('button',name='위젯 메뉴',exact=True).click();menu.get_by_role('menuitem',name='댓글 달기',exact=True).click();expect(dialog).to_contain_text('블록 댓글');dialog.get_by_role('button',name='닫기',exact=True).click()
+  widget.get_by_role('button',name='위젯 메뉴',exact=True).click();menu.get_by_role('menuitem',name='반응 추가',exact=True).click();dialog.get_by_role('button',name='👍',exact=True).click();expect(widget.locator('.portable-reactions')).to_contain_text('👍')
+  reset(js('currentDoc().content'));expect(widget.locator('.portable-reactions')).to_contain_text('👍');expect(widget.locator('svg [data-threshold]')).to_have_count(2)
+  widget.click(button='right');menu.get_by_role('menuitem',name='데이터 보기',exact=True).click();widget.get_by_role('tab',name='lim',exact=True).click();page.screenshot(path=str(ROOT/'work/portable-lim-comparison.png'),full_page=True)
+  exported=js('richExportHTML()');assert '5%p' in exported and '합성 보조 자료' in exported and 'portable-context' not in exported and 'portable-menu-trigger' not in exported
+  widget.get_by_role('button',name='위젯 메뉴',exact=True).click();menu.get_by_role('menuitem',name='차트 삭제',exact=True).click();expect(widget).to_have_count(0);f.get_by_role('button',name='되돌리기',exact=True).click();expect(widget).to_have_count(1);expect(widget.locator('svg [data-threshold]')).to_have_count(2)
+  assert js('(()=>{try{StudioPortableWidgets.validate({...StudioPortableWidgets.empty(),datasets:{lim:[{LEVEL:"invalid"}]}});return false}catch{return true}})()')
+  assert js('(()=>{try{StudioPortableWidgets.validate({...StudioPortableWidgets.empty(),datasets:{rows:[]}});return false}catch{return true}})()')
   before=widget.bounding_box()['width'];widget.get_by_role('button',name='폭 줄이기').click();assert widget.bounding_box()['width']<before
   assert js('JSON.parse(decodeURIComponent(document.querySelector("[data-studio-widget=portable-chart]").dataset.studioData)).width')==90
   widget.get_by_role('button',name='데이터·이미지 편집').click();dialog.get_by_label('차트 종류',exact=True).select_option('timeline');dialog.get_by_label('데이터 (CSV·TSV 또는 JSON)',exact=True).fill('작업,시작,종료\n설계 예시,2026-01-01,2026-01-05\n점검 예시,2026-01-06,2026-01-06\n완료 예시,2026-01-10,2026-01-10')
@@ -40,7 +71,7 @@ def run(base):
   page.screenshot(path=str(ROOT/'work/portable-timeline.png'),full_page=True)
   # Read-only mode has no data/width write controls, but data remains inspectable.
   js('()=>{RICH.editor.setEditable(false);document.dispatchEvent(new Event("studio:editability-changed"));}')
-  expect(widget.get_by_role('button',name='데이터·이미지 편집')).to_have_count(0);expect(widget.locator('summary')).to_be_visible()
+  expect(widget.get_by_role('button',name='데이터·이미지 편집')).to_have_count(0);expect(widget.locator('summary')).to_be_visible();widget.click(button='right');expect(widget.get_by_role('menuitem',name='차트 삭제',exact=True)).to_have_count(0);expect(widget.get_by_role('menuitem',name='댓글 달기',exact=True)).to_have_count(0);widget.get_by_role('menu').press('Escape')
   js('()=>{RICH.editor.setEditable(true);document.dispatchEvent(new Event("studio:editability-changed"));}')
   reset('```text\n[embed: node/code-example]\n```');expect(widget).to_have_count(0)
   reset('붙여넣기');js('()=>{const dt=new DataTransfer();dt.setData("text/plain","앞 문단\\n\\n[embed: node/pasted-123]\\n\\n뒷 문단");RICH.editor.commands.focus("end");RICH.editor.view.dom.dispatchEvent(new ClipboardEvent("paste",{clipboardData:dt,bubbles:true,cancelable:true}));}')

@@ -526,7 +526,7 @@
 | apps/markdown/folder-model.js | descendants, validate | 해당 소스의 생성 로직 참조 |
 | apps/markdown/knowledge.js | openDocumentLink, references, renderDocumentChoices, renderKnowledge | 해당 소스의 생성 로직 참조 |
 | apps/markdown/page-actions.js | close, commentLock, copy, drawMenu, insert, insertStudioPage, item, notify, open, openComments, pageURL, place, promote, render, show, syncComments, valid | ← 페이지 메뉴, ↗ 다음에서 열기, ↗ 링크 복사, ▣ 댓글 |
-| apps/markdown/portable-widgets.js | chart, csv, date, download, edit, exportHTML, paste, png, render, resize, table, token, validate | 해당 소스의 생성 로직 참조 |
+| apps/markdown/portable-widgets.js | chart, controls, csv, date, download, edit, exportHTML, paste, png, pngBlob, render, resize, table, token, validate | 해당 소스의 생성 로직 참조 |
 | apps/markdown/rich-editor.js | codeText, flushSourcePreview, onPreviewInput, previewCommand, previewHasFocus, previewMarkdown, syncPreviewEditable | 해당 소스의 생성 로직 참조 |
 | apps/markdown/rich-v2.js | activeRichBlock, cloneRichBlock, engineRoot, ensureRichEditor, flushSourcePreview, focusRichEditor, indentRichBlock, moveRichBlock, mutateRichBlocks, onPreviewInput, previewCommand, previewHasFocus, previewMarkdown, renderRichDocument, richBlockAt, richBlockRect, richBlocks, richEngineActive, richExportHTML, richSanitize, richSiblingBlocks, richTopBlocks, serializeRichNode, signature, syncPreviewEditable, updateSelectionBubble, visit | 해당 소스의 생성 로직 참조 |
 | apps/markdown/scroll-sync.js | applyDocumentViewOptions, defaultDocumentViewOptions, saveDocumentViewOptions, syncEditorScroll, updateScrollOptions | 해당 소스의 생성 로직 참조 |

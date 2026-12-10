@@ -5,10 +5,11 @@
   "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
   "source": "manual-content.json",
   "articles": 36,
-  "sections": 117,
+  "sections": 118,
   "body_readback_matches": true,
   "native_heading_counts_verified": true,
   "updated_kst": "2026-12-10",
   "new_article_readback_verified": true,
-  "update_mode": "Preserve existing manual, append the portable widget guide; previous body_readback_matches refers to initial publication."
+  "update_mode": "Preserve prior manual and widget guide; append dataset tabs/threshold/display/menu instructions (2026-12-10). Initial body_readback_matches refers to initial publication.",
+  "widget_comparison_readback_verified": true
 }
