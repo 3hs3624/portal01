@@ -434,6 +434,7 @@
 | file | 파일 | 미디어 |
 | image | 이미지 | 미디어 |
 | link | 링크 | 미디어 |
+| portable-chart | 차트·일정 위젯 | 미디어 |
 | video | 동영상 | 미디어 |
 | color-studioBackground-blue | 파란색 배경 | 배경 색상 |
 | color-studioBackground-brown | 갈색 배경 | 배경 색상 |
@@ -525,6 +526,7 @@
 | apps/markdown/folder-model.js | descendants, validate | 해당 소스의 생성 로직 참조 |
 | apps/markdown/knowledge.js | openDocumentLink, references, renderDocumentChoices, renderKnowledge | 해당 소스의 생성 로직 참조 |
 | apps/markdown/page-actions.js | close, commentLock, copy, drawMenu, insert, insertStudioPage, item, notify, open, openComments, pageURL, place, promote, render, show, syncComments, valid | ← 페이지 메뉴, ↗ 다음에서 열기, ↗ 링크 복사, ▣ 댓글 |
+| apps/markdown/portable-widgets.js | chart, csv, date, download, edit, exportHTML, paste, png, render, resize, table, token, validate | 해당 소스의 생성 로직 참조 |
 | apps/markdown/rich-editor.js | codeText, flushSourcePreview, onPreviewInput, previewCommand, previewHasFocus, previewMarkdown, syncPreviewEditable | 해당 소스의 생성 로직 참조 |
 | apps/markdown/rich-v2.js | activeRichBlock, cloneRichBlock, engineRoot, ensureRichEditor, flushSourcePreview, focusRichEditor, indentRichBlock, moveRichBlock, mutateRichBlocks, onPreviewInput, previewCommand, previewHasFocus, previewMarkdown, renderRichDocument, richBlockAt, richBlockRect, richBlocks, richEngineActive, richExportHTML, richSanitize, richSiblingBlocks, richTopBlocks, serializeRichNode, signature, syncPreviewEditable, updateSelectionBubble, visit | 해당 소스의 생성 로직 참조 |
 | apps/markdown/scroll-sync.js | applyDocumentViewOptions, defaultDocumentViewOptions, saveDocumentViewOptions, syncEditorScroll, updateScrollOptions | 해당 소스의 생성 로직 참조 |
@@ -562,4 +564,4 @@
 | apps/projects/index.html (inline) | applyTheme, checkStore, closeForm, countStores, deleteProject, deleteStore, download, fileExists, fillWindow, filtered, getTemplate, init, legacyBackup, listMetas, load, loadExcel, metaFor, newId, noticeHTML, openConnect, openDashboard, openForm, openImport, openWindow, portalActivateCloudStore, readForm, readJSON, readProject, reconnect, relinkStore, render, renderAll, renderImport, renderStoreBox, renderStoreTab, rootOf, runImport, selectStore, setTab, showBlocked, snapDir, snapFile, status, storeErr, submitForm, unlinkStore, winFeatures, writeFile, writeMeta, writeProject | 해당 소스의 생성 로직 참조 |
 | apps/projects/index.html#dash-tpl (inline) | addLoaded, agg, applyCellEdit, applySaved, applyStaged, applyTheme, bindCal, bindCompare, bindGantt, bindGuide, bindProj, bindStatic, bindVersions, bindWBS, boot, buildDocument, buildImport, buildWorkbook, changed, closeConflict, closeLoad, closeSamplePop, closeSave, commitExt, compareSources, compute, confirmHTML, conflictForce, conflictReload, cv, diffStates, diffTable, doDelete, doSave, downloadHTML, downloadJSON, exitExt, exitPreview, exportXlsx, findNode, findTask, flatTasks, gapState, gotoTask, hostInfo, hostNotify, keepFocus, leafCalc, leavesOf, listSnapFolder, loadExcel, loadFolderList, loadPicked, lockBasic, makeCal, move, normalize, offerFile, openConflict, openLoad, openSamplePop, openSave, parentArr, parseWorkbook, preservedBytes, readFile, readSnapFile, recompute, regroup, renderAll, renderBanner, renderCal, renderCompare, renderDashboard, renderDiff, renderGantt, renderImport, renderLoad, renderLoc, renderPreview, renderProj, renderSample, renderSaveTargets, renderSavebox, renderStoreChip, renderVersions, renderWBS, restoreVersion, rollup, rowHTML, safeJSON, savedTask, scrollToBase, setDepth, setSub, setView, snapFileName, storeInfo, storeSave, storeSnapList, summarize, syncBasicFromHost, taskPanelHTML, tipHTML, toDateStr, toPct, toPkg, toast, visibleRows | 해당 소스의 생성 로직 참조 |
 
-정적 컨트롤 합계: 316 / 블록 명령: 101 / 모듈: 71
+정적 컨트롤 합계: 316 / 블록 명령: 102 / 모듈: 72

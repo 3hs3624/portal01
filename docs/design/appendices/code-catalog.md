@@ -85,6 +85,7 @@
 | apps/markdown/folder-model.js | descendants, validate |
 | apps/markdown/knowledge.js | openDocumentLink, references, renderDocumentChoices, renderKnowledge |
 | apps/markdown/page-actions.js | close, commentLock, copy, drawMenu, insert, insertStudioPage, item, notify, open, openComments, pageURL, place, promote, render, show, syncComments, valid |
+| apps/markdown/portable-widgets.js | chart, csv, date, download, edit, exportHTML, paste, png, render, resize, table, token, validate |
 | apps/markdown/rich-editor.js | codeText, flushSourcePreview, onPreviewInput, previewCommand, previewHasFocus, previewMarkdown, syncPreviewEditable |
 | apps/markdown/rich-v2.js | activeRichBlock, cloneRichBlock, engineRoot, ensureRichEditor, flushSourcePreview, focusRichEditor, indentRichBlock, moveRichBlock, mutateRichBlocks, onPreviewInput, previewCommand, previewHasFocus, previewMarkdown, renderRichDocument, richBlockAt, richBlockRect, richBlocks, richEngineActive, richExportHTML, richSanitize, richSiblingBlocks, richTopBlocks, serializeRichNode, signature, syncPreviewEditable, updateSelectionBubble, visit |
 | apps/markdown/scroll-sync.js | applyDocumentViewOptions, defaultDocumentViewOptions, saveDocumentViewOptions, syncEditorScroll, updateScrollOptions |
@@ -178,6 +179,7 @@
 | file | 파일 | 미디어 | apps/markdown/block-widgets.js |
 | image | 이미지 | 미디어 | apps/markdown/block-ui.js |
 | link | 링크 | 미디어 | apps/markdown/block-ui.js |
+| portable-chart | 차트·일정 위젯 | 미디어 | apps/markdown/block-widgets.js |
 | video | 동영상 | 미디어 | apps/markdown/block-widgets.js |
 | color-studioBackground-blue | 파란색 배경 | 배경 색상 | apps/markdown/block-widgets.js |
 | color-studioBackground-brown | 갈색 배경 | 배경 색상 | apps/markdown/block-widgets.js |

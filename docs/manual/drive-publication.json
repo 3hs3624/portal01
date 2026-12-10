@@ -4,8 +4,11 @@
   "url": "https://docs.google.com/document/d/1imNUmqd-gGC9xTnjIWO1Dxiyqtx-MBf4VgFhHA52emk",
   "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
   "source": "manual-content.json",
-  "articles": 35,
-  "sections": 112,
+  "articles": 36,
+  "sections": 117,
   "body_readback_matches": true,
-  "native_heading_counts_verified": true
+  "native_heading_counts_verified": true,
+  "updated_kst": "2026-12-10",
+  "new_article_readback_verified": true,
+  "update_mode": "Preserve existing manual, append the portable widget guide; previous body_readback_matches refers to initial publication."
 }

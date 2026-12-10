@@ -4076,6 +4076,12 @@
       "source": "apps/markdown/block-ui.js"
     },
     {
+      "id": "portable-chart",
+      "label": "차트·일정 위젯",
+      "group": "미디어",
+      "source": "apps/markdown/block-widgets.js"
+    },
+    {
       "id": "video",
       "label": "동영상",
       "group": "미디어",
@@ -5145,6 +5151,25 @@
         "↗ 링크 복사",
         "▣ 댓글"
       ]
+    },
+    {
+      "source": "apps/markdown/portable-widgets.js",
+      "functions": [
+        "chart",
+        "csv",
+        "date",
+        "download",
+        "edit",
+        "exportHTML",
+        "paste",
+        "png",
+        "render",
+        "resize",
+        "table",
+        "token",
+        "validate"
+      ],
+      "dynamicLabels": []
     },
     {
       "source": "apps/markdown/rich-editor.js",

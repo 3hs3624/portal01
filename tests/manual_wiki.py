@@ -34,7 +34,7 @@ def run(base):
   page.locator('#manual-toc button').last.click();expect(page.locator('#manual-section-3')).to_be_focused()
   page.evaluate("()=>{navigator.clipboard.writeText=async()=>{throw Error('blocked')};}");page.get_by_role('button',name='이 문서 링크 복사').click();expect(page.locator('.manual-article-footer [role=status]')).to_contain_text('주소창')
   search.fill('<img src=x onerror=alert(1)>');expect(page.locator('#manual-results-status')).to_have_text('0개 문서');assert page.locator('#manual-view img').count()==0
-  page.get_by_role('button',name='검색 초기화').click();page.locator('#manual-category').select_option('Write Studio');expect(page.locator('#manual-results-status')).to_have_text('8개 문서')
+  page.get_by_role('button',name='검색 초기화').click();page.locator('#manual-category').select_option('Write Studio');expect(page.locator('#manual-results-status')).to_have_text(str(sum(a['group']=='Write Studio' for a in DATA['articles']))+'개 문서')
   page.locator('#manual-list a').first.focus();page.keyboard.press('Enter');expect(page.locator('#manual-article h1')).to_have_text('문서와 폴더, 검색 관리')
   page.locator('.manual-related').first.click();expect(page.locator('#manual-article h1')).to_have_text('Markdown·분할·문서 보기와 문서별 옵션')
   page.evaluate("location.hash='#home'");expect(page.locator('#manual-view')).to_be_hidden();page.locator('#manual-link').click();expect(page.locator('#manual-view')).to_be_visible()
@@ -49,7 +49,7 @@ def run(base):
   fail=browser.new_page();setup(fail);fail.route('**/manual-content.json*',lambda r:r.fulfill(status=503,body='offline'))
   fail.goto(base+'/portal01/#manual');expect(fail.get_by_role('button',name='다시 시도',exact=True)).to_be_visible();fail.unroute('**/manual-content.json*');fail.get_by_role('button',name='다시 시도',exact=True).click();expect(fail.locator('#manual-article')).to_be_visible()
   browser.close()
- print('PASS manual: 35 articles/112 sections, member/admin placement, search/filter, direct/related links, keyboard/TOC, copy failure, retry, navigation and mobile')
+ print('PASS manual: article corpus, member/admin placement, search/filter, direct/related links, keyboard/TOC, copy failure, retry, navigation and mobile')
 
 if __name__=='__main__':
  (ROOT/'work').mkdir(exist_ok=True)

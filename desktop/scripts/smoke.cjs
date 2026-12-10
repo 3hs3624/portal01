@@ -14,7 +14,7 @@ app.whenReady().then(async()=>{
   const result=await wc.executeJavaScript(`(async()=>{
     const delay=()=>new Promise(r=>setTimeout(r,100));
     for(let i=0;i<150 && document.querySelector('#login-panel').hidden;i++)await delay();
-    const paths=['/portal01/modules.json','/portal01/apps/markdown/','/portal01/apps/projects/','/portal01/apps/insight/','/portal01/manual.js','/portal01/manual.css','/portal01/manual-content.json'];
+    const paths=['/portal01/modules.json','/portal01/apps/markdown/','/portal01/apps/projects/','/portal01/apps/insight/','/portal01/manual.js','/portal01/manual.css','/portal01/manual-content.json','/portal01/apps/markdown/portable-widgets.js','/portal01/apps/markdown/portable-widgets.css'];
     const responses=await Promise.all(paths.map(async p=>{const r=await fetch(p);return {path:p,status:r.status,size:(await r.text()).length}}));
     const missing=await fetch('/portal01/does-not-exist');
     const prefs=await (async()=>{localStorage.setItem('desktop-smoke','ok');const stored=localStorage.getItem('desktop-smoke');localStorage.removeItem('desktop-smoke');return stored})();

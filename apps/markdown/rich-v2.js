@@ -32,7 +32,7 @@ function ensureRichEditor(){
   onFocus:()=>{if(typeof HISTORY!=='undefined'){HISTORY.area='preview';historyBoundary();syncEditHistory();}},
   editorProps:{
    handleKeyDown:(view,event)=>handleRichKey(event),
-   handlePaste:(view,event)=>typeof handleGridPaste==='function'&&handleGridPaste(event),
+   handlePaste:(view,event)=>(typeof handleGridPaste==='function'&&handleGridPaste(event))||StudioPortableWidgets.paste(view,event),
    handleDOMEvents:{copy:(view,event)=>typeof handleGridCopy==='function'&&handleGridCopy(event)}
   }
  });
@@ -47,9 +47,10 @@ function renderRichDocument(text){
    const raw=token.raw||'',start=text.indexOf(raw,position);if(start>=position){RICH.trivia+=text.slice(position,start);position=start+raw.length;}
    if(token.type==='space'){RICH.trivia+=raw;continue;}
    const list=[token];list.links=tokens.links;
-   const html=marked.parser(list,{gfm:true,async:false}),template=richSanitize(html),parsed=BlockEngine.DOMParser.fromSchema(editor.schema).parse(template.content);
+   const html=marked.parser(list,{gfm:true,async:false}),template=richSanitize(html),parsed=BlockEngine.DOMParser.fromSchema(editor.schema).parse(template.content),promotedWidget=StudioPortableWidgets.token(token);
    let nodes=Array.from({length:parsed.childCount},(_,i)=>parsed.child(i).toJSON());
    if(!nodes.length||(!template.content.textContent.trim()&&!template.content.querySelector('img,hr,table,[data-studio-kind],[data-studio-toggle],[data-studio-widget],[data-studio-embed]'))&&token.type==='html')nodes=[{type:'rawBlock',attrs:{raw}}];
+   if(promotedWidget)nodes=[promotedWidget];
    nodes=nodes.map(node=>typeof STUDIO_PAGES!=='undefined'?STUDIO_PAGES.promote(node):node);
    nodes.forEach((node,index)=>{
     node.attrs={...node.attrs,blockId:node.attrs?.blockId||crypto.randomUUID()};content.push(node);
@@ -93,7 +94,7 @@ function onPreviewInput(){
 function flushSourcePreview(){if(APP.previewTimer){clearTimeout(APP.previewTimer);APP.previewTimer=0;renderEditor();}}
 function previewHasFocus(){return RICH.enabled&&RICH.editor&&$('#preview').contains(document.activeElement);}
 function focusRichEditor(){ensureRichEditor().commands.focus();}
-function richExportHTML(){return RICH.editor?RICH.editor.getHTML():$('#preview').innerHTML;}
+function richExportHTML(){return StudioPortableWidgets.exportHTML(RICH.editor?RICH.editor.getHTML():$('#preview').innerHTML);}
 function previewCommand(name){
  if(!RICH.enabled||!RICH.editor||(!previewHasFocus()&&APP.view!=='preview'))return false;
  const editor=RICH.editor;historyBoundary();let chain=editor.chain().focus();

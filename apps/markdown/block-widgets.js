@@ -1,6 +1,7 @@
 /* Local database views, media and advanced blocks. Data travels with the document. */
 "use strict";
 const EXTRA_BLOCKS = [
+  ["portable-chart", "차트·일정 위젯", "▥", "미디어"],
   ["pageLink", "페이지 링크", "↗", "기본 블록"],
   ["video", "동영상", "▷", "미디어"],
   ["audio", "오디오", "♫", "미디어"],
@@ -625,6 +626,7 @@ function insertStudioExtra(command, state) {
     }
     return;
   }
+  if(command==="portable-chart"){insertExtraNode(state,studioWidgetNode("portable-chart",StudioPortableWidgets.empty()));return;}
   if (command.startsWith("db-") || command.startsWith("chart-")) {
     if (command === "db-source") {
       chooseStudioSource((source) =>
@@ -749,6 +751,7 @@ function renderStudioWidget(
   editable,
   objectURLs = [],
 ) {
+  if(kind==="portable-chart"){StudioPortableWidgets.render(dom,data,update,editable);return;}
   if (kind === "page-link") {
     STUDIO_PAGES.render(dom, data);
     return;

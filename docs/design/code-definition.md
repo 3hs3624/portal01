@@ -241,3 +241,7 @@ ensure가 기존 공유본을 반환할 때 workspace를 새 개인본으로 덮
 매뉴얼 검색은 제목/요약/본문 전체의 공백 구분 검색어 AND 조건이며 분류와 함께 적용합니다. 결과 수·검색 없음·초기화, 문서별 직접 링크·관련 문서·절 목차·링크 복사를 제공합니다. 검색 필터와 열린 문서는 독립적이고 필터에서 숨겨도 열린 본문을 지우지 않습니다. 조회 전용이고 편집/권한/자료 저장 동작을 실행하지 않습니다. 데이터 불러오기 실패 시 재시도, 잘못된 ID는 시작 안내와 알림, 클립보드 거부 시 주소창 복사 안내를 제공합니다. 본문은 textContent로 렌더링하며 사용자 검색어를 HTML로 삽입하지 않습니다.
 
 큰 화면은 검색 목록/본문/절 목차, 중간 폭은 목록/본문, 좁은 폭은 상하 배치입니다. label/aria-current/상태 알림, 키보드 링크/목차, 초점 테두리와 동작 줄이기를 지원합니다. 일반 사용자도 관리자 기능 설명은 읽지만 실제 관리 권한은 부여되지 않습니다. 실제 OS 미완료·외부 반영과 작업 사본 구분·Excel 원본 보존 경계를 안내합니다. tests/manual_wiki.py를 browser-editor 묶음에 추가하여 현재 회귀 명령 수는25개입니다. 과거 E01의24개 실행 기록은 당시 결과로 보존합니다.
+
+## 차트·일정 위젯 원형 v1 (2026-12-10)
+
+Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'timeline',sourceRef?,rows:[{열명:단순값}],xKey,series:[열명],startKey?,endKey?,referenceDate?,image?,width:40..100}입니다. sourceRef는원본참조이지조회토큰이아닙니다. image는허용래스터dataURL이며외부실행코드/서버연결은없습니다. JSON/날짜/크기/권한검사는WriteStudio위젯절을따릅니다. DOM은textContent와안전한SVG요소로만구성합니다. 기존studioWidget의data-studio-data와BlockID직렬화를사용하며DB스키마변경은없습니다. HTMLexport는새위젯만정적으로확장하고다른기존블록을바꾸지않습니다.
