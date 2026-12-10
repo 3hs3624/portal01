@@ -262,3 +262,5 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 저장 필드 추가 계약: `datasets: Record<string, Array<Record<string,string|number|boolean|null>>>`(생략={} 호환), `subtitle:string`(300자), `footnote:string`(500자), `font:string`(허용 목록, 기본 기본), `showValues:boolean`(막대 값 표시), `reactions:string[]`(허용 emoji 집합). `lim`의 LEVEL/level은 유한 숫자이고 절댓값≤1e12이며 LABEL/label은 표시명이다. PNG 복사 작업은 `navigator.clipboard.write([new ClipboardItem({"image/png": Promise<Blob>})])`를 사용한다. 데이터 편집 대화상자의 전체 객체 JSON 읽기는 datasets/subtitle/footnote/font/showValues도 입력란에 반영하며 적용 전까지 원문을 바꾸지 않는다.
 
 2026-12-10 메뉴 위치 보완: 우클릭 좌표 또는 메뉴 버튼 아래를 기준으로 현재 편집창과 화면의 교집합 안에 메뉴를 배치한다. 메뉴가 높으면 내부 세로 스크롤을 제공하고 외부 휠 스크롤·스크롤바 클릭/창 크기 변경 시 닫는다. 메뉴 포커스는 preventScroll로 이동해 문서가 갑자기 움직이지 않는다. 브라우저 fixture에서 메뉴의 상하 경계가 편집창 안에 있는지 검증한다.
+
+2026-12-10 시각 검증 보완: 막대 차트의 가로축 범주 라벨은 각 계열 막대 그룹의 중심에 맞춰 배치한다. 꺾은선의 날짜 간격 비례 배치는 유지한다. 합성2계열 fixture에서 첫 날짜 라벨과 막대 그룹 중심의 좌표 오차가1 SVG 단위 미만인지 검증한다.

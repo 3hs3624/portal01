@@ -39,6 +39,7 @@ def run(base):
   dialog.get_by_label('보조 데이터 탭 (JSON 객체, lim은 기준선)',exact=True).fill('{"lim":[{"SLUG":"warn","LEVEL":5,"LABEL":"5%p"},{"SLUG":"crit","LEVEL":10,"LABEL":"10%p"}],"rep":[{"NOTE":"합성 보조 자료"}]}')
   dialog.get_by_role('button',name='적용',exact=True).click()
   expect(widget.locator('svg [data-threshold]')).to_have_count(2)
+  assert js('(()=>{const s=document.querySelector(".portable-widget svg"),label=[...s.querySelectorAll("text")].find(t=>t.textContent==="2026-01-01"),bars=[...s.querySelectorAll("rect")].filter(r=>r.querySelector("title")?.textContent.startsWith("2026-01-01")),center=bars.reduce((sum,b)=>sum+Number(b.getAttribute("x"))+Number(b.getAttribute("width"))/2,0)/bars.length;return Math.abs(Number(label.getAttribute("x"))-center)<1})()')
   expect(widget.locator('svg')).to_contain_text('10%p');expect(widget.locator('svg')).to_contain_text('합성 검증 자료')
   widget.click(button='right');menu=widget.get_by_role('menu');expect(menu).to_be_visible();mb=menu.bounding_box();pb=f.locator('#preview').bounding_box();assert mb['y']>=pb['y'] and mb['y']+mb['height']<=pb['y']+pb['height']+1
   menu.get_by_role('menuitem',name='데이터 보기',exact=True).click()
