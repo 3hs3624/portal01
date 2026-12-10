@@ -20,3 +20,5 @@ Google Drive 관리본: https://docs.google.com/document/d/1MlDTmo4AN__Z8k1PZyX6
 ## 2026-12-10 Claude 캡처 비교: 위젯 데이터 탭과 표시·작업 메뉴
 
 [위젯 비교 개선 실행 기록](executions/2026-12-10-widget-comparison.md): 원본/보조 탭, lim 기준선, 메뉴·복사·표시 설정 구현. 실행 결과와 미검증 범위는 해당 기록을 기준으로 한다.
+
+2026-12-10 완료 근거: 최종 위젯 비교 소스b0d24a0의6묶음26명령, 웹 Pages, Windows/Linux/Mac ARM/Intel 프리뷰 빌드 통과. [상세 기록](executions/2026-12-10-widget-comparison.md)과 [구조화 결과](executions/2026-12-10-widget-comparison-evidence.json)를 보존한다. 사용자 로그인 브라우저 직접 조작은 도구 미연결로 미검증이다.
