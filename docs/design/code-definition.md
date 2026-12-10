@@ -260,3 +260,5 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 이미지 복사는 SVG를 PNG Blob으로 변환해 ClipboardItem을 사용한다. API 미지원, 권한 거부, 변환 실패 시 성공을 표시하지 않고 PNG 저장을 안내한다. 실제 클립보드 권한은 브라우저/OS 정책을 따른다. 보조 탭은 최대8개, 영문 시작 30자 이내 이름(rows 예약), 전체 데이터 합계2,000행/탭별30열/셀500자, lim 기준선 최대12개를 검증한다. 잘못된 JSON·LEVEL·탭 이름은 적용을 막고 기존 문서를 유지한다. 취소는 저장하지 않는다. 기존 version:1 문서는 datasets 없음={}으로 호환하고 DB/서버/RLS 변경은 없다.
 
 저장 필드 추가 계약: `datasets: Record<string, Array<Record<string,string|number|boolean|null>>>`(생략={} 호환), `subtitle:string`(300자), `footnote:string`(500자), `font:string`(허용 목록, 기본 기본), `showValues:boolean`(막대 값 표시), `reactions:string[]`(허용 emoji 집합). `lim`의 LEVEL/level은 유한 숫자이고 절댓값≤1e12이며 LABEL/label은 표시명이다. PNG 복사 작업은 `navigator.clipboard.write([new ClipboardItem({"image/png": Promise<Blob>})])`를 사용한다. 데이터 편집 대화상자의 전체 객체 JSON 읽기는 datasets/subtitle/footnote/font/showValues도 입력란에 반영하며 적용 전까지 원문을 바꾸지 않는다.
+
+2026-12-10 메뉴 위치 보완: 우클릭 좌표 또는 메뉴 버튼 아래를 기준으로 현재 편집창과 화면의 교집합 안에 메뉴를 배치한다. 메뉴가 높으면 내부 세로 스크롤을 제공하고 외부 휠 스크롤·스크롤바 클릭/창 크기 변경 시 닫는다. 메뉴 포커스는 preventScroll로 이동해 문서가 갑자기 움직이지 않는다. 브라우저 fixture에서 메뉴의 상하 경계가 편집창 안에 있는지 검증한다.

@@ -40,7 +40,7 @@ def run(base):
   dialog.get_by_role('button',name='적용',exact=True).click()
   expect(widget.locator('svg [data-threshold]')).to_have_count(2)
   expect(widget.locator('svg')).to_contain_text('10%p');expect(widget.locator('svg')).to_contain_text('합성 검증 자료')
-  widget.click(button='right');menu=widget.get_by_role('menu');expect(menu).to_be_visible()
+  widget.click(button='right');menu=widget.get_by_role('menu');expect(menu).to_be_visible();mb=menu.bounding_box();pb=f.locator('#preview').bounding_box();assert mb['y']>=pb['y'] and mb['y']+mb['height']<=pb['y']+pb['height']+1
   menu.get_by_role('menuitem',name='데이터 보기',exact=True).click()
   widget.get_by_role('tab',name='lim',exact=True).click();expect(widget.locator('tbody tr')).to_have_count(2)
   expect(widget).to_contain_text('행 2개');widget.locator('tbody tr').first.click();expect(widget.locator('tbody tr').first).to_have_attribute('aria-selected','true')
