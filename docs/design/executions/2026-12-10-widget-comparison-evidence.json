@@ -118,5 +118,13 @@
         }
       ]
     }
-  ]
+  ],
+  "production_quality_gate": {
+    "run_id": 48475303716,
+    "url": "https://github.com/3hs3624/portal01/actions/runs/48475303716",
+    "regression_and_release_ready": "success",
+    "deploy": "failure",
+    "failed_step": "Use tested workflow deployment instead of an independent branch build",
+    "reason": "Pages source setup requires repository owner access; workflow Pages setup could not be applied. Existing branch Pages deployment succeeded separately."
+  }
 }

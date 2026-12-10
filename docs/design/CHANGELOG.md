@@ -34,3 +34,5 @@ rows/lim 및 보조 데이터 탭, LEVEL 기준선과 조건부 막대 색, 값/
 2026-12-10 시각 검증 보완: 막대 차트의 가로축 범주 라벨은 각 계열 막대 그룹의 중심에 맞춰 배치한다. 꺾은선의 날짜 간격 비례 배치는 유지한다. 합성2계열 fixture에서 첫 날짜 라벨과 막대 그룹 중심의 좌표 오차가1 SVG 단위 미만인지 검증한다.
 
 위젯 비교 개선 최종 검증/배포(2026-12-10): 소스b0d24a0 동일 SHA CI26명령과 웹 Pages 배포, Windows/Linux/Mac ARM/Intel 프리뷰 smoke/pack/archive 성공. 직접 로그인 브라우저는 도구 미연결로 미검증. 실행 기록에 링크·검증 범위·배포 경로를 추가했다.
+
+2026-12-10 최종 관문 상태 추가: [gh-pages 품질 관문](https://github.com/3hs3624/portal01/actions/runs/48475303716)의 설계/6묶음26명령/release-ready는 성공했고, deploy만 Pages source를 workflow로 바꾸는 단계에서 저장소 소유자 권한 부족으로 실패했다(job148909996645). 기존 [branch Pages 배포](https://github.com/3hs3624/portal01/actions/runs/48475301361)는 별도 성공했고, 해당 위젯 웹 게시를 되돌리지 않았다. workflow Pages 설정/배포 관문 활성화는 미완료로 보존한다. 이는 자동 승인 검토 거절이 아니라 GitHub Pages 설정 권한 제한이다.

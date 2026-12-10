@@ -32,3 +32,5 @@ Claude 전용 embed의 원본은 ID만으로 복원할 수 없다. 자연어 AI 
 - 로컬 최종 위젯 fixture: rows/lim/rep 탭·기준선2개·선택·메뉴 경계·PNG 파일 signature·PNG 클립보드 성공/거부·댓글·반응 저장/재열기·삭제/되돌리기·읽기전용·정적HTML 전체 탭·범주 좌표 정렬 검증 성공. 캡처는 합성 자료만 사용했다.
 - Google Drive 기존 사용자 매뉴얼(36문서118절)·화면/기능/코드 정의서에 변경을 추가하고 다시 읽어 확인했다. 정의서 원래 native table10/23/13개 보존 확인. DB/테이블 계약 변경은 없어 테이블정의서는 바꾸지 않았다.
 - 구조화 근거: [검증 기록](2026-12-10-widget-comparison-evidence.json). 이전 위젯 구현 기록과 실패/배포 경계는 유지한다.
+
+2026-12-10 최종 관문 상태 추가: [gh-pages 품질 관문](https://github.com/3hs3624/portal01/actions/runs/48475303716)의 설계/6묶음26명령/release-ready는 성공했고, deploy만 Pages source를 workflow로 바꾸는 단계에서 저장소 소유자 권한 부족으로 실패했다(job148909996645). 기존 [branch Pages 배포](https://github.com/3hs3624/portal01/actions/runs/48475301361)는 별도 성공했고, 해당 위젯 웹 게시를 되돌리지 않았다. workflow Pages 설정/배포 관문 활성화는 미완료로 보존한다. 이는 자동 승인 검토 거절이 아니라 GitHub Pages 설정 권한 제한이다.

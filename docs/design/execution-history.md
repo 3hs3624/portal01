@@ -22,3 +22,5 @@ Google Drive 관리본: https://docs.google.com/document/d/1MlDTmo4AN__Z8k1PZyX6
 [위젯 비교 개선 실행 기록](executions/2026-12-10-widget-comparison.md): 원본/보조 탭, lim 기준선, 메뉴·복사·표시 설정 구현. 실행 결과와 미검증 범위는 해당 기록을 기준으로 한다.
 
 2026-12-10 완료 근거: 최종 위젯 비교 소스b0d24a0의6묶음26명령, 웹 Pages, Windows/Linux/Mac ARM/Intel 프리뷰 빌드 통과. [상세 기록](executions/2026-12-10-widget-comparison.md)과 [구조화 결과](executions/2026-12-10-widget-comparison-evidence.json)를 보존한다. 사용자 로그인 브라우저 직접 조작은 도구 미연결로 미검증이다.
+
+2026-12-10 최종 관문 상태 추가: [gh-pages 품질 관문](https://github.com/3hs3624/portal01/actions/runs/48475303716)의 설계/6묶음26명령/release-ready는 성공했고, deploy만 Pages source를 workflow로 바꾸는 단계에서 저장소 소유자 권한 부족으로 실패했다(job148909996645). 기존 [branch Pages 배포](https://github.com/3hs3624/portal01/actions/runs/48475301361)는 별도 성공했고, 해당 위젯 웹 게시를 되돌리지 않았다. workflow Pages 설정/배포 관문 활성화는 미완료로 보존한다. 이는 자동 승인 검토 거절이 아니라 GitHub Pages 설정 권한 제한이다.
