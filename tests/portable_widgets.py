@@ -13,6 +13,8 @@ def run(base):
   page.goto(base+'/portal01/widget-host');f=page.frame_locator('iframe');f.locator('.block-editor-content').wait_for();frame=page.frames[1];frame.wait_for_function('()=>!APP.loading')
   def js(code,arg=None):return frame.evaluate(code,arg)
   def reset(text):js('(text)=>{currentDoc().content=text;$("#editor").value=text;RICH.markdown=null;renderEditor();setView("preview");resetEditHistory();historyRecord();}',text)
+  reset(r'\[embed: node/legacy-fixture\]');expect(f.locator('[data-studio-widget="portable-chart"]')).to_have_count(1)
+  reset('`[embed: node/code-inline]`');expect(f.locator('[data-studio-widget="portable-chart"]')).to_have_count(0)
   reset('설명\n\n[embed: node/fixture-import-123]\n\n동기화 규칙')
   widget=f.locator('[data-studio-widget="portable-chart"]');expect(widget).to_have_count(1);expect(widget).to_contain_text('원본 차트 데이터가 아닙니다');assert widget.locator('svg').count()==0
   assert js('currentDoc().content').count('[embed:')==1
@@ -46,7 +48,7 @@ def run(base):
   reset('[embed: node/image-123]');widget.get_by_role('button',name='데이터·이미지 편집').click()
   tiny=bytes.fromhex('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000b49444154789c636000020000050001a5f645400000000049454e44ae426082')
   dialog.locator('input[type=file]').set_input_files({'name':'chart.png','mimeType':'image/png','buffer':tiny});expect(dialog).to_contain_text('이미지를 읽었습니다');dialog.get_by_role('button',name='적용',exact=True).click();expect(widget.locator('img')).to_have_count(1)
-  reset(js('currentDoc().content'));expect(widget.locator('img')).to_have_count(1)
+  reset(js('currentDoc().content'));expect(widget.locator('img')).to_have_count(1);expect(widget.locator('img')).to_have_js_property('naturalWidth',1)
   assert js('(()=>{try{StudioPortableWidgets.validate({...StudioPortableWidgets.empty(),image:"data:image/svg+xml;base64,AAAA"});return false}catch{return true}})()')
   assert js('(()=>{try{StudioPortableWidgets.validate({...StudioPortableWidgets.empty(),type:"timeline",rows:[{작업:"x",시작:"2026-02-30",종료:"2026-03-01"}],xKey:"작업",startKey:"시작",endKey:"종료"});return false}catch{return true}})()')
   page.screenshot(path=str(ROOT/'work/portable-widget.png'),full_page=True);assert not errors,errors
