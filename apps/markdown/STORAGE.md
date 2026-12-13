@@ -14,10 +14,14 @@
 
 저장·불러오기·합치기 전에 현재 작업과 교체 대상 저장본을 계정별 IndexedDB에 백업합니다. 최근 10개를 목록에서 비교·복원·JSON 다운로드할 수 있으며, 이전 저장소 화면의 복구본도 가져옵니다. 현재 작업 JSON을 바로 내리거나 백업 JSON을 가져올 수도 있습니다. 백업 실패 시 교체를 실행하지 않습니다. 폴더 저장은 기존 `workspace.previous.json` 보관도 유지합니다. 백업에는 문서와 폴더 구성이 포함되며, 링크된 외부 파일의 실제 바이너리는 별도로 보관합니다.
 
+백업·복구 목록 상단의 `외부 복구본 · 브라우저 밖 보관`에서 복구본 파일을 만들고, 적용 없이 검사하거나, 새 브라우저·새 PC에서 같은 계정으로 복원할 수 있습니다. 손상·변조·다른 계정·다른 앱·새 버전·100MB 초과 파일은 현재 작업을 바꾸지 않고 거부합니다. 외부 자동 백업은 제공하지 않습니다.
+
 적용 전 최신 revision과 payload를 검증하고, 저장은 기존 expected-revision API로 수행합니다. 폴더는 저장 시작과 직전의 payload도 비교하여 revision을 유지한 수동 편집을 탐지합니다. 다른 탭·기기에서 바뀐 저장본을 강제로 덮어쓰지 않습니다. 쓰기 전후에 현재 작업 generation도 확인합니다. Supabase 인증·앱별 권한·100MB 제한과 브라우저/폴더 49MB 제한은 기존 API를 사용합니다. 새 데이터베이스 권한이나 스키마 변경은 없습니다.
 
 ## 검증
 
+- `node tests/recovery_package.cjs`
+- `python tests/write_studio_recovery.py`
 - `node tests/storage_compare.cjs`
 - `node tests/folder_storage_conflicts.cjs`
 - `python tests/write_studio_storage_flow.py`

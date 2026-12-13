@@ -264,3 +264,16 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 2026-12-10 메뉴 위치 보완: 우클릭 좌표 또는 메뉴 버튼 아래를 기준으로 현재 편집창과 화면의 교집합 안에 메뉴를 배치한다. 메뉴가 높으면 내부 세로 스크롤을 제공하고 외부 휠 스크롤·스크롤바 클릭/창 크기 변경 시 닫는다. 메뉴 포커스는 preventScroll로 이동해 문서가 갑자기 움직이지 않는다. 브라우저 fixture에서 메뉴의 상하 경계가 편집창 안에 있는지 검증한다.
 
 2026-12-10 시각 검증 보완: 막대 차트의 가로축 범주 라벨은 각 계열 막대 그룹의 중심에 맞춰 배치한다. 꺾은선의 날짜 간격 비례 배치는 유지한다. 합성2계열 fixture에서 첫 날짜 라벨과 막대 그룹 중심의 좌표 오차가1 SVG 단위 미만인지 검증한다.
+
+## 외부 복구본 파일 코드 (2026-12-13, E02 시제품)
+
+| 구분 | 값 | 설명 |
+|---|---|---|
+| 파일 format | `portal-recovery-package` | version 1. 현재 app은 `markdown`, workspaceFormat은 `md-editor-workspace`만 사용 |
+| checksum | `sha256:<64 hex>` | `[version,app,workspaceFormat,account,createdAt,workspace]` JSON의 SHA-256, 무결성 전용 |
+| account | 64 hex 또는 null | `portal-recovery-account:v1:<PortalUserId>`의 SHA-256 |
+| 오류 code | size/corrupt/format/version/app/checksum/account/invalid/crypto | 모두 현재 작업 변경 전 거부 |
+| localStorage | `portal-recovery-status-<app>-<태그16자|local>` | `{exported:{at,file,count,folders,updated}, tested:{at,ok,file,createdAt,account,purpose,count,folders,updated 또는 code,message}}` |
+| 공개 인터페이스 | `PortalRecoveryPackage.build(workspace,{app,workspaceFormat,userId,summary,createdAt})`, `verify(fileOrText,{app,workspaceFormat,userId,validate,maxBytes})`, `isPackage`, `accountTag`, `sha256`, `FORMAT`, `VERSION`, `MAX_BYTES` | `PortalStorageFlow.create(A)`의 선택 옵션 `A.recovery={format}`이 있을 때만 UI 표시 |
+
+로딩 순서: Write Studio `index.html`에서 `/portal01/recovery-package.js`를 `/portal01/storage-flow.js`보다 먼저 defer 로드합니다.

@@ -2,6 +2,7 @@
 
 | 일자(KST) | 변경·상태 | 영향 설계서 | 근거/검증 |
 |---|---|---|---|
+| 2026-12-13 | E02 시제품: Write Studio 외부 복구본 파일 만들기·검사(적용 안 함)·복원, 마지막 파일/검사 상태 표시, 손상·변조·다른 계정/앱·새 버전·100MB 초과 거부(현재 작업 유지). PM/BI·외부 자동 백업은 미구현 | WS,common,screen,functional,code,desktop,manual,실행 이력 | recovery_package.cjs, write_studio_recovery.py(새 browser context 복원·semantic 비교) 및 기존 저장 회귀 통과. 설치형 profile·실제 OS 파일 대화상자·배포는 미검증 |
 | 2026-12-10 | 기존embed호환/축/범례/키보드 보완의 앱 설계 상세를 추가해2d6b9d5의 설계검사 누락 보완 | WS,BLOCKS | 현재 동작 설명과 원격 실패 근거 보존, 동일 기능 변경 없음 |
 | 2026-12-10 | 기존 이스케이프된embed문단 인식 보완,숫자축/다계열범례 가독성,기준일 포함 시간축,키보드 폭 조절 초점 유지 | WS/위젯 | portable_widgets.py의 기존문서/코드제외/실제이미지/재시작/PNG 검증 통과 |
 | 2026-12-10 | 외부embed 연결 안내, 데이터 기반 꺾은선/막대/일정 타임라인·마일스톤·기준일,이미지/표/폭 조절/PNG·JSON·정적HTML,36문서117절 사용자 안내 | WS,common,screen,functional,code,desktop,manual | portable_widgets.py/회귀26명령, 실제원본없는외부위젯자동복원은불가; 최종실행이력참조 |

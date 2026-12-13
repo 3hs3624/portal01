@@ -5490,6 +5490,19 @@
       "dynamicLabels": []
     },
     {
+      "source": "recovery-package.js",
+      "functions": [
+        "accountTag",
+        "build",
+        "fail",
+        "isPackage",
+        "sha256",
+        "subtle",
+        "verify"
+      ],
+      "dynamicLabels": []
+    },
+    {
       "source": "shared-item.js",
       "functions": [
         "fail",
@@ -5537,24 +5550,32 @@
         "begin",
         "busyEditor",
         "capture",
+        "checkRecovery",
         "comparison",
         "db",
         "download",
         "downloadBackup",
+        "exportRecovery",
         "field",
         "freshTarget",
         "header",
         "importLegacy",
+        "loadRecoveryStatus",
         "main",
         "markPending",
         "open",
         "putBackups",
+        "recoveryKey",
+        "recoveryPicker",
+        "recoverySection",
         "refresh",
         "render",
         "renderRows",
         "restore",
+        "restoreRecovery",
         "review",
         "run",
+        "saveRecoveryStatus",
         "say",
         "showBackups",
         "summaryCard"
