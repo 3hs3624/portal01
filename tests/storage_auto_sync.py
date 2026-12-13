@@ -1,4 +1,4 @@
-"""Auto sync to the selected storage: browser copy first, then CAS write; external change pauses, merge resumes, off stops."""
+"""Selected storage first: auto first save, CAS auto save after the browser temp copy, pull of remote-only changes, pause on two-sided change, merge resumes, off stops."""
 from threading import Thread
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -17,25 +17,28 @@ def run(base):
    f.locator('#docTitle').fill(title);fr.wait_for_function('()=>!ST.dirty&&!ST.saving')
   def cloud_title():return page.evaluate('__cloud.workspace&&__cloud.workspace.documents[0].title')
   f.locator('#portal-cloud-open').click();d.get_by_label('저장소 선택',exact=True).select_option('browser');expect(d.locator('#portal-storage-auto')).to_have_count(0);expect(d.locator('.studio-storage-auto')).to_contain_text('자동 반영하지 않습니다')
-  d.get_by_label('저장소 선택',exact=True).select_option('supabase');expect(status).to_contain_text('처음 저장');expect(d.locator('#portal-storage-auto')).to_be_checked();expect(state).to_contain_text('처음 한 번')
-  action('save').click();action('apply').click();expect(status).to_contain_text('저장 완료');expect(state).to_contain_text('켜짐');assert page.evaluate('__writes')==1
+  # Empty storage: the first save happens automatically, no button needed.
+  d.get_by_label('저장소 선택',exact=True).select_option('supabase');expect(d.locator('#portal-storage-auto')).to_be_checked();page.wait_for_function('()=>__writes===1',timeout=15000);expect(header).to_contain_text('첫 저장 완료');d.get_by_role('button',name='저장소 닫기',exact=True).click();f.locator('#portal-cloud-open').click();expect(state).to_contain_text('켜짐');assert page.evaluate('__writes')==1
   d.get_by_role('button',name='저장소 닫기',exact=True).click()
   # 1) Normal edit: browser autosave, then automatic write to the selected storage.
-  edit('자동 반영 제목');page.wait_for_function("()=>__cloud.workspace.documents[0].title==='자동 반영 제목'",timeout=15000);expect(header).to_contain_text('자동 반영 완료');assert page.evaluate('__writes')==2
+  edit('자동 반영 제목');page.wait_for_function("()=>__cloud.workspace.documents[0].title==='자동 반영 제목'",timeout=15000);expect(header).to_contain_text('클라우드 (Supabase) 저장 완료');expect(header).not_to_contain_text('브라우저');assert page.evaluate('__writes')==2
   # 2) Unchanged content does not write again (e.g. after a reload-equivalent re-check).
   fr.evaluate("dispatchEvent(new Event('portal:local-workspace-saved'))");page.wait_for_timeout(4000);assert page.evaluate('__writes')==2
   # 3) Network failure keeps the browser copy and reports a retry; no data loss.
-  page.evaluate('__fail=true');edit('오프라인 수정');expect(header).to_contain_text('자동 반영 실패',timeout=15000);expect(header).to_contain_text('다시 시도');assert cloud_title()=='자동 반영 제목';assert fr.evaluate('currentDoc().title')=='오프라인 수정'
+  page.evaluate('__fail=true');edit('오프라인 수정');expect(header).to_contain_text('자동 저장 실패',timeout=15000);expect(header).to_contain_text('다시 시도');assert cloud_title()=='자동 반영 제목';assert fr.evaluate('currentDoc().title')=='오프라인 수정'
   page.evaluate('__fail=false');edit('복구 후 수정');page.wait_for_function("()=>__cloud.workspace.documents[0].title==='복구 후 수정'",timeout=15000)
   # 4) Another device changed the storage: auto sync pauses instead of overwriting.
   page.evaluate("()=>{__cloud.workspace=structuredClone(__cloud.workspace);__cloud.workspace.documents[0].title='다른 기기 제목';__cloud.revision='other-device'}");edit('이 기기 제목');expect(header).to_contain_text('자동 반영 멈춤',timeout=15000);assert cloud_title()=='다른 기기 제목'
   f.locator('#portal-cloud-open').click();expect(state).to_contain_text('멈춤');expect(d.locator('.studio-storage-guide')).to_have_attribute('data-storage-guide','merge');out=Path(os.environ.get('AUTO_SYNC_SHOT','work/storage-auto-sync.png'));out.parent.mkdir(parents=True,exist_ok=True);d.screenshot(path=str(out.resolve()))
   action('compare').click();action('apply').click();expect(status).to_contain_text('합치기 완료');expect(state).to_contain_text('켜짐');d.get_by_role('button',name='저장소 닫기',exact=True).click()
   writes=page.evaluate('__writes');edit('합친 뒤 수정');page.wait_for_function("()=>__cloud.workspace.documents.some(d=>d.title==='합친 뒤 수정')",timeout=15000);assert page.evaluate('__writes')==writes+1
+  # 4b) Only the storage changed (another device) and there are no local edits: returning to the tab loads it with a backup.
+  doc_id=fr.evaluate('currentDoc().id');page.evaluate("id=>{__cloud.workspace=structuredClone(__cloud.workspace);__cloud.workspace.documents.find(d=>d.id===id).title='다른 기기 최신';__cloud.revision='device-2'}",doc_id);page.wait_for_timeout(15500);fr.evaluate("dispatchEvent(new Event('focus'))")
+  fr.wait_for_function("()=>currentDoc().title==='다른 기기 최신'",timeout=15000);expect(header).to_contain_text('최신 내용 불러옴');writes=page.evaluate('__writes');page.wait_for_timeout(4000);assert page.evaluate('__cloud.revision')=='device-2' or page.evaluate('__writes')>writes
   # 5) Turning auto sync off stops writes; the browser copy keeps saving.
   f.locator('#portal-cloud-open').click();d.locator('#portal-storage-auto').uncheck();expect(state).to_contain_text('꺼짐');d.get_by_role('button',name='저장소 닫기',exact=True).click();writes=page.evaluate('__writes');edit('수동 모드 수정');page.wait_for_timeout(7000);assert page.evaluate('__writes')==writes;expect(header).to_contain_text('반영 대기')
   assert not errors,errors;b.close()
- print('PASS auto sync writes after browser autosave, skips unchanged, retries on failure, pauses on external change, resumes after merge and stops when off',flush=True)
+ print('PASS selected storage: automatic first save, auto save, skip unchanged, retry, pull remote-only changes on return, pause on two-sided change, resume after merge, off',flush=True)
 if __name__=='__main__':
  s=ThreadingHTTPServer(('127.0.0.1',0),StudioHandler);Thread(target=s.serve_forever,daemon=True).start()
  try:run('http://127.0.0.1:'+str(s.server_port))

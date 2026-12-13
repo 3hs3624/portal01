@@ -5532,12 +5532,14 @@
         "api",
         "apply",
         "autoPanel",
+        "autoPull",
         "autoSync",
         "backupPair",
         "backupView",
         "backups",
         "baseline",
         "begin",
+        "bootstrap",
         "busyEditor",
         "capture",
         "comparison",
@@ -5570,6 +5572,7 @@
         "setBaseline",
         "showBackups",
         "summaryCard",
+        "syncTarget",
         "synced"
       ],
       "dynamicLabels": []
