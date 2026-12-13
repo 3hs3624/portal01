@@ -112,7 +112,7 @@
 | pages-guard.js | detailHost |
 | pages-runtime.js | csv, table, transact |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate |
-| recovery-package.js | accountTag, build, fail, isPackage, sha256, subtle, verify |
+| recovery-package.js | accountTag, build, fail, isPackage, serialize, sha256, subtle, verify |
 | shared-item.js | fail, itemTitle |
 | sharing-cloud.js | create |
 | sharing-frame.js | 객체/IIFE/콜백; 원문 참조 |

@@ -553,7 +553,7 @@
 | pages-guard.js | detailHost | 해당 소스의 생성 로직 참조 |
 | pages-runtime.js | csv, table, transact | 해당 소스의 생성 로직 참조 |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate | 해당 소스의 생성 로직 참조 |
-| recovery-package.js | accountTag, build, fail, isPackage, sha256, subtle, verify | 해당 소스의 생성 로직 참조 |
+| recovery-package.js | accountTag, build, fail, isPackage, serialize, sha256, subtle, verify | 해당 소스의 생성 로직 참조 |
 | shared-item.js | fail, itemTitle | 해당 소스의 생성 로직 참조 |
 | sharing-cloud.js | create | 해당 소스의 생성 로직 참조 |
 | sharing-frame.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |

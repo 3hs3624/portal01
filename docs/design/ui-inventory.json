@@ -5496,6 +5496,7 @@
         "build",
         "fail",
         "isPackage",
+        "serialize",
         "sha256",
         "subtle",
         "verify"

@@ -1,7 +1,8 @@
 /* Portal recovery package: a workspace file kept outside the browser profile, checked before any restore. */
 'use strict';
 (root=>{
- const FORMAT='portal-recovery-package',VERSION=1,MAX_BYTES=100*1024*1024,encoder=new TextEncoder();
+ // The file limit leaves 1MiB for the envelope above the 100MiB workspace limit so every supported workspace round-trips.
+ const FORMAT='portal-recovery-package',VERSION=1,MAX_BYTES=101*1024*1024,encoder=new TextEncoder();
  function fail(code,message){const e=Error(message);e.code=code;e.recovery=true;return e;}
  function subtle(){const c=root.crypto&&root.crypto.subtle;if(!c)throw fail('crypto','이 환경에서는 복구본 무결성 검사를 실행할 수 없습니다. HTTPS 주소의 포털에서 다시 시도해 주세요.');return c;}
  async function sha256(text){const bytes=new Uint8Array(await subtle().digest('SHA-256',encoder.encode(text)));return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');}
@@ -14,6 +15,8 @@
   const p={format:FORMAT,version:VERSION,app,workspaceFormat,createdAt:createdAt||new Date().toISOString(),account:await accountTag(userId),summary,payloadBytes:0,checksum:'',workspace:JSON.parse(JSON.stringify(workspace))};
   p.payloadBytes=encoder.encode(JSON.stringify(p.workspace)).length;p.checksum='sha256:'+await sha256(signed(p));return p;
  }
+ // Compact text, refused when it could not be verified again, so a reported file is always restorable.
+ function serialize(p,maxBytes=MAX_BYTES){const text=JSON.stringify(p);if(encoder.encode(text).length>maxBytes)throw fail('size','복구본 파일이 허용 크기('+Math.round(maxBytes/1024/1024)+'MB)를 넘어 만들지 않았습니다. 큰 문서를 나누거나 정리한 뒤 다시 시도해 주세요.');return text;}
  // Every rejection happens before the caller touches the current work.
  async function verify(input,{app,workspaceFormat,userId,validate,maxBytes=MAX_BYTES}={}){
   const size=typeof input==='string'?encoder.encode(input).length:Number(input&&input.size);
@@ -31,6 +34,6 @@
   if(validate){try{validate(p.workspace);}catch(e){throw fail('invalid','복구본의 작업공간 형식이 올바르지 않습니다: '+(e.message||e));}}
   return {workspace:p.workspace,createdAt:p.createdAt,summary:p.summary||null,account:p.account?'matched':'none',payloadBytes:p.payloadBytes,version:p.version};
  }
- const api={FORMAT,VERSION,MAX_BYTES,build,verify,isPackage,accountTag,sha256};
+ const api={FORMAT,VERSION,MAX_BYTES,build,serialize,verify,isPackage,accountTag,sha256};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.PortalRecoveryPackage=api;
 })(typeof window!=='undefined'?window:globalThis);

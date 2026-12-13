@@ -34,5 +34,11 @@ async function rejects(text,code,extra={}){await assert.rejects(RP.verify(text,{
  const file={size:Buffer.byteLength(text),text:async()=>text};
  assert.deepStrictEqual((await RP.verify(file,opts)).workspace,workspace);
  await rejects({size:RP.MAX_BYTES+1,text:async()=>text},'size');
+ // Export refuses a file that verify() would reject; a 100MiB workspace still fits the file limit.
+ assert.ok(RP.MAX_BYTES>100*1024*1024);
+ assert.throws(()=>RP.serialize(pkg,100),e=>e.code==='size');
+ const big=await RP.build({...workspace,documents:[{id:'big',title:'큰 문서',content:'x'.repeat(100*1024*1024-200)}]},opts),bigText=RP.serialize(big);
+ assert.ok(Buffer.byteLength(bigText)>100*1024*1024);
+ assert.strictEqual((await RP.verify(bigText,{...opts,validate:null})).workspace.documents[0].id,'big');
  console.log('PASS recovery package build/verify, account tag, checksum/version/app/size/payload rejection');
 })().catch(e=>{console.error(e);process.exit(1);});

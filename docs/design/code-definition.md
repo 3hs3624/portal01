@@ -272,8 +272,9 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 | 파일 format | `portal-recovery-package` | version 1. 현재 app은 `markdown`, workspaceFormat은 `md-editor-workspace`만 사용 |
 | checksum | `sha256:<64 hex>` | `[version,app,workspaceFormat,account,createdAt,workspace]` JSON의 SHA-256, 무결성 전용 |
 | account | 64 hex 또는 null | `portal-recovery-account:v1:<PortalUserId>`의 SHA-256 |
+| 파일 한도 | `MAX_BYTES`=105906176bytes(101MiB) | 작업공간100MiB+envelope1MiB. `serialize`가 만들기 전에 같은 한도 확인 |
 | 오류 code | size/corrupt/format/version/app/checksum/account/invalid/crypto | 모두 현재 작업 변경 전 거부 |
 | localStorage | `portal-recovery-status-<app>-<태그16자|local>` | `{exported:{at,file,count,folders,updated}, tested:{at,ok,file,createdAt,account,purpose,count,folders,updated 또는 code,message}}` |
-| 공개 인터페이스 | `PortalRecoveryPackage.build(workspace,{app,workspaceFormat,userId,summary,createdAt})`, `verify(fileOrText,{app,workspaceFormat,userId,validate,maxBytes})`, `isPackage`, `accountTag`, `sha256`, `FORMAT`, `VERSION`, `MAX_BYTES` | `PortalStorageFlow.create(A)`의 선택 옵션 `A.recovery={format}`이 있을 때만 UI 표시 |
+| 공개 인터페이스 | `PortalRecoveryPackage.build(workspace,{app,workspaceFormat,userId,summary,createdAt})`, `serialize(pkg,maxBytes)`, `verify(fileOrText,{app,workspaceFormat,userId,validate,maxBytes})`, `isPackage`, `accountTag`, `sha256`, `FORMAT`, `VERSION`, `MAX_BYTES` | `PortalStorageFlow.create(A)`의 선택 옵션 `A.recovery={format}`이 있을 때만 UI 표시 |
 
 로딩 순서: Write Studio `index.html`에서 `/portal01/recovery-package.js`를 `/portal01/storage-flow.js`보다 먼저 defer 로드합니다.
