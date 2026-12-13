@@ -5557,6 +5557,7 @@
         "busyEditor",
         "capture",
         "checkRecovery",
+        "clearBaseline",
         "comparison",
         "consequence",
         "counts",
