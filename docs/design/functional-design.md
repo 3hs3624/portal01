@@ -51,6 +51,10 @@
 
 불러오기 확인에는 원형, 현재 generation/fingerprint, provider, target revision/workspace를 고정합니다. 적용 직전에 다시 읽어 같은 버전/내용인지 검사합니다. 현재 작업 변경·대상 변경·계정 변경·열린 WBS 창/데이터 상세 미저장 등 앱별 beforeApply 제약이 있으면 중단합니다.
 
+### FN-C02a 선택 저장소 자동 반영
+
+기준(baseline)은 `portal-storage-sync-<app>-<userId>-<provider>` localStorage에 `{revision, hash(SHA-256 of fingerprint), at}`로 보관하고, 켜짐/꺼짐은 `portal-storage-auto-<app>`입니다. 기준은 수동 저장·불러오기·합치기 성공 또는 비교 결과 동일일 때 설정합니다. `portal:local-workspace-saved`/`portal:cloud-working-change` 뒤 debounce→capture/validate→해시가 기준과 같으면 생략→info로 revision 확인→다르면 conflict 멈춤→write(작업, 기준 revision)→기준 갱신 순서입니다. 다이얼로그 검토 중·저장소 작업 중·편집기 busy이면 미루고, 수동 begin/apply는 진행 중 자동 반영이 끝난 뒤 시작합니다. 같은 브라우저의 여러 탭은 같은 기준을 공유합니다. 근거: storage-flow.js autoSync, tests/storage_auto_sync.py.
+
 ### FN-C03 비교·추천·병합
 
 저장소 기본 화면의 다음 단계 추천은 비교 결과 개수만으로 결정하며 데이터를 바꾸지 않습니다. 우선순위: 미연결/정보 없음→대기, 저장본 없음→save, 동일→추천 없음(done), 충돌 1개 이상→merge, 현재만·저장본만 모두 있음→merge, 저장본만→load, 현재만→save. 버튼 결과 문구는 save일 때 저장본에만 있는 항목·충돌 수, load일 때 현재 작업에만 있는 항목·충돌 수를 ‘빠짐/바뀜’으로 표시합니다. 근거: storage-flow.js guide/consequence, tests/storage_guide.py.

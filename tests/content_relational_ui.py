@@ -18,6 +18,8 @@ def run(base):
     fr.evaluate("()=>{currentDoc().tags=['업무'];currentDoc().pageComments=[{id:'comment',text:'보존할 댓글',date:'2026-11-06',author:'검증'}];APP.generation++}")
    else:
     fr.wait_for_function('()=>storageState.ready');fr.evaluate("()=>{registerConnectedData('관계형 데이터',{Sheet1:{columns:['항목','값'],rows:[['A',1],['B',null]]}},'relational-source')}");fr.wait_for_function('()=>!storageState.dirty')
+   # This test checks explicit load of a reviewed snapshot, so auto sync (tests/storage_auto_sync.py) is turned off here.
+   fr.evaluate("app=>localStorage.setItem('portal-storage-auto-'+app,'off')",app)
    f.locator('#portal-cloud-open').click();d=f.locator('.studio-storage-dialog');status=d.locator('.portal-cloud-status');d.get_by_label('저장소 선택',exact=True).select_option('supabase');expect(status).to_contain_text('처음 저장');action=lambda x:d.locator('[data-storage-action='+x+']');action('save').click();action('apply').click();expect(status).to_contain_text('저장 완료');action('save').click();action('apply').click();expect(status).to_contain_text('저장 완료')
    # Local edits are separate; explicit load restores the reviewed cloud snapshot.
    d.get_by_role('button',name='저장소 닫기').click()
