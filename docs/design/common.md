@@ -140,3 +140,15 @@ GitHub Pages의 정적 포털이 동일 Origin의 앱 iframe을 열고 인증·�
 2026-12-10 메뉴 위치 보완: 우클릭 좌표 또는 메뉴 버튼 아래를 기준으로 현재 편집창과 화면의 교집합 안에 메뉴를 배치한다. 메뉴가 높으면 내부 세로 스크롤을 제공하고 외부 휠 스크롤·스크롤바 클릭/창 크기 변경 시 닫는다. 메뉴 포커스는 preventScroll로 이동해 문서가 갑자기 움직이지 않는다. 브라우저 fixture에서 메뉴의 상하 경계가 편집창 안에 있는지 검증한다.
 
 2026-12-10 시각 검증 보완: 막대 차트의 가로축 범주 라벨은 각 계열 막대 그룹의 중심에 맞춰 배치한다. 꺾은선의 날짜 간격 비례 배치는 유지한다. 합성2계열 fixture에서 첫 날짜 라벨과 막대 그룹 중심의 좌표 오차가1 SVG 단위 미만인지 검증한다.
+
+## 외부 복구본 파일 계약 (2026-12-13, E02 시제품)
+
+`recovery-package.js`(전역 `PortalRecoveryPackage`, Node `require` 지원)는 브라우저 프로필 밖에 보관하는 복구본 파일 형식을 정의합니다. 현재는 Write Studio만 사용합니다. 상세 화면은 [Write Studio](write-studio.md#외부-복구본-파일-시제품-2026-12-13-e02)를 따릅니다.
+
+- 파일: `{format:'portal-recovery-package', version:1, app, workspaceFormat, createdAt, account, summary, payloadBytes, checksum:'sha256:<hex>', workspace}`. `workspace`는 기존 앱 원형 JSON 그대로입니다.
+- `checksum`은 `JSON.stringify([version, app, workspaceFormat, account, createdAt, workspace])`의 SHA-256입니다. 우발적 손상·편집을 탐지하는 무결성 값이며 서명이 아닙니다(의도적 위조 방지 아님).
+- `account`는 `SHA-256('portal-recovery-account:v1:' + PortalUserId)`입니다. 계정 ID 원문은 파일에 넣지 않습니다. 로그인 없이 만든 파일은 `null`이며 검사 결과에 `계정 정보 없음`으로 표시합니다.
+- 파일 한도는 작업공간 한도 100MiB에 envelope 여유 1MiB를 더한 101MiB입니다. 만들기는 공백 없는 JSON으로 직렬화하고, 이 한도를 넘으면 파일을 내려받지 않고 `size` 오류를 표시합니다(검사·복원에서 거부될 파일을 성공으로 보고하지 않음).
+- 검증 순서: 크기(101MiB) → JSON → 형식 → 버전(정수, 1 이하) → app/workspaceFormat → 필수 필드 → checksum → 계정 → 앱 validate. 실패 시 `code`(`size/corrupt/format/version/app/checksum/account/invalid/crypto`)와 사용자 문구를 가진 오류를 던지며 호출자는 현재 작업을 바꾸지 않습니다.
+- 상태 기록: localStorage `portal-recovery-status-<app>-<계정 태그 앞16자|local>`에 `exported`·`tested` 마지막 1건만 보관합니다(pages-guard 계정 namespace 적용). 복원 자체의 보관은 기존 `studio-storage-backups` 최근 10개를 사용합니다.
+- 새 서버 API·DB 스키마·권한 변경은 없습니다. Web Crypto(`crypto.subtle`)가 없는 비보안 출처에서는 `crypto` 오류로 중단합니다.

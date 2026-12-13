@@ -10,7 +10,8 @@
 | EX-20261126-MANUAL | 시스템관리 위 사용자 매뉴얼 | 웹 게시·회귀·4OS 개발판 검증 완료 | 35문서112절,검색/분류/목차/직접링크/실패복구/모바일 | [실행 기록](executions/2026-11-26-manual.md) |
 | EX-20261118-DOC | REA 산출물 구조 적용과 상세 문서 작성 | 문서 작성·발행 확인 완료 | 5폴더, 대응17문서(신규15+기존2), 기존 네 정의서/ZIP 포함22파일. 제품 배포/운영검수 아님 | [산출물 안내](../deliverables/README.md), [발행ID/검증](../deliverables/drive-publication.json) |
 | EX-20261116-E01 | E01 핵심 업무 회귀·릴리스 판정 | 구현·회귀 검증 완료 / 웹 활성화 대기 | 6개 suite·24개 명령 묶음, 동일 커밋 증거 검증, 웹 배포/설치형 패키징 의존성, 실패·복구 시험 | [상세 실행 기록](executions/2026-11-16-e01.md) |
-| 다음 | E02 외부 백업·새 환경 복원 | 대기 | E01 통과 후 착수; 현재 완료로 표시하지 않음 | [계획](improvement-roadmap.md) |
+| EX-20261213-E02 | E02 외부 백업·새 환경 복원 (1차: Write Studio 시제품) | 로컬 구현·검증 / 원격 CI·배포 전 | 복구본 파일 만들기·검사·복원, 새 browser context 복원 semantic 비교, 손상/계정/앱/버전/용량 거부 | [실행 기록](executions/2026-12-13-e02-recovery.md) |
+| 다음 | E02 나머지 (PM·BI 확장, 설치형 profile, 외부 자동 백업 정책) | 대기 | 1차 시제품 검토 후 착수; 현재 완료로 표시하지 않음 | [계획](improvement-roadmap.md) |
 
 E01-2 OS 실제 사용자 업무 smoke는 미완료입니다. E03~E12는 기존 계획의 미착수 항목입니다. 설치형 실제 WBS/인증/파일 전체 업무 검증(E04), SQLite(E08), 정식 서명·업데이트(E09)를 이번 CI 작업의 성과로 합치지 않습니다.
 
@@ -24,3 +25,5 @@ Google Drive 관리본: https://docs.google.com/document/d/1MlDTmo4AN__Z8k1PZyX6
 2026-12-10 완료 근거: 최종 위젯 비교 소스b0d24a0의6묶음26명령, 웹 Pages, Windows/Linux/Mac ARM/Intel 프리뷰 빌드 통과. [상세 기록](executions/2026-12-10-widget-comparison.md)과 [구조화 결과](executions/2026-12-10-widget-comparison-evidence.json)를 보존한다. 사용자 로그인 브라우저 직접 조작은 도구 미연결로 미검증이다.
 
 2026-12-10 최종 관문 상태 추가: [gh-pages 품질 관문](https://github.com/3hs3624/portal01/actions/runs/48475303716)의 설계/6묶음26명령/release-ready는 성공했고, deploy만 Pages source를 workflow로 바꾸는 단계에서 저장소 소유자 권한 부족으로 실패했다(job148909996645). 기존 [branch Pages 배포](https://github.com/3hs3624/portal01/actions/runs/48475301361)는 별도 성공했고, 해당 위젯 웹 게시를 되돌리지 않았다. workflow Pages 설정/배포 관문 활성화는 미완료로 보존한다. 이는 자동 승인 검토 거절이 아니라 GitHub Pages 설정 권한 제한이다.
+
+2026-12-13 배포 관문 활성화: 저장소 소유자가 Settings > Pages의 Source를 GitHub Actions로 변경했고, `github-pages` 환경의 배포 허용 브랜치가 `gh-pages` 하나임을 확인했다(`quality-gate.yml`·`restore-web-release.yml`의 deploy는 모두 gh-pages 기준이므로 main은 추가하지 않음). 소유자 승인 후 [gh-pages 품질 관문](https://github.com/3hs3624/portal01/actions/runs/48475303716)의 실패 작업만 재실행했고, deploy(job151077903508)의 "Use tested workflow deployment…"를 포함한 전 단계가 성공했다. github-pages 배포 8512924723(소스 b0d24a0) 상태는 success, 대상 URL은 https://3hs3624.github.io/portal01/ 이다. 이 세션 네트워크에서 사이트 직접 접속은 차단되어 화면 응답은 미검증이다. 위 2026-12-10 "workflow Pages 설정/배포 관문 활성화 미완료" 항목은 이 기록으로 완료 처리한다.
