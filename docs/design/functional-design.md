@@ -51,7 +51,13 @@
 
 불러오기 확인에는 원형, 현재 generation/fingerprint, provider, target revision/workspace를 고정합니다. 적용 직전에 다시 읽어 같은 버전/내용인지 검사합니다. 현재 작업 변경·대상 변경·계정 변경·열린 WBS 창/데이터 상세 미저장 등 앱별 beforeApply 제약이 있으면 중단합니다.
 
+### FN-C02a 선택 저장소 자동 반영
+
+기준(baseline)은 `portal-storage-sync-<app>-<userId>-<provider>` localStorage에 `{revision, hash(SHA-256 of fingerprint), at}`로 보관하고, 켜짐/꺼짐은 `portal-storage-auto-<app>`입니다. 기준은 수동 저장·불러오기·합치기 성공, 비교 결과 동일, 또는 빈 저장소 자동 첫 저장(write expected=null) 때 설정합니다. bootstrap(기준 없음)은 info→빈 저장소 첫 저장/동일 기준/저장소만 추가 시 백업 후 restore/그 외 merge(conflict→both, 단독→해당 쪽) 후 backupPair·restore·write(expected=stored.revision) 순서입니다. 다이얼로그 열기·전환·폴더 연결·승인은 autoPull(force)로 즉시 실행합니다. refresh는 저장소 revision이 기준과 달라도 현재 해시=기준이면 충돌로 보지 않습니다. 자동 불러오기(autoPull)는 앱 시작 약1.5초·focus·visible(15초 제한)에서, 현재 해시=기준 해시이고 저장소 revision≠기준일 때만 수행하며 현재 작업을 백업 목록에 남긴 뒤 A.restore합니다. 현재 해시≠기준이면 불러오지 않고 자동 저장을 예약합니다. PortalStorageStatus.target(label)로 상단 문구의 주 대상을 선택 저장소로 바꿉니다. `portal:local-workspace-saved`/`portal:cloud-working-change` 뒤 debounce→capture/validate→해시가 기준과 같으면 생략→info로 revision 확인→다르면 conflict 멈춤→write(작업, 기준 revision)→기준 갱신 순서입니다. 다이얼로그 검토 중·저장소 작업 중·편집기 busy이면 미루고, 수동 begin/apply는 진행 중 자동 반영이 끝난 뒤 시작합니다. 각 탭은 마지막으로 맞춘 기준을 메모리에 따로 보관하고(시작 시 localStorage에서 한 번 읽음), 다른 탭이 더 새 revision으로 저장해도 오래된 탭은 그 revision으로 쓰지 않고 자동 불러오기 또는 충돌 멈춤으로 처리합니다. 폴더 선택·변경·연결 해제 시 해당 제공자의 기준을 지워 새 폴더가 첫 저장/불러오기를 받게 합니다. 기준이 없을 때 info가 네트워크 등으로 실패하면 기준 저장 실패와 같은 백오프(최대 5분)로 재시도하고 `online`에서도 재시도합니다. 근거: storage-flow.js autoSync, tests/storage_auto_sync.py.
+
 ### FN-C03 비교·추천·병합
+
+저장소 기본 화면의 다음 단계 추천은 비교 결과 개수만으로 결정하며 데이터를 바꾸지 않습니다. 우선순위: 미연결/정보 없음→대기, 저장본 없음→save, 동일→추천 없음(done), 충돌 1개 이상→merge, 현재만·저장본만 모두 있음→merge, 저장본만→load, 현재만→save. 버튼 결과 문구는 save일 때 저장본에만 있는 항목·충돌 수, load일 때 현재 작업에만 있는 항목·충돌 수를 ‘빠짐/바뀜’으로 표시합니다. 근거: storage-flow.js guide/consequence, tests/storage_guide.py.
 
 항목 상태는 동일(same), 현재만(current), 저장본만(remote), 충돌(conflict)입니다. 동일 여부는 JSONB 객체 키 순서에 영향받지 않는 canonical signature로 판단하되 배열 순서는 보존합니다. 현재/저장본의 수정일을 모두 유효하게 파싱하고 다르면 최근 쪽 추천, 같거나 불명확하면 both입니다. 생성일은 작성 시작 시점/정렬 기준이고 충돌 덮어쓰기 우선권이 아닙니다.
 

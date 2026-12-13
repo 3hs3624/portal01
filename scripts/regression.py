@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 SUITES={
  'unit':[(f'node-{n}', ['node',f'tests/{n}.cjs']) for n in ['storage_models','storage_compare','folder_storage_conflicts','content_cloud','project_cloud','cloud_workspace_limits','document_metadata','block_recommendations','recovery_package']]+[(n,[sys.executable,p,*args]) for n,p,args in [('design-tests','tests/design_docs.py',[]),('spec-tests','tests/spec_catalog.py',[]),('inventory','scripts/design_inventory.py',['--check']),('spec-catalog','scripts/spec_catalog.py',['--check']),('release-contracts','tests/release_gate.py',[])]],
  'sql':[(n,['node',f'tests/{n}.mjs']) for n in ['content_relational_sql','project_relational_sql','item_sharing_sql']],
- 'browser-storage':[(n,[sys.executable,f'tests/{n}.py']) for n in ['storage_feedback','write_studio_storage_flow','write_studio_recovery','shared_storage_flow']],
+ 'browser-storage':[(n,[sys.executable,f'tests/{n}.py']) for n in ['storage_feedback','write_studio_storage_flow','write_studio_recovery','shared_storage_flow','storage_guide','storage_auto_sync']],
  'browser-sharing':[('item_sharing_ui',[sys.executable,'tests/item_sharing_ui.py'])],
  'browser-excel':[('projects_excel',[sys.executable,'tests/projects_excel.py','--format-fixture'])],
  'browser-editor':[(n,[sys.executable,f'tests/{n}.py']) for n in ['editor_view_transition','table_axis_drag','sidebar_layout','manual_wiki','portable_widgets']],
