@@ -4,7 +4,7 @@
  const session=window.PortalShareSession;
  const state={working:'준비 중',external:'저장소 반영 여부 미확인',workingError:false,externalError:false,changed:0,target:null};
  let node;
- const description=()=>state.target&&!session?state.external+' · 브라우저 임시 사본 '+state.working:(session?'공유 작업공간':'작업 사본')+' · '+state.working+' / '+state.external;
+ const description=()=>state.target&&!session?state.external:(session?'공유 작업공간':'작업 사본')+' · '+state.working+' / '+state.external;
  function paint(){if(!node)return;node.textContent=state.target&&!session&&!state.workingError?state.external:state.working+' / '+state.external;node.title=description();node.setAttribute("aria-label","저장 상태 확인: "+description());node.dataset.error=String(state.workingError||state.externalError);}
  window.PortalStorageStatus={
   ready(){state.working='자동저장 준비';paint();},

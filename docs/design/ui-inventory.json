@@ -5572,6 +5572,7 @@
         "setBaseline",
         "showBackups",
         "summaryCard",
+        "syncCard",
         "syncTarget",
         "synced"
       ],

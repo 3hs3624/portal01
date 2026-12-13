@@ -35,10 +35,18 @@ def run(base):
   # 4b) Only the storage changed (another device) and there are no local edits: returning to the tab loads it with a backup.
   doc_id=fr.evaluate('currentDoc().id');page.evaluate("id=>{__cloud.workspace=structuredClone(__cloud.workspace);__cloud.workspace.documents.find(d=>d.id===id).title='다른 기기 최신';__cloud.revision='device-2'}",doc_id);page.wait_for_timeout(15500);fr.evaluate("dispatchEvent(new Event('focus'))")
   fr.wait_for_function("()=>currentDoc().title==='다른 기기 최신'",timeout=15000);expect(header).to_contain_text('최신 내용 불러옴');writes=page.evaluate('__writes');page.wait_for_timeout(4000);assert page.evaluate('__cloud.revision')=='device-2' or page.evaluate('__writes')>writes
+  # 4c) The last selected storage is remembered: reopening the app shows that storage's latest data without any click.
+  doc_id=fr.evaluate('currentDoc().id');page.evaluate("id=>{__cloud.workspace=structuredClone(__cloud.workspace);__cloud.workspace.documents.find(d=>d.id===id).title='다시 열면 보일 제목';__cloud.revision='device-3'}",doc_id)
+  page.evaluate("document.querySelector('iframe').contentWindow.location.reload()");f.locator('.block-editor-content').wait_for();fr=page.frames[1];fr.wait_for_function("()=>window.currentDoc&&currentDoc()&&currentDoc().title==='다시 열면 보일 제목'",timeout=20000);expect(header).to_contain_text('최신 내용 불러옴')
+  # 4d) Switching to a storage that holds different documents loads them and keeps this browser's documents too (nothing dropped).
+  fr.wait_for_function('()=>!ST.dirty&&!ST.saving');fr.evaluate("localStorage.removeItem('portal-storage-sync-markdown-auto-sync-test-supabase')")
+  page.evaluate("()=>{const w=structuredClone(__cloud.workspace);w.documents=[{...w.documents[0],id:'cloud-only',title:'저장소에만 있는 문서'}];w.activeId='cloud-only';__cloud={workspace:w,revision:'device-4',hasWorkspace:true,savedAt:new Date().toISOString()}}")
+  f.locator('#portal-cloud-open').click();d.get_by_label('저장소 선택',exact=True).select_option('browser');d.get_by_label('저장소 선택',exact=True).select_option('supabase')
+  fr.wait_for_function("()=>captureWorkspace().documents.some(d=>d.title==='저장소에만 있는 문서')&&captureWorkspace().documents.some(d=>d.title==='다시 열면 보일 제목')",timeout=20000);page.wait_for_function("()=>__cloud.workspace.documents.length>=2&&__cloud.revision!=='device-4'",timeout=15000);expect(state).to_contain_text('켜짐');expect(d.locator('.studio-storage-sync')).to_have_attribute('data-storage-sync','synced');expect(action('save')).to_have_count(0);expect(action('compare')).to_have_count(0);d.screenshot(path=str(Path(os.environ.get('SYNCED_SHOT','work/storage-synced.png')).resolve()));d.get_by_role('button',name='저장소 닫기',exact=True).click()
   # 5) Turning auto sync off stops writes; the browser copy keeps saving.
   f.locator('#portal-cloud-open').click();d.locator('#portal-storage-auto').uncheck();expect(state).to_contain_text('꺼짐');d.get_by_role('button',name='저장소 닫기',exact=True).click();writes=page.evaluate('__writes');edit('수동 모드 수정');page.wait_for_timeout(7000);assert page.evaluate('__writes')==writes;expect(header).to_contain_text('반영 대기')
   assert not errors,errors;b.close()
- print('PASS selected storage: automatic first save, auto save, skip unchanged, retry, pull remote-only changes on return, pause on two-sided change, resume after merge, off',flush=True)
+ print('PASS selected storage: remembered storage loads on open, switch loads+merges, automatic first save, auto save, skip unchanged, retry, pull remote-only changes on return, pause on two-sided change, resume after merge, off',flush=True)
 if __name__=='__main__':
  s=ThreadingHTTPServer(('127.0.0.1',0),StudioHandler);Thread(target=s.serve_forever,daemon=True).start()
  try:run('http://127.0.0.1:'+str(s.server_port))
