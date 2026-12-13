@@ -22,11 +22,13 @@ def run(base):
   d.get_by_role('button',name='저장소 닫기',exact=True).click()
   # 1) Normal edit: browser autosave, then automatic write to the selected storage.
   edit('자동 반영 제목');page.wait_for_function("()=>__cloud.workspace.documents[0].title==='자동 반영 제목'",timeout=15000);expect(header).to_contain_text('클라우드 (Supabase) 저장 완료');expect(header).not_to_contain_text('브라우저');assert page.evaluate('__writes')==2
+  # Browser temp-copy wording is hidden while the selected storage is in sync.
+  expect(f.locator('#localStatus')).to_be_hidden();expect(f.locator('#storageMessage')).to_be_hidden();expect(f.locator('.topbar .edition')).to_have_text('클라우드 (Supabase)')
   # 2) Unchanged content does not write again (e.g. after a reload-equivalent re-check).
   fr.evaluate("dispatchEvent(new Event('portal:local-workspace-saved'))");page.wait_for_timeout(4000);assert page.evaluate('__writes')==2
   # 3) Network failure keeps the browser copy and reports a retry; no data loss.
-  page.evaluate('__fail=true');edit('오프라인 수정');expect(header).to_contain_text('자동 저장 실패',timeout=15000);expect(header).to_contain_text('다시 시도');assert cloud_title()=='자동 반영 제목';assert fr.evaluate('currentDoc().title')=='오프라인 수정'
-  page.evaluate('__fail=false');edit('복구 후 수정');page.wait_for_function("()=>__cloud.workspace.documents[0].title==='복구 후 수정'",timeout=15000)
+  page.evaluate('__fail=true');edit('오프라인 수정');expect(header).to_contain_text('자동 저장 실패',timeout=15000);expect(header).to_contain_text('다시 시도');expect(f.locator('#localStatus')).to_be_visible();expect(f.locator('#localStatus')).to_contain_text('브라우저에 임시 보관됨');assert cloud_title()=='자동 반영 제목';assert fr.evaluate('currentDoc().title')=='오프라인 수정'
+  page.evaluate('__fail=false');edit('복구 후 수정');page.wait_for_function("()=>__cloud.workspace.documents[0].title==='복구 후 수정'",timeout=15000);expect(f.locator('#localStatus')).to_be_hidden()
   # 4) Another device changed the storage: auto sync pauses instead of overwriting.
   page.evaluate("()=>{__cloud.workspace=structuredClone(__cloud.workspace);__cloud.workspace.documents[0].title='다른 기기 제목';__cloud.revision='other-device'}");edit('이 기기 제목');expect(header).to_contain_text('자동 반영 멈춤',timeout=15000);assert cloud_title()=='다른 기기 제목'
   f.locator('#portal-cloud-open').click();expect(state).to_contain_text('멈춤');expect(d.locator('.studio-storage-guide')).to_have_attribute('data-storage-guide','merge');out=Path(os.environ.get('AUTO_SYNC_SHOT','work/storage-auto-sync.png'));out.parent.mkdir(parents=True,exist_ok=True);d.screenshot(path=str(out.resolve()))
