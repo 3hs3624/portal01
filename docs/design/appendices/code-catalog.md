@@ -112,12 +112,13 @@
 | pages-guard.js | detailHost |
 | pages-runtime.js | csv, table, transact |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate |
+| recovery-package.js | accountTag, build, fail, isPackage, serialize, sha256, subtle, verify |
 | shared-item.js | fail, itemTitle |
 | sharing-cloud.js | create |
 | sharing-frame.js | 객체/IIFE/콜백; 원문 참조 |
 | sidebar-resize.js | apply, finish, notify, position, restore, save |
 | storage-adapters.js | 객체/IIFE/콜백; 원문 참조 |
-| storage-flow.js | api, apply, backupPair, backupView, backups, begin, busyEditor, capture, comparison, db, download, downloadBackup, field, freshTarget, header, importLegacy, main, markPending, open, putBackups, refresh, render, renderRows, restore, review, run, say, showBackups, summaryCard |
+| storage-flow.js | api, apply, backupPair, backupView, backups, begin, busyEditor, capture, checkRecovery, comparison, db, download, downloadBackup, exportRecovery, field, freshTarget, header, importLegacy, loadRecoveryStatus, main, markPending, open, putBackups, recoveryKey, recoveryPicker, recoverySection, refresh, render, renderRows, restore, restoreRecovery, review, run, saveRecoveryStatus, say, showBackups, summaryCard |
 | storage-models.js | compare, encode, insightItems, projectItems, projectKey, semanticFile, summary |
 | storage-status.js | paint |
 | apps/projects/index.html (inline) | applyTheme, checkStore, closeForm, countStores, deleteProject, deleteStore, download, fileExists, fillWindow, filtered, getTemplate, init, legacyBackup, listMetas, load, loadExcel, metaFor, newId, noticeHTML, openConnect, openDashboard, openForm, openImport, openWindow, portalActivateCloudStore, readForm, readJSON, readProject, reconnect, relinkStore, render, renderAll, renderImport, renderStoreBox, renderStoreTab, rootOf, runImport, selectStore, setTab, showBlocked, snapDir, snapFile, status, storeErr, submitForm, unlinkStore, winFeatures, writeFile, writeMeta, writeProject |

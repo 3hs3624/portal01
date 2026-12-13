@@ -77,6 +77,18 @@ get으로 서버 인가한 뒤 shared-item 안에 실제 앱을 로드합니다.
 
 15초 주기로 get: canEdit 변경은 즉시 UI 재적용, 새 revision은 최신본 안내, 일시 네트워크 오류는 프레임 보존, 명시 권한 회수/로그인 변경은 프레임 제거입니다. 동시 타이핑 CRDT/자동 병합·수신자 알림 메일은 현재 사양이 아닙니다. 검수: item_sharing_ui.py/item_sharing_sql.mjs.
 
+## 2026-12-13 추가: 외부 복구본 파일 (E02 1차, Write Studio)
+
+이 절은 2026-11-18 기준선 이후 추가한 변경입니다. 원 기준선 본문은 그대로 둡니다. 현행 상세는 [공통 설계](../../design/common.md)와 [Write Studio 설계](../../design/write-studio.md)의 같은 날짜 절을 따릅니다.
+
+- 대상: Write Studio만. PM·BI는 기존 JSON·폴더·클라우드 보관을 유지합니다.
+- 형식: `portal-recovery-package` v1. app, workspaceFormat, createdAt, 계정 단방향 태그(SHA-256, 원문 ID 미기록), summary, payloadBytes, `sha256:` checksum, 원형 workspace.
+- 흐름: 백업·복구 목록 → `복구본 파일 만들기` / `복구본 검사 (적용 안 함)` / `복구본에서 복원`. 복원은 검사 통과 후 기존 backup 모드 비교와 양쪽 백업 절차로 적용합니다. 기존 `백업 JSON 가져오기`도 복구본이면 같은 검사를 거칩니다.
+- 거부(현재 작업 유지): 손상 JSON, 형식 아님, 버전 손상/상위 버전, 다른 앱, checksum 불일치, 다른 계정, 파일 101MiB(작업공간 100MiB+envelope) 초과, 작업공간 검증 실패. 만들기도 한도를 넘으면 파일을 내리지 않습니다.
+- 상태: 마지막 복구본 파일·마지막 검사 결과를 계정별로 표시합니다. 외부 자동 백업은 제공하지 않습니다.
+- 검증: `tests/recovery_package.cjs`, `tests/write_studio_recovery.py`(새 browser context 복원 semantic 비교). 설치형 profile 복원은 미검증입니다.
+- checksum은 무결성 검사이며 서명이 아닙니다.
+
 ## 근거와 연관 문서
 
 REA는 문서 분류와 형식만 참고합니다. Portal 업무 규칙은 자체 소스와 기존 설계에서 가져옵니다.
