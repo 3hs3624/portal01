@@ -40,6 +40,9 @@ def run(base):
   # 4c) The last selected storage is remembered: reopening the app shows that storage's latest data without any click.
   doc_id=fr.evaluate('currentDoc().id');page.evaluate("id=>{__cloud.workspace=structuredClone(__cloud.workspace);__cloud.workspace.documents.find(d=>d.id===id).title='다시 열면 보일 제목';__cloud.revision='device-3'}",doc_id)
   page.evaluate("document.querySelector('iframe').contentWindow.location.reload()");f.locator('.block-editor-content').wait_for();fr=page.frames[1];expect(header).to_contain_text('연결 확인 중',timeout=1400);expect(header).not_to_contain_text('브라우저');fr.wait_for_function("()=>window.currentDoc&&currentDoc()&&currentDoc().title==='다시 열면 보일 제목'",timeout=20000);expect(header).to_contain_text('최신 내용 불러옴')
+  # 4c2) Reopening when nothing changed on either side: the startup "checking" headline turns into the saved state.
+  fr.wait_for_function('()=>!ST.dirty&&!ST.saving');page.wait_for_timeout(3500);writes=page.evaluate('__writes')
+  page.evaluate("document.querySelector('iframe').contentWindow.location.reload()");f.locator('.block-editor-content').wait_for();fr=page.frames[1];expect(header).to_contain_text('연결 확인 중',timeout=1400);expect(header).to_contain_text('저장 완료',timeout=10000);expect(header).not_to_contain_text('연결 확인 중');assert page.evaluate('__writes')==writes
   # 4d) Another tab saved newer data and updated the shared baseline: this unchanged tab must load it, not write its stale copy back.
   fr.wait_for_function('()=>!ST.dirty&&!ST.saving');doc_id=fr.evaluate('currentDoc().id');writes=page.evaluate('__writes')
   page.evaluate("id=>{__cloud.workspace=structuredClone(__cloud.workspace);__cloud.workspace.documents.find(d=>d.id===id).title='다른 탭 저장 제목';__cloud.revision='other-tab'}",doc_id)
