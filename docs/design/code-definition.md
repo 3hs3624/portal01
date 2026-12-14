@@ -278,3 +278,11 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 | 공개 인터페이스 | `PortalRecoveryPackage.build(workspace,{app,workspaceFormat,userId,summary,createdAt})`, `serialize(pkg,maxBytes)`, `verify(fileOrText,{app,workspaceFormat,userId,validate,maxBytes})`, `isPackage`, `accountTag`, `sha256`, `FORMAT`, `VERSION`, `MAX_BYTES` | `PortalStorageFlow.create(A)`의 선택 옵션 `A.recovery={format}`이 있을 때만 UI 표시 |
 
 로딩 순서: Write Studio `index.html`에서 `/portal01/recovery-package.js`를 `/portal01/storage-flow.js`보다 먼저 defer 로드합니다.
+
+## 메타데이터 패키지와 업무 지표 코드 (2026-12-14, 메타데이터 엔진 M2·M3)
+
+- 패키지 봉투: `{format:'portal-metadata',version:1,packageId,app,packageVersion,status,title,description,definitions,checksum}`. `checksum='sha256:'+hex(SHA-256(키 정렬·공백 없는 definitions JSON))`.
+- Insight `definitions`: `templateVariables`, `cardDefaults`, `templates[{id,name,description,layout(grid|focus|compact),explorer,board}]`, `recommendationVariables`, `recommendationLimit`, `recommendationRules[{id,when,type,title,reason,dimension,measure,aggregate}]`. 조건 연산자: has, min, exists, le, ge, nonNegative, all, any, not.
+- 지표 `metric`: `{id(영문·숫자·_- 1~80),name(1~60),description(≤240),sourceId,sheet,measure,aggregate(sum|avg|count|min|max),cardFilters,updatedAt}`. localStorage `insight-bi-metrics-v1`, 작업공간 묶음 `metrics`(≤500).
+- 차트 카드: 선택 속성 `metricId`(지표 ID 형식). 렌더링은 카드의 `measure/aggregate/cardFilters`를 사용합니다.
+- 공개 인터페이스: `PortalMetadata.package(app)`, `PortalMetadata.definitions(app)`, `InsightMetadataEngine.{context,buildTemplate,recommend,validate}`, `InsightExtensions.{around,describe}`.

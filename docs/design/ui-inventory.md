@@ -246,7 +246,7 @@
 
 ## apps/insight/index.html
 
-컨트롤 수: 102
+컨트롤 수: 111
 
 | 종류 | ID/이름 | 표시·접근성 이름 | 속성·선택지 |
 |---|---|---|---|
@@ -311,6 +311,8 @@
 | select | dimension | dimension |  |
 | select | measure | measure |  |
 | select | aggregate | aggregate | ; 합계 [sum] / 평균 [avg] / 건수 [count] / 최솟값 [min] / 최댓값 [max] |
+| select | metricSelect | 업무 지표 |  |
+| button | saveMetric | 지표로 저장 | type=button |
 | select | sort | sort | ; 기준순 [natural] / 값 내림차순 [desc] / 값 오름차순 [asc] |
 | select | dateGrain | dateGrain |  |
 | select | extraMeasures | extraMeasures | multiple=true |
@@ -325,6 +327,13 @@
 | select | kpiEditMeasure | kpiEditMeasure |  |
 | button | cancelKpiEdit | 취소 | type=button |
 | button | kpiSubmit | 이 카드에 적용 | type=submit |
+| dialog | metricDialog | metricDialog | aria-labelledby=metricDialogTitle |
+| input | metricName | 예: 매출 합계 | required=true, maxlength=60 |
+| textarea | metricDescription | 이 지표의 정의와 용도 | maxlength=240 |
+| select | metricMeasure | metricMeasure |  |
+| select | metricAggregate | metricAggregate | ; 합계 [sum] / 평균 [avg] / 건수 [count] / 최솟값 [min] / 최댓값 [max] |
+| button | cancelMetric | 취소 | type=button |
+| button | — | 지표 저장 | type=submit |
 | dialog | relinkDashboardDialog | relinkDashboardDialog |  |
 | select | relinkDashboardSource | relinkDashboardSource | required=true |
 | button | cancelRelinkDashboard | 취소 | type=button |
@@ -505,6 +514,8 @@
 | apps/insight/data-editor-bridge.js | applyDetailTable, detailRevision, remapTableConfig | 해당 소스의 생성 로직 참조 |
 | apps/insight/edit-session.js | beginDashboardSession, dashboardHasEdits, discardDashboardDraft, editSessionKey, editSessionSnapshot, finishDashboardExit, guardDashboardExit, persistDashboardDraft, restoreEditSnapshot | 해당 소스의 생성 로직 참조 |
 | apps/insight/extensions.js | around, create | 해당 소스의 생성 로직 참조 |
+| apps/insight/metadata-engine.js | buildTemplate, card, cards, column, context, define, interpolate, recommend, template, test, validate, value, variable | 해당 소스의 생성 로직 참조 |
+| apps/insight/metrics.js | activeMetricId, applyMetricToCard, deleteMetricDefinition, initMetrics, metricFormula, metricUsage, metricsForCurrent, openMetricDialog, propagateMetric, readMetrics, renderMetricList, renderMetricPicker, safeMetric, saveMetricDefinition, selectMetric, submitMetricDialog, writeMetrics | 해당 소스의 생성 로직 참조 |
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState | 해당 소스의 생성 로직 참조 |
 | apps/insight/storage-worker.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | apps/insight/table-model.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
@@ -551,6 +562,8 @@
 | item-sharing.js | decorate, members, message, openItem, refresh, share, stamp, users | 해당 소스의 생성 로직 참조 |
 | login.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | manual.js | go, open, results, shell, showArticle | 해당 소스의 생성 로직 참조 |
+| metadata-defaults.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
+| metadata-registry.js | active | 해당 소스의 생성 로직 참조 |
 | pages-guard.js | detailHost | 해당 소스의 생성 로직 참조 |
 | pages-runtime.js | csv, table, transact | 해당 소스의 생성 로직 참조 |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate | 해당 소스의 생성 로직 참조 |
@@ -566,4 +579,4 @@
 | apps/projects/index.html (inline) | applyTheme, checkStore, closeForm, countStores, deleteProject, deleteStore, download, fileExists, fillWindow, filtered, getTemplate, init, legacyBackup, listMetas, load, loadExcel, metaFor, newId, noticeHTML, openConnect, openDashboard, openForm, openImport, openWindow, portalActivateCloudStore, readForm, readJSON, readProject, reconnect, relinkStore, render, renderAll, renderImport, renderStoreBox, renderStoreTab, rootOf, runImport, selectStore, setTab, showBlocked, snapDir, snapFile, status, storeErr, submitForm, unlinkStore, winFeatures, writeFile, writeMeta, writeProject | 해당 소스의 생성 로직 참조 |
 | apps/projects/index.html#dash-tpl (inline) | addLoaded, agg, applyCellEdit, applySaved, applyStaged, applyTheme, bindCal, bindCompare, bindGantt, bindGuide, bindProj, bindStatic, bindVersions, bindWBS, boot, buildDocument, buildImport, buildWorkbook, changed, closeConflict, closeLoad, closeSamplePop, closeSave, commitExt, compareSources, compute, confirmHTML, conflictForce, conflictReload, cv, diffStates, diffTable, doDelete, doSave, downloadHTML, downloadJSON, exitExt, exitPreview, exportXlsx, findNode, findTask, flatTasks, gapState, gotoTask, hostInfo, hostNotify, keepFocus, leafCalc, leavesOf, listSnapFolder, loadExcel, loadFolderList, loadPicked, lockBasic, makeCal, move, normalize, offerFile, openConflict, openLoad, openSamplePop, openSave, parentArr, parseWorkbook, preservedBytes, readFile, readSnapFile, recompute, regroup, renderAll, renderBanner, renderCal, renderCompare, renderDashboard, renderDiff, renderGantt, renderImport, renderLoad, renderLoc, renderPreview, renderProj, renderSample, renderSaveTargets, renderSavebox, renderStoreChip, renderVersions, renderWBS, restoreVersion, rollup, rowHTML, safeJSON, savedTask, scrollToBase, setDepth, setSub, setView, snapFileName, storeInfo, storeSave, storeSnapList, summarize, syncBasicFromHost, taskPanelHTML, tipHTML, toDateStr, toPct, toPkg, toast, visibleRows | 해당 소스의 생성 로직 참조 |
 
-정적 컨트롤 합계: 316 / 블록 명령: 102 / 모듈: 74
+정적 컨트롤 합계: 325 / 블록 명령: 102 / 모듈: 78

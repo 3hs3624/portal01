@@ -30,11 +30,53 @@ def check_extensions(f,fr):
  f.locator('nav button[data-page=data]').click();f.locator('#discardDashboard').click();expect(f.locator('#data')).to_be_visible()
  print('PASS M0 extension chains follow declared order and page/storage/edit hooks still run',flush=True)
 
+def check_templates(f,fr):
+ g=GOLDEN['sample']
+ for id in ['basic1','basic2','basic3']:assert fr.evaluate('id=>buildPreset(id)',id)==g['presets'][id],id
+ recs=fr.evaluate("()=>{recommendations();return [...document.querySelectorAll('#recommendations .rec')].map(b=>({label:b.querySelector('em').textContent,title:b.querySelector('b').textContent,reason:b.querySelector('small').textContent}))}")
+ assert recs==[{k:r[k] for k in ['label','title','reason']} for r in g['recommendations']],recs
+ options=fr.evaluate("[...document.querySelectorAll('#newDashboardTemplate option')].map(o=>[o.value,o.textContent])")
+ assert options==[['basic1','기본1 · 종합 현황'],['basic2','기본2 · 추이·비교'],['basic3','기본3 · 분포·상세']],options
+ assert fr.evaluate("PortalMetadata.package('insight').checksum").startswith('sha256:')
+ print('PASS M2 sample data templates/recommendations equal the pre-M2 snapshot and the create dialog lists metadata templates',flush=True)
+
+def add_metric_card(f,fr,dashboard,metric_name=None):
+ fr.evaluate("showPage('dashboard')")
+ if fr.evaluate('!dashboardState.editing'):f.locator('#editDashboard').click()
+ f.locator('#openStudio').click();expect(f.locator('#studioDialog')).to_be_visible()
+ if metric_name is None:
+  f.locator('#measure').select_option('매출');f.locator('#aggregate').select_option('sum');f.locator('#saveMetric').click()
+  expect(f.locator('#metricDialog')).to_be_visible();expect(f.locator('#metricImpact')).to_contain_text('필터 0개');f.locator('#metricName').fill('매출 합계');f.locator('#metricDialog button[type=submit]').click()
+  expect(f.locator('#metricDialog')).to_be_hidden()
+ else:
+  f.locator('#metricSelect').select_option(label=metric_name+' · 합계(매출)')
+ assert fr.evaluate('activeMetricId()')!='';f.locator('#pin').click();f.locator('#closeStudio').click()
+ fr.evaluate("n=>{saveDashboard(n,'',false)}",dashboard)
+
+def check_metrics(f,fr):
+ add_metric_card(f,fr,'지표 A');add_metric_card(f,fr,'지표 B','매출 합계')
+ id=fr.evaluate('readMetrics()[0].id');uses=fr.evaluate('id=>metricUsage(id).filter(u=>u.saved).map(u=>u.dashboard)',id)
+ assert sorted(set(uses))==['지표 A','지표 B'],uses;n=len(uses)
+ f.locator('nav button[data-page=data]').click()
+ if f.locator('#leaveDashboardDialog').is_visible():f.locator('#discardDashboard').click()
+ row=f.locator('#metricRows tr',has_text='매출 합계');expect(row).to_contain_text('합계(매출)');expect(row).to_contain_text(str(n)+'개 카드')
+ row.get_by_role('button',name='매출 합계 지표 수정').click();expect(f.locator('#metricImpact')).to_contain_text('카드 '+str(n)+'개');f.locator('#metricAggregate').select_option('avg');f.locator('#metricDialog button[type=submit]').click()
+ expect(row).to_contain_text('평균(매출)')
+ cards=fr.evaluate("id=>readDashboards().flatMap(d=>d.board.filter(c=>c.metricId===id).map(c=>c.aggregate))",id);assert cards==['avg']*n,cards
+ bundle=fr.evaluate('captureWorkspace()');assert bundle['metrics'][0]['aggregate']=='avg';fr.evaluate('w=>validateWorkspaceBundle(w)',bundle)
+ return id
+
 def run(base):
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage'])
   c,page,f,fr,errors=open_app(b,base)
   check_extensions(f,fr)
+  check_templates(f,fr)
+  page.on('dialog',lambda d:d.accept())
+  id=check_metrics(f,fr)
+  f.locator('#metricRows').get_by_role('button',name='매출 합계 지표 삭제').click();expect(f.locator('#metricRows')).to_contain_text('정의된 지표가 없습니다')
+  left=fr.evaluate("id=>readDashboards().flatMap(d=>d.board.filter(c=>c.measure==='매출'&&c.aggregate==='avg'&&!c.metricId&&c.type).length?[d.name]:[])",id);assert sorted(left)==['지표 A','지표 B'],left
+  print('PASS M3 metric saved from Chart Studio, reused on two dashboards, edit updates both, delete keeps values and unlinks',flush=True)
   assert not errors,errors;c.close();b.close()
 
 if __name__=='__main__':

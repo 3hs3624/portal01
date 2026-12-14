@@ -267,3 +267,11 @@ KPI rows는 필터 후 행 수, fields는 열 수, sum/avg는 선택 measure 숫
 ### FN-C04a 외부 복구본 만들기·검사·복원 (2026-12-13, E02 시제품)
 
 만들기: capture/validate → `PortalRecoveryPackage.build`(계정 태그·summary·checksum) → 내려받기 → `exported` 기록. 검사: 파일 → `verify`(크기→JSON→형식→버전→앱→필드→checksum→계정→validate) → `tested` 기록(성공/실패 모두), 현재 작업 불변. 복원: 검사 통과 → `외부 복구본` 백업 항목 저장 → FN-C04의 backup 모드 비교 → 적용 시 양쪽 백업 후 로컬 복원. 검증 실패는 비교 화면으로 진입하지 않습니다. 기존 `백업 JSON 가져오기`도 복구본 형식이면 같은 검사를 거칩니다. 외부 자동 백업과 PM/BI 확장은 후속 범위입니다.
+
+### FN-B05 메타데이터 템플릿·추천·업무 지표 (2026-12-14, 메타데이터 엔진 M2·M3)
+
+- 템플릿·추천: `buildPreset(id)`·`recommendations()`는 `metadata/insight.json`의 정의를 `InsightMetadataEngine`으로 해석합니다. 허용 연산자 외 조건·없는 변수·없는 템플릿은 오류이며 기존 대시보드를 바꾸지 않습니다. M2 전 코드와의 결과 동등성을 고정 스냅샷으로 검사합니다.
+- 지표 저장: 이름 공백 제거 후 1~60자, 같은 소스·시트 안 중복 금지, 집계는 sum·avg·count·min·max, 카드 필터는 기존 카드 필터 검증을 그대로 적용합니다.
+- 지표 수정: 저장 대시보드(`writeDashboards`)와 현재 보드·탐색기의 같은 `metricId` 카드를 새 지표 열·집계·필터로 바꾸고 바뀐 저장 카드 수를 알립니다.
+- 지표 삭제: 카드 값은 유지하고 `metricId`만 제거합니다.
+- 연결 유지 조건: 탐색기의 지표 열·집계가 지표와 같을 때만 `metricId`를 카드에 저장합니다.

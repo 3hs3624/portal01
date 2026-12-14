@@ -3108,6 +3108,28 @@
           "tag": "select",
           "line": 14,
           "attributes": {
+            "id": "metricSelect",
+            "aria-label": "업무 지표"
+          },
+          "text": "",
+          "options": [],
+          "label": "업무 지표"
+        },
+        {
+          "tag": "button",
+          "line": 14,
+          "attributes": {
+            "id": "saveMetric",
+            "type": "button"
+          },
+          "text": "지표로 저장",
+          "options": [],
+          "label": "지표로 저장"
+        },
+        {
+          "tag": "select",
+          "line": 14,
+          "attributes": {
             "id": "sort"
           },
           "text": "",
@@ -3279,6 +3301,105 @@
           "text": "이 카드에 적용",
           "options": [],
           "label": "이 카드에 적용"
+        },
+        {
+          "tag": "dialog",
+          "line": 16,
+          "attributes": {
+            "id": "metricDialog",
+            "aria-labelledby": "metricDialogTitle"
+          },
+          "text": "",
+          "options": [],
+          "label": "metricDialog"
+        },
+        {
+          "tag": "input",
+          "line": 16,
+          "attributes": {
+            "id": "metricName",
+            "required": "true",
+            "maxlength": "60",
+            "placeholder": "예: 매출 합계"
+          },
+          "text": "",
+          "options": [],
+          "label": "예: 매출 합계"
+        },
+        {
+          "tag": "textarea",
+          "line": 16,
+          "attributes": {
+            "id": "metricDescription",
+            "maxlength": "240",
+            "placeholder": "이 지표의 정의와 용도"
+          },
+          "text": "",
+          "options": [],
+          "initialContentLength": 0,
+          "label": "이 지표의 정의와 용도"
+        },
+        {
+          "tag": "select",
+          "line": 16,
+          "attributes": {
+            "id": "metricMeasure"
+          },
+          "text": "",
+          "options": [],
+          "label": "metricMeasure"
+        },
+        {
+          "tag": "select",
+          "line": 16,
+          "attributes": {
+            "id": "metricAggregate"
+          },
+          "text": "",
+          "options": [
+            {
+              "value": "sum",
+              "label": "합계"
+            },
+            {
+              "value": "avg",
+              "label": "평균"
+            },
+            {
+              "value": "count",
+              "label": "건수"
+            },
+            {
+              "value": "min",
+              "label": "최솟값"
+            },
+            {
+              "value": "max",
+              "label": "최댓값"
+            }
+          ],
+          "label": "metricAggregate"
+        },
+        {
+          "tag": "button",
+          "line": 16,
+          "attributes": {
+            "type": "button",
+            "id": "cancelMetric"
+          },
+          "text": "취소",
+          "options": [],
+          "label": "취소"
+        },
+        {
+          "tag": "button",
+          "line": 16,
+          "attributes": {
+            "type": "submit"
+          },
+          "text": "지표 저장",
+          "options": [],
+          "label": "지표 저장"
         },
         {
           "tag": "dialog",
@@ -4673,6 +4794,48 @@
       "dynamicLabels": []
     },
     {
+      "source": "apps/insight/metadata-engine.js",
+      "functions": [
+        "buildTemplate",
+        "card",
+        "cards",
+        "column",
+        "context",
+        "define",
+        "interpolate",
+        "recommend",
+        "template",
+        "test",
+        "validate",
+        "value",
+        "variable"
+      ],
+      "dynamicLabels": []
+    },
+    {
+      "source": "apps/insight/metrics.js",
+      "functions": [
+        "activeMetricId",
+        "applyMetricToCard",
+        "deleteMetricDefinition",
+        "initMetrics",
+        "metricFormula",
+        "metricUsage",
+        "metricsForCurrent",
+        "openMetricDialog",
+        "propagateMetric",
+        "readMetrics",
+        "renderMetricList",
+        "renderMetricPicker",
+        "safeMetric",
+        "saveMetricDefinition",
+        "selectMetric",
+        "submitMetricDialog",
+        "writeMetrics"
+      ],
+      "dynamicLabels": []
+    },
+    {
       "source": "apps/insight/navigation-state.js",
       "functions": [
         "captureViewState",
@@ -5457,6 +5620,18 @@
         "results",
         "shell",
         "showArticle"
+      ],
+      "dynamicLabels": []
+    },
+    {
+      "source": "metadata-defaults.js",
+      "functions": [],
+      "dynamicLabels": []
+    },
+    {
+      "source": "metadata-registry.js",
+      "functions": [
+        "active"
       ],
       "dynamicLabels": []
     },

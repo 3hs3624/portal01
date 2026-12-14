@@ -137,6 +137,7 @@ SQLite·ODBC·외부 API·Drive 같은 연결 항목이 화면에 있더라도 �
 | 데이터·상세 | table-model.js, data-catalog.js, data-detail.js, data-editor-bridge.js | 행/참조 검증, 상세 창 revision/복원 UI |
 | 탐색 상태 | navigation-state.js | 페이지 복귀·대시보드/데이터 연결 상태 |
 | 확장 지점 | extensions.js | insight_extensions.cjs, insight_metadata.py |
+| 메타데이터 정의·지표 | metadata-engine.js, metrics.js, 루트 metadata-defaults.js·metadata-registry.js, metadata/insight.json | insight_metadata_engine.cjs, insight_metadata.py, storage_models.cjs |
 | 저장 | workspace-storage.js, storage-worker.js, 공통 storage-adapters/models | content_relational_ui.py, content_relational_sql.mjs, storage_models.cjs, shared_storage_flow.py |
 | 공유·패널 | 공통 item-sharing 및 sidebar-resize | item_sharing_ui.py, item_sharing_sql.mjs, sidebar_layout.py |
 
@@ -157,7 +158,30 @@ SQLite·ODBC·외부 API·Drive 같은 연결 항목이 화면에 있더라도 �
 | writeDashboards, registerConnectedData, removeConnectedData, commitDashboardMetadata | workspace-storage@20 |
 | initWorkspaceStorage | navigation-state@10 |
 
-화면·저장 동작은 바꾸지 않았습니다. 체인 순서는 이전 로드 순서(edit-session → workspace-storage → navigation-state)와 같게 정했습니다. 실제 외부 DB/서비스 접속, 실시간 멀티유저 데이터 병합, 이메일 알림, 정식 설치형 전체 단말 검증은 위 웹 기능과 구분합니다.
+화면·저장 동작은 바꾸지 않았습니다. 체인 순서는 이전 로드 순서(edit-session → workspace-storage → navigation-state)와 같게 정했습니다.
+
+### M2 템플릿·추천 규칙 JSON 정의 (metadata-engine.js)
+
+기본 대시보드 템플릿(basic1~3)과 차트 추천 규칙은 `metadata/insight.json` 패키지(`format: portal-metadata`, `packageVersion` 1.0.0)에 있습니다. `scripts/build_metadata.py`가 이 파일로 루트 `metadata-defaults.js`를 만들고(`--check`로 일치 검사), `metadata-registry.js`의 `PortalMetadata.definitions('insight')`가 활성 정의를 돌려줍니다. `buildPreset(id)`와 `recommendations()`는 `InsightMetadataEngine.buildTemplate/recommend`로 이 정의를 해석합니다. 대시보드 만들기의 `기본 템플릿` 선택지와 템플릿 이름·설명·레이아웃도 패키지에서 읽습니다.
+
+- 열 참조: `{"col":["category.0","date.0","column.0"]}`처럼 열 그룹(date·category·number·column)과 순번으로 첫 번째 존재하는 열을 고릅니다. `{"find":{"group","uniqueMin","uniqueMax"}}`는 고유값 수 조건을 만족하는 첫 열입니다.
+- 조건 연산자(허용 목록): `has`, `min`, `exists`, `le`, `ge`, `nonNegative`(rows all·filtered, requirePositive), `all`, `any`, `not`. 값 분기는 `{"when","then","else"}`, 변수는 `$이름`·`$이름.unique`입니다. 이 밖의 키나 실행 코드는 오류로 거부합니다.
+- 추천 문구의 `{변수}`·`{변수.unique}`는 열 이름·고유값 수로 바뀝니다. 최대 `recommendationLimit`(3)개를 표시합니다.
+- 동등성: M2 전 코드로 만든 `tests/fixtures/insight_preset_golden.json`(6개 데이터 모양 × 템플릿 3종·추천)과 같은 결과를 내야 합니다(`tests/insight_metadata_engine.cjs`, 샘플 데이터는 `tests/insight_metadata.py`).
+
+### M3 업무 지표 (metrics.js)
+
+지표는 한 데이터·시트에 대한 `이름 + 계산식(지표 열, 집계, 카드 필터)`입니다. localStorage `insight-bi-metrics-v1`에 보관하고 작업공간 묶음의 `metrics` 배열로 저장·복원합니다(최대 500개).
+
+| UI | 동작·예외 |
+|---|---|
+| CHART STUDIO `업무 지표` 선택(`#metricSelect`) | `직접 지정` + 현재 데이터·시트의 지표. 고르면 지표 열·집계·카드 필터를 지표 값으로 바꾸고 차트를 지표와 연결합니다. 지표 열이 현재 데이터에 없으면 알림 후 유지합니다. |
+| `지표로 저장`(`#saveMetric`) | 이름(1~60자, 같은 데이터·시트에서 중복 불가)·설명(240자)·지표 열·집계를 입력합니다. 현재 차트 필터가 계산식에 포함됩니다. 저장하면 현재 차트가 새 지표와 연결됩니다. 데이터가 선택되지 않았거나 조회 전용이면 저장할 수 없습니다. |
+| 데이터 탐색 `업무 지표` 표(`#metricRows`) | 이름, 데이터/시트(연결 해제 시 `연결 해제된 데이터`), 계산식(`집계(열) · 필터 n개`), 저장된 대시보드의 사용 카드 수. 없으면 저장 방법 안내 행을 표시합니다. |
+| 수정 | 대화상자 상단에 이 지표를 쓰는 대시보드·카드(최대 20개 표시)와 개수를 보여 줍니다. 저장하면 연결된 저장 대시보드 카드와 현재 보드 카드의 지표 열·집계·필터를 새 정의로 바꿉니다. |
+| 삭제 | 확인 후 지표를 지우고, 연결 카드는 현재 값·설정을 유지한 채 `metricId`만 제거합니다. |
+
+차트 카드는 `metricId`와 함께 계산된 `measure/aggregate/cardFilters`를 그대로 보관하므로 렌더러·공유 화면은 지표 정의 없이도 같은 값을 그립니다. 차트에서 지표 열이나 집계를 직접 바꾸면 지표 정의와 달라지므로 연결이 해제되어 `metricId` 없이 저장됩니다(카드 필터만 바꾼 경우는 연결이 유지되고, 이후 지표 수정 시 지표의 필터로 바뀝니다). 저장본 합치기(`both`)는 저장본 쪽 지표를 새 ID와 `(저장본)` 이름으로 복사하고 카드 연결과 소스 ID를 함께 바꿉니다. 지표가 없는 이전 저장본을 불러오면 현재 지표 목록을 유지합니다. 실제 외부 DB/서비스 접속, 실시간 멀티유저 데이터 병합, 이메일 알림, 정식 설치형 전체 단말 검증은 위 웹 기능과 구분합니다.
 
 ## 저장·데이터 연결·차트 원본 개선 (2026-11-08)
 
