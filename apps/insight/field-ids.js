@@ -21,7 +21,10 @@ function remapDashboardColumns(d,mapping,schemaFor){
 }
 function remapMetricsForSheet(sourceId,sheet,mapping,table){
  if(typeof readMetrics!=='function')return;let changed=false;
- const next=readMetrics().map(m=>{if(m.sourceId!==sourceId||m.sheet!==sheet)return m;const name=m.fieldId?columnOfField(table,m.fieldId):'',renamed=name||mapping[m.measure];if(renamed&&renamed!==m.measure){changed=true;return {...m,measure:renamed}}return m});
+ const next=readMetrics().map(m=>{if(m.sourceId!==sourceId||m.sheet!==sheet)return m;const name=m.fieldId?columnOfField(table,m.fieldId):'',target=name||mapping[m.measure],renamed=typeof target==='string'&&target?target:m.measure;
+  // Filter columns follow the same rename, so a metric filtering its own measure stays valid.
+  const cardFilters=m.cardFilters.map(f=>{const to=mapping[f.column];return typeof to==='string'&&to!==f.column?{...f,column:to}:f}),filtersChanged=cardFilters.some((f,i)=>f!==m.cardFilters[i]);
+  if(renamed!==m.measure||filtersChanged){changed=true;return {...m,measure:renamed,cardFilters}}return m});
  if(changed)writeMetrics(next);
 }
 // Registration: every sheet gets ids before the source record is stored.
@@ -50,7 +53,8 @@ InsightExtensions.around('createDashboardRecord',{id:'field-ids',order:10},next=
 // Opening a dashboard: a schema column missing by name but present by fieldId is renamed in the record first.
 InsightExtensions.around('dashboardCompatibility',{id:'field-ids',order:10},next=>function(record,...args){
  const sheet=dataset(),mapping={};
- for(const c of record?.schema||[])if(c.fieldId&&!sheet.columns.includes(c.name)){const name=columnOfField(sheet,c.fieldId);if(name)mapping[c.name]=name}
+ // A field id found in the sheet wins over the stored name (the old name may now belong to another column).
+ for(const c of record?.schema||[])if(c.fieldId){const name=columnOfField(sheet,c.fieldId);if(name&&name!==c.name)mapping[c.name]=name}
  if(Object.keys(mapping).length){Object.assign(record,remapDashboardColumns(record,mapping));const saved=readDashboards();if(saved.some(d=>d.id===record.id))writeDashboards(saved.map(d=>d.id===record.id?{...record}:d))}
  return next(record,...args);
 });
@@ -70,13 +74,16 @@ function sheetProfile(table){const prev={sheets:state.sheets,sheet:state.sheet};
 function renderRelinkMapping(){
  const box=$('#relinkMapping'),dashboard=readDashboards().find(d=>d.id===relinkDashboardId),target=relinkTarget();if(!box)return;box.replaceChildren();if(!dashboard||!target)return;
  const prof=sheetProfile(target.table),byName=new Map(prof.map(c=>[c.name,c])),missing=dashboard.schema.filter(c=>byName.get(c.name)?.type!==c.type);
+ box.dataset.matched=JSON.stringify(dashboard.schema.filter(c=>!missing.includes(c)).map(c=>c.name));
  if(!missing.length){box.append(el('p','muted','필요한 열이 모두 있습니다.'));return}
  box.append(el('p','',`이 시트에 없는 열 ${missing.length}개를 같은 유형의 열로 연결하세요.`));
  for(const c of missing){const label=el('label','relink-map-row'),select=el('select');select.dataset.column=c.name;select.append(new Option('선택하세요',''),...prof.filter(p=>p.type===c.type).map(p=>new Option(p.name,p.name)));
   const guess=prof.find(p=>p.type===c.type&&p.name.trim().toLocaleLowerCase()===c.name.trim().toLocaleLowerCase());if(guess)select.value=guess.name;
   label.append(el('span','',`${c.name} (${{number:'숫자',category:'범주',date:'날짜'}[c.type]})`),select);box.append(label)}
 }
-function relinkMappingValues(){const mapping={};for(const s of document.querySelectorAll('#relinkMapping select')){if(!s.value)throw Error('연결할 열을 모두 선택해 주세요: '+s.dataset.column);mapping[s.dataset.column]=s.value}if(new Set(Object.values(mapping)).size!==Object.values(mapping).length)throw Error('한 열을 두 번 연결할 수 없습니다.');return mapping}
+function relinkMappingValues(){const mapping={};for(const s of document.querySelectorAll('#relinkMapping select')){if(!s.value)throw Error('연결할 열을 모두 선택해 주세요: '+s.dataset.column);mapping[s.dataset.column]=s.value}const targets=Object.values(mapping);let matched=[];try{matched=JSON.parse($('#relinkMapping').dataset.matched||'[]')}catch{}
+ // A target may not be chosen twice, nor be a column the dashboard already uses by its own name.
+ if(new Set(targets).size!==targets.length)throw Error('한 열을 두 번 연결할 수 없습니다.');const taken=targets.find(t=>matched.includes(t));if(taken)throw Error(`‘${taken}’ 열은 이미 같은 이름으로 연결되어 있습니다. 다른 열을 고르세요.`);return mapping}
 function applyRelinkMapping(dashboard,mapping,target){
  const prof=sheetProfile(target.table),byName=new Map(prof.map(c=>[c.name,c]));
  return remapDashboardColumns(dashboard,mapping,name=>({type:byName.get(name)?.type,fieldId:fieldIdOf(target.table,name)||undefined}));

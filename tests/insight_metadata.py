@@ -84,11 +84,16 @@ def check_field_ids(f,fr):
  fr.evaluate("()=>{selectConnectedData(JSON.stringify([state.connectionId,state.sheet]));applyPreset('basic1',false);saveDashboard('열 ID 대시보드','',false)}")
  rec=fr.evaluate("readDashboards().find(d=>d.name==='열 ID 대시보드')");assert any(c['name']=='매출' and c['fieldId']==sales for c in rec['schema']),rec['schema']
  # Metric on 매출 follows the rename through its fieldId.
- fr.evaluate("saveMetricDefinition({name:'매출 합계',sourceId:state.connectionId,sheet:state.sheet,measure:'매출',aggregate:'sum',cardFilters:[]})")
+ fr.evaluate("saveMetricDefinition({name:'매출 합계',sourceId:state.connectionId,sheet:state.sheet,measure:'매출',aggregate:'sum',cardFilters:[{column:'매출',op:Object.keys(CARD_FILTER_OPERATORS)[0],value:'0'}]})")
  # Rename 매출 -> 매출액 through the data detail save path: the id is kept.
  fr.evaluate("()=>{const r=findDataRecord(state.connectionId),t=r.sheets[state.sheet];applyDetailTable({id:r.id,sheet:state.sheet},{revision:detailRevision(r,state.sheet),table:{columns:t.columns.map(c=>c==='매출'?'매출액':c),rows:t.rows},mapping:{'매출':'매출액'}})}")
  assert fr.evaluate("fieldIdOf(dataset(),'매출액')")==sales
  assert fr.evaluate("readMetrics().find(m=>m.name==='매출 합계').measure")=='매출액'
+ assert fr.evaluate("readMetrics().find(m=>m.name==='매출 합계').cardFilters[0].column")=='매출액'
+ # A field id found in the sheet wins over a stored name that now belongs to another column.
+ other=fr.evaluate("dataset().columns.find(c=>c!=='매출액')")
+ got=fr.evaluate("o=>{const d=JSON.parse(JSON.stringify(readDashboards().find(x=>x.name==='열 ID 대시보드')));d.id='tmp-reused';d.schema=[{name:o,type:'number',fieldId:fieldIdOf(dataset(),'매출액')}];dashboardCompatibility(d);return d.schema[0].name}",other)
+ assert got=='매출액',got
  rec=fr.evaluate("readDashboards().find(d=>d.name==='열 ID 대시보드')");assert any(c['name']=='매출액' and c['fieldId']==sales for c in rec['schema']),rec['schema']
  # A stale record still naming 매출 (for example restored from an older copy) reconnects by fieldId when opened.
  fr.evaluate("()=>{const all=readDashboards(),d=all.find(x=>x.name==='열 ID 대시보드');const stale=JSON.parse(JSON.stringify(d).replaceAll('\"매출액\"','\"매출\"'));writeDashboards(all.map(x=>x.id===d.id?stale:x));applySavedDashboard(d.id)}")
@@ -101,6 +106,10 @@ def check_field_ids(f,fr):
  f.locator('#relinkDashboardSource').select_option(label='교체 원본 / Sheet1')
  row=f.locator('#relinkMapping select[data-column="매출액"]');expect(row).to_be_visible();f.locator('#relinkDashboardForm button[type=submit]').click()
  expect(f.locator('#relinkDashboardError')).to_contain_text('연결할 열을 모두 선택')
+ # A column the dashboard already uses by its own name cannot also be the target of a missing column.
+ taken=fr.evaluate("()=>{const d=readDashboards().find(x=>x.name==='열 ID 대시보드'),opts=[...document.querySelectorAll('#relinkMapping select[data-column=\"매출액\"] option')].map(o=>o.value);return d.schema.map(c=>c.name).find(n=>n!=='매출액'&&opts.includes(n))||''}")
+ assert taken,'basic1 uses another numeric column'
+ row.select_option(taken);f.locator('#relinkDashboardForm button[type=submit]').click();expect(f.locator('#relinkDashboardError')).to_contain_text('이미 같은 이름')
  row.select_option('Revenue');f.locator('#relinkDashboardForm button[type=submit]').click();expect(f.locator('#relinkDashboardDialog')).to_be_hidden()
  rec=fr.evaluate("readDashboards().find(d=>d.name==='열 ID 대시보드')");assert rec['dataSource']['name']=='교체 원본' and any(c['name']=='Revenue' for c in rec['schema']),rec['schema']
  assert fr.evaluate("state.name")=='교체 원본' and 'Revenue' in fr.evaluate("JSON.stringify(state.board)")
