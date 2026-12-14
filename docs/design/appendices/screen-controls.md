@@ -289,6 +289,8 @@
 | select | dimension | dimension | {"id": "dimension"} |  |
 | select | measure | measure | {"id": "measure"} |  |
 | select | aggregate | aggregate | {"id": "aggregate"} | sum=합계; avg=평균; count=건수; min=최솟값; max=최댓값 |
+| select | metricSelect | 업무 지표 | {"id": "metricSelect", "aria-label": "업무 지표"} |  |
+| button | saveMetric | 지표로 저장 | {"id": "saveMetric", "type": "button"} |  |
 | select | sort | sort | {"id": "sort"} | natural=기준순; desc=값 내림차순; asc=값 오름차순 |
 | select | dateGrain | dateGrain | {"id": "dateGrain"} |  |
 | select | extraMeasures | extraMeasures | {"id": "extraMeasures", "multiple": "true"} |  |
@@ -303,6 +305,13 @@
 | select | kpiEditMeasure | kpiEditMeasure | {"id": "kpiEditMeasure"} |  |
 | button | cancelKpiEdit | 취소 | {"type": "button", "id": "cancelKpiEdit"} |  |
 | button | kpiSubmit | 이 카드에 적용 | {"type": "submit", "id": "kpiSubmit"} |  |
+| dialog | metricDialog | metricDialog | {"id": "metricDialog", "aria-labelledby": "metricDialogTitle"} |  |
+| input | metricName | 예: 매출 합계 | {"id": "metricName", "required": "true", "maxlength": "60", "placeholder": "예: 매출 합계"} |  |
+| textarea | metricDescription | 이 지표의 정의와 용도 | {"id": "metricDescription", "maxlength": "240", "placeholder": "이 지표의 정의와 용도"} |  |
+| select | metricMeasure | metricMeasure | {"id": "metricMeasure"} |  |
+| select | metricAggregate | metricAggregate | {"id": "metricAggregate"} | sum=합계; avg=평균; count=건수; min=최솟값; max=최댓값 |
+| button | cancelMetric | 취소 | {"type": "button", "id": "cancelMetric"} |  |
+| button | 동적/ID 없음 | 지표 저장 | {"type": "submit"} |  |
 | dialog | relinkDashboardDialog | relinkDashboardDialog | {"id": "relinkDashboardDialog"} |  |
 | select | relinkDashboardSource | relinkDashboardSource | {"id": "relinkDashboardSource", "required": "true"} |  |
 | button | cancelRelinkDashboard | 취소 | {"id": "cancelRelinkDashboard", "type": "button"} |  |

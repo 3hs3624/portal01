@@ -64,6 +64,8 @@
 | apps/insight/data-editor-bridge.js | applyDetailTable, detailRevision, remapTableConfig |
 | apps/insight/edit-session.js | beginDashboardSession, dashboardHasEdits, discardDashboardDraft, editSessionKey, editSessionSnapshot, finishDashboardExit, guardDashboardExit, persistDashboardDraft, restoreEditSnapshot |
 | apps/insight/extensions.js | around, create |
+| apps/insight/metadata-engine.js | buildTemplate, card, cards, column, context, define, interpolate, recommend, template, test, validate, value, variable |
+| apps/insight/metrics.js | activeMetricId, applyMetricToCard, deleteMetricDefinition, initMetrics, metricColumnType, metricFormula, metricUsage, metricsForCurrent, openMetricDialog, propagateMetric, readMetrics, renderMetricList, renderMetricPicker, safeMetric, saveMetricDefinition, selectMetric, submitMetricDialog, withMetricSchema, writeMetrics |
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState |
 | apps/insight/storage-worker.js | 객체/IIFE/콜백; 원문 참조 |
 | apps/insight/table-model.js | 객체/IIFE/콜백; 원문 참조 |
@@ -110,6 +112,8 @@
 | item-sharing.js | decorate, members, message, openItem, refresh, share, stamp, users |
 | login.js | 객체/IIFE/콜백; 원문 참조 |
 | manual.js | go, open, results, shell, showArticle |
+| metadata-defaults.js | 객체/IIFE/콜백; 원문 참조 |
+| metadata-registry.js | active |
 | pages-guard.js | detailHost |
 | pages-runtime.js | csv, table, transact |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate |

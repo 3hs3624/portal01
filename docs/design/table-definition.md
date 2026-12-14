@@ -125,3 +125,7 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 7. 원형→관계형→원형 semantic equality, 배열 순서/ID/알려진 필드 NULL 수정/legacy 이전/asset hash/삭제 FK/백업 개수를 검수합니다.
 
 운영 데이터 migration은 재개발 산출물 제출과 별도 작업입니다. 이 문서는 빈 새 환경의 원전을 정리한 것이며 실제 운영 schema drift가 없다는 보증이 아닙니다. 자동 생성 부록의 SQL별 SHA-256으로 비교할 수 있습니다.
+
+## 메타데이터 엔진 저장 위치 (2026-12-14)
+
+새 테이블·컬럼은 없습니다. Insight 업무 지표(`metrics`)는 작업공간 묶음의 최상위 키라서 관계형 저장에서는 `portal_content_workspaces.envelope`(jsonb)에 들어가고, 차트 카드의 `metricId`는 `portal_bi_cards.configuration`(jsonb)에 들어갑니다. 기본 메타데이터 패키지는 DB가 아니라 정적 자산(`metadata-defaults.js`)입니다.
