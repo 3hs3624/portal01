@@ -54,7 +54,7 @@
 | F-06 | 런타임 버전 고정 파일 없음(`.python-version`, `.nvmrc`). CI는 Python 3.12·Node 24로 워크플로 안에만 고정 | 개발자 로컬과 CI 차이 | 루트 파일 목록 |
 | F-07 | 루트 `.gitignore`, `LICENSE`, `.env.example` 없음. Edge Function은 `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PORTAL_ORIGIN`을 요구 | 산출물(`work/`) 오커밋, 재사용 조건 불명, 배포 변수 누락 위험 (공통 원칙 0.5) | 루트 목록, `supabase/functions/*/index.ts` |
 | F-08 | `AGENTS.md`에 공통 원칙 0.6이 가리키는 "검증" 절이 없다. 검증 명령이 `handoff.md`·`docs/design/README.md`·워크플로에 흩어져 있고 서로 다르다(예: `handoff.md`의 PGlite 경로 `work/sql-check` vs CI `ci/node_modules`, 명령 일부만 나열) | 다음 작업자가 무엇을 돌려야 완료인지 모름 | 해당 문서 대조 |
-| F-09 | 문서 수치 불일치: 실행 이력의 E01 "6 suite·24개 명령" vs 현재 36명령, 설계서 README 기준일 2026-11-13 | 산출물 신뢰도 | `execution-history.md`, `docs/design/README.md` |
+| F-09 | 현재 회귀 기준선(36명령)이 문서에 기록되어 있지 않다. 실행 이력의 E01 "6 suite·24개 명령"은 당시 정의(`ebf6d3a`) 기준의 실제 실행 결과이므로 그대로 보존해야 하며, 현재 기준선은 날짜를 붙인 새 항목으로 추가해야 한다. 설계서 README 기준일도 2026-11-13에 머물러 있다 | 현재 검증 범위를 문서만으로 알 수 없음 | `execution-history.md`, `executions/2026-11-16-e01.md`, `docs/design/README.md` |
 | F-10 | 인수 시나리오 ID 형식 혼재(`PTL-06-AT05` vs `PTL-06-AT-M4a`)이고, AT → 테스트 파일 매핑이 기계 판독 가능한 형태로 없다 | 명세 대비 커버리지 산출 불가 | `docs/deliverables/02_명세/*.md` |
 | F-11 | `auth-config.json`의 Supabase publishable key는 공개 전제 값이므로 보안 통제는 전적으로 RLS·Edge Function 권한 검사에 의존 | RLS 회귀가 곧 보안 회귀 | `auth-config.json`, SQL 파일 |
 | F-12 | 설치형 자동 테스트는 `desktop/tests/policy.test.cjs` 1개 + smoke. 실제 로그인→WBS→Excel→재실행 업무 검증(E04)은 미완료로 기록됨 | 설치형 품질 미보증 | `desktop/`, `execution-history.md` |
@@ -92,7 +92,7 @@
 | STD-05 | 테스트 결과 보고 표준 | 기존 `report.json`(schema 1)을 원본으로 하고, 릴리스별 요약(커밋·환경·통과/실패/미검증·격리 목록) 생성 | `docs/qa/reports/<날짜>-<sha>.md` |
 | STD-06 | 결함 기록 표준 | GitHub Issue 템플릿: 재현 커밋, 명세 ID, 환경, 기대/실제, 심각도(S1 자료손실·보안 / S2 기능 불가 / S3 우회 가능 / S4 표시) | `.github/ISSUE_TEMPLATE/` |
 | STD-07 | 저장소 위생 표준 | `.gitignore`(work/·node_modules·report), `.env.example`(Edge Function 변수 이름만), `LICENSE` 결정 | 루트 |
-| STD-08 | 문서 정합성 점검 | 실행 이력·README 수치를 회귀 정의에서 생성하거나 검사로 대조 | `scripts/` 검사 추가 |
+| STD-08 | 문서 정합성 점검 | 현재 기준선 수치를 회귀 정의에서 생성하거나 검사로 대조. 과거 실행 기록의 수치는 고치지 않고 날짜별 새 항목을 추가 | `scripts/` 검사 추가 |
 
 ## 5. 테스트 전략 (레벨별)
 
@@ -116,7 +116,7 @@
 
 | 단계 | 우선 | 작업 | 완료 기준 | 추정 |
 |---|---|---|---|---|
-| Q0 표준 기반 | P0 | STD-01 검증 절, STD-02 환경 고정, STD-07 저장소 위생, F-09 수치 정정 | 새 클론에서 문서의 명령만으로 36명령 재현 통과 | 1~2일 |
+| Q0 표준 기반 | P0 | STD-01 검증 절, STD-02 환경 고정, STD-07 저장소 위생, F-09 현재 기준선 날짜별 추가(과거 E01 기록 보존) | 새 클론에서 문서의 명령만으로 36명령 재현 통과 | 1~2일 |
 | Q1 미등록 테스트 정리 | P0 | 통과 23건 CI 편입(보안·서버 우선 `server`·`sql` 묶음), F-02 수정 또는 격리, F-03 불안정 원인 제거, F-05 의존성 고정, STD-03 검사 | `tests/` 미등록 0건, 격리 목록에 사유·기한, CI 녹색 | 2~3일 |
 | Q2 추적성 | P1 | PTL AT ID 정규화(F-10), STD-04 추적표·생성 스크립트, 커버리지 보고 | 39개 AT 각각 "자동/수동/미검증" 분류 | 2~3일 |
 | Q3 보고·결함 표준 | P1 | STD-05 릴리스 QA 보고서, STD-06 Issue 템플릿, STD-08 정합성 검사 | 다음 릴리스부터 보고서 자동 생성 | 1~2일 |
@@ -144,7 +144,7 @@ ID 규칙: `QA-<PTL번호>-<번호>`, 연결 AT 표기. "현행"은 이미 존�
 | ID | 케이스 | AT | 현행 근거 |
 |---|---|---|---|
 | QA-01-01 | 앱 read 권한 사용자만 해당 앱 진입, 미인증 직접 URL 차단 | AT01 | `workspace_ui.py`(CI 밖) |
-| QA-01-02 | 미등록 이메일 OTP 요청 시 계정 자동 생성 없음 | AT02 | `user_invite_handler.mjs`(CI 밖) |
+| QA-01-02 | 미등록 이메일 OTP 요청 시 계정 자동 생성 없음 | AT02 | `auth_links.py`(`create_user` false 단언, CI 밖·불안정) |
 | QA-01-03 | read 전용 사용자의 서버 쓰기 거부 | AT03 | SQL 시험 |
 | QA-01-04 | 계정 전환 시 이전 계정 로컬 사본 비노출 | AT04 | 확인 필요 |
 | QA-01-05 | 초대: 비관리자·외부 Origin·중복·메일 실패 처리 | - | `user_invite_handler.mjs` |
@@ -221,7 +221,7 @@ ID 규칙: `QA-<PTL번호>-<번호>`, 연결 AT 표기. "현행"은 이미 존�
 | QA-STD-01 | 새 클론 + 문서 명령만으로 전 회귀 재현 | - | Q0 |
 | QA-STD-02 | `tests/` 미등록 파일 0건 | - | Q1 |
 | QA-STD-03 | 모든 AT ID 형식 정규식 일치·추적표 누락 0 | - | Q2 |
-| QA-STD-04 | 문서 수치(묶음·명령 수)와 회귀 정의 일치 | - | Q3 |
+| QA-STD-04 | 현재 기준선 문서 수치(묶음·명령 수)와 회귀 정의 일치(과거 실행 기록 제외) | - | Q3 |
 
 "확인 필요"는 현행 테스트에서 직접 대응을 찾지 못한 항목으로, Q2 추적표 작성 때 확정한다.
 
