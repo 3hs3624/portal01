@@ -126,10 +126,10 @@ async function initWorkspaceStorage(){
  catch(e){storageStatus('저장소 초기화 실패 · '+e.message+' · BI 서버를 종료 후 다시 실행해 주세요.',true)}
 }
 // Existing actions remain synchronous in the editor; persistence is queued after each committed change.
-const storageWriteDashboards=writeDashboards;writeDashboards=function(...args){const result=storageWriteDashboards(...args);storageChanged();return result};
-const storageRegisterData=registerConnectedData;registerConnectedData=function(...args){const result=storageRegisterData(...args);storageChanged();return result};
-for(const name of ['removeConnectedData','commitDashboardMetadata']){const original=name==='removeConnectedData'?removeConnectedData:commitDashboardMetadata;const wrapped=async function(...args){const result=await original(...args);storageChanged();return result};if(name==='removeConnectedData')removeConnectedData=wrapped;else commitDashboardMetadata=wrapped}
-const storageShowPage=showPage;showPage=function(page){const result=storageShowPage(page);if(page==='settings'&&!$('#settings').hidden){$('#pageTitle').textContent='설정';$('#subtitle').textContent='저장소를 연결하고 대시보드와 데이터의 저장·복원을 관리하세요.';renderStorageList()}return result};
+InsightExtensions.around('writeDashboards',{id:'workspace-storage',order:20},next=>function(...args){const result=next(...args);storageChanged();return result});
+InsightExtensions.around('registerConnectedData',{id:'workspace-storage',order:20},next=>function(...args){const result=next(...args);storageChanged();return result});
+for(const name of ['removeConnectedData','commitDashboardMetadata'])InsightExtensions.around(name,{id:'workspace-storage',order:20},next=>async function(...args){const result=await next(...args);storageChanged();return result});
+InsightExtensions.around('showPage',{id:'workspace-storage',order:20},next=>function(page){const result=next(page);if(page==='settings'&&!$('#settings').hidden){$('#pageTitle').textContent='설정';$('#subtitle').textContent='저장소를 연결하고 대시보드와 데이터의 저장·복원을 관리하세요.';renderStorageList()}return result});
 window.addEventListener('beforeunload',e=>{if(storageState.dirty&&activeStorage()){e.preventDefault();e.returnValue=''}});
 window.addEventListener('DOMContentLoaded',()=>initWorkspaceStorage());
 
@@ -137,3 +137,4 @@ storageAPI=(action,payload={})=>PagesStorage.handle(action,payload);
 STORAGE_NAMES.browser='브라우저 저장소';
 
 addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("#newStorageProfile,#connectStorage").forEach(n=>n.hidden=true)});
+

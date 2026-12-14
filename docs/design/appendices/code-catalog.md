@@ -63,6 +63,7 @@
 | apps/insight/data-detail.js | button, cancelEditing, detailRows, downloadTableCSV, moveColumn, options, receive, refreshFilters, refreshValues, render, request, saveTable, syncEditing, tableChanged, tableDirty |
 | apps/insight/data-editor-bridge.js | applyDetailTable, detailRevision, remapTableConfig |
 | apps/insight/edit-session.js | beginDashboardSession, dashboardHasEdits, discardDashboardDraft, editSessionKey, editSessionSnapshot, finishDashboardExit, guardDashboardExit, persistDashboardDraft, restoreEditSnapshot |
+| apps/insight/extensions.js | around, create |
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState |
 | apps/insight/storage-worker.js | 객체/IIFE/콜백; 원문 참조 |
 | apps/insight/table-model.js | 객체/IIFE/콜백; 원문 참조 |
