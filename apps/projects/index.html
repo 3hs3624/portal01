@@ -1,6 +1,6 @@
 <!doctype html>
 <html data-portal-app="projects" lang="ko">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; frame-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://tqomsmhicrjsidhuxkcb.supabase.co; script-src 'self' 'sha256-6nkTDAj24a4imnKLlxrWmHrv/ylhJVlSYovfB20u3Ug=' 'sha256-g/Tang7CLH1iY6HRL0RRPA28uBvFt5Tr5KcSMvgpSks=' "><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/portal01/app-shell.css?v=6242ad3433c8"><script src="/portal01/pages-guard.js?v=08c48ea5080c"></script><script src="/portal01/sharing-frame.js?v=6fe4e9520d1b"></script><script src="/portal01/storage-status.js?v=2e099197a061"></script><script src="/portal01/cloud-files.js?v=a5923aa51fb8"></script>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; frame-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://tqomsmhicrjsidhuxkcb.supabase.co; script-src 'self' 'sha256-6cpFuBNLez+BTWZmK6hfdFDl1Mqyg8TVIHhNwaynbag=' 'sha256-g/Tang7CLH1iY6HRL0RRPA28uBvFt5Tr5KcSMvgpSks=' "><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/portal01/app-shell.css?v=6242ad3433c8"><script src="/portal01/pages-guard.js?v=08c48ea5080c"></script><script src="/portal01/sharing-frame.js?v=6fe4e9520d1b"></script><script src="/portal01/storage-status.js?v=2e099197a061"></script><script src="/portal01/metadata-defaults.js?v=2a9c9cea4eff"></script><script src="/portal01/metadata-registry.js?v=a2a90a33ebe6"></script><script src="/portal01/cloud-files.js?v=a5923aa51fb8"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>프로젝트 관리 · WBS 일정관리</title>
@@ -462,15 +462,28 @@ const getPkg=html=>{const m=html.match(DATA_RE);return m?JSON.parse(m[2]):null};
 const setPkg=(html,pkg)=>html.replace(DATA_RE,(m,a,b,c)=>a+safeJSON(pkg)+c);
 
 /* ---------- 진행 상태(직접 지정) ---------- */
-const PSTAT=[['제안','todo'],['착수 준비','prog'],['진행 중','prog'],['검수','warn'],['완료','ok'],['보류','bad']];
-const pstat=p=>p.pstatus||'진행 중';
-const pcls=v=>(PSTAT.find(x=>x[0]===v)||['', 'todo'])[1];
+/* Codes and schedule thresholds come from the metadata package (metadata/projects.json, metadata engine M4). */
+const PM_META=window.PortalMetadata?PortalMetadata.definitions('projects'):{};
+const PSTAT_SET=PM_META.codeSets?.projectStatus||{default:'진행 중',newDefault:'착수 준비',values:[['제안','todo'],['착수 준비','prog'],['진행 중','prog'],['검수','warn'],['완료','ok'],['보류','bad']].map(([code,tone],i)=>({code,tone,order:i+1,active:true}))};
+const PSTAT_ALL=[...PSTAT_SET.values].sort((a,b)=>a.order-b.order).map(v=>[v.code,v.tone,v.active!==false]);
+const PSTAT=PSTAT_ALL.filter(x=>x[2]);
+const PM_POLICY=k=>PM_META.policies?.[k]?.value;
+const COMPLETE_RATIO=PM_POLICY('completeRatio')??0.9995, DELAY_GAP=PM_POLICY('delayGapPoints')??10;
+const pstat=p=>p.pstatus||PSTAT_SET.default;
+/* Status pickers list active codes; a retired code stays selectable only for a project that already uses it. */
+function renderPstatOptions(current){
+  const opts=(codes)=>codes.map(c=>`<option>${esc(c)}</option>`).join('');
+  const extra=current&&!PSTAT.some(x=>x[0]===current)?[current]:[];
+  $('#p-pstat').innerHTML=opts([...PSTAT.map(x=>x[0]),...extra]);
+  const f=$('#f-pstat'),keep=f.value;f.innerHTML='<option value="">진행 상태 전체</option>'+opts(PSTAT_ALL.map(x=>x[0]));f.value=keep;
+}
+const pcls=v=>(PSTAT_ALL.find(x=>x[0]===v)||['', 'todo'])[1];
 /* ---------- status ---------- */
 function status(p){
   const t=todayStr(), s=p.summary;
-  if(s&&s.actual>=0.9995) return ['done','완료','ok'];
+  if(s&&s.actual>=COMPLETE_RATIO) return ['done','완료','ok'];
   if(p.startDate&&t<p.startDate) return ['todo','예정','todo'];
-  if(s&&(s.plan-s.actual)*100>=10) return ['bad','지연','bad'];
+  if(s&&(s.plan-s.actual)*100>=DELAY_GAP) return ['bad','지연','bad'];
   if(p.endDate&&t>p.endDate) return ['bad','기한 경과','bad'];
   return ['prog','진행','prog'];
 }
@@ -754,7 +767,7 @@ function openForm(id){
   $('#pm-ok').textContent=p?'저장':'등록';
   $('#pm-del').hidden=!p;
   $('#pm-info').textContent=p?'수정한 기본정보는 대시보드의 기준정보 설정 › 프로젝트 기본정보에도 반영됩니다.':`등록하면 저장소 '${curStore().name}'에 저장되고, Sample data가 적용된 대시보드가 새 창으로 열립니다.`;
-  const v={pstat:p?pstat(p):'착수 준비',name:p?.name||'',client:p?.client||'',start:p?.startDate||'',end:p?.endDate||'',pm:p?.pm||'',pl:p?.pl||'',members:p?.members||'',desc:p?.description||'',note:p?.note||''};
+  renderPstatOptions(p?pstat(p):'');const v={pstat:p?pstat(p):PSTAT_SET.newDefault,name:p?.name||'',client:p?.client||'',start:p?.startDate||'',end:p?.endDate||'',pm:p?.pm||'',pl:p?.pl||'',members:p?.members||'',desc:p?.description||'',note:p?.note||''};
   F.forEach(k=>{$('#p-'+k).value=v[k];$('#p-'+k).classList.remove('err')}); $$('.msg').forEach(m=>m.textContent='');
   $('#pmodal').hidden=false; setTimeout(()=>$('#p-name').focus(),0);
 }
@@ -812,6 +825,7 @@ $('#pm-del').onclick=()=>{const p=projects.find(x=>x.id===ui.editId);if(!p)retur
 };
 
 /* ---------- search / reload ---------- */
+renderPstatOptions('');
 const doSearch=()=>{ui.kw=$('#f-kw').value;ui.year=$('#f-year').value;ui.status=$('#f-status').value;ui.pstat=$('#f-pstat').value;ui.page=1;render()};
 $('#btn-search').onclick=doSearch;
 $('#f-kw').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});

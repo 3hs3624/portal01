@@ -44,7 +44,8 @@ function propagateMetric(m){
 }
 function saveMetricDefinition(input){
  const list=readMetrics(),now=new Date().toISOString(),existing=list.find(m=>m.id===input.id);
- const m=safeMetric({...existing,...input,id:input.id||crypto.randomUUID(),updatedAt:now});
+ const rec=typeof findDataRecord==='function'?findDataRecord(input.sourceId):null,table=rec?.sheets?.[input.sheet],fieldId=table&&typeof fieldIdOf==='function'?fieldIdOf(table,input.measure):'';
+ const m=safeMetric({...existing,...input,...(fieldId?{fieldId}:{}),id:input.id||crypto.randomUUID(),updatedAt:now});
  if(list.some(x=>x.id!==m.id&&x.sourceId===m.sourceId&&x.sheet===m.sheet&&x.name===m.name))throw Error('같은 데이터에 같은 이름의 지표가 있습니다.');
  writeMetrics(existing?list.map(x=>x.id===m.id?m:x):[...list,m]);const updated=existing?propagateMetric(m):0;return {metric:m,updated};
 }

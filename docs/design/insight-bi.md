@@ -137,7 +137,7 @@ SQLite·ODBC·외부 API·Drive 같은 연결 항목이 화면에 있더라도 �
 | 데이터·상세 | table-model.js, data-catalog.js, data-detail.js, data-editor-bridge.js | 행/참조 검증, 상세 창 revision/복원 UI |
 | 탐색 상태 | navigation-state.js | 페이지 복귀·대시보드/데이터 연결 상태 |
 | 확장 지점 | extensions.js | insight_extensions.cjs, insight_metadata.py |
-| 메타데이터 정의·지표 | metadata-engine.js, metrics.js, 루트 metadata-defaults.js·metadata-registry.js, metadata/insight.json | insight_metadata_engine.cjs, insight_metadata.py, storage_models.cjs |
+| 메타데이터 정의·지표·열 ID | metadata-engine.js, metrics.js, field-ids.js, 루트 metadata-defaults.js·metadata-registry.js, metadata/insight.json | insight_metadata_engine.cjs, insight_metadata.py, storage_models.cjs |
 | 저장 | workspace-storage.js, storage-worker.js, 공통 storage-adapters/models | content_relational_ui.py, content_relational_sql.mjs, storage_models.cjs, shared_storage_flow.py |
 | 공유·패널 | 공통 item-sharing 및 sidebar-resize | item_sharing_ui.py, item_sharing_sql.mjs, sidebar_layout.py |
 
@@ -159,6 +159,16 @@ SQLite·ODBC·외부 API·Drive 같은 연결 항목이 화면에 있더라도 �
 | initWorkspaceStorage | navigation-state@10 |
 
 화면·저장 동작은 바꾸지 않았습니다. 체인 순서는 이전 로드 순서(edit-session → workspace-storage → navigation-state)와 같게 정했습니다.
+
+### M1 데이터셋 열 ID (field-ids.js)
+
+- 시트 객체는 `columns`와 같은 길이의 `fieldIds`(`f_`+UUID, 중복 없음)를 가집니다. 등록(`registerConnectedData`) 때 만들고, 같은 소스를 교체하면 이름이 같은 열의 ID를 유지합니다. 저장소 불러오기·앱 시작 시 없거나 길이가 맞지 않는 시트에 ID를 새로 부여합니다(이관).
+- 데이터 상세 창 저장(`applyDetailTable`)은 열 이름 변경 mapping과 이동을 따라 ID를 옮깁니다. 새 열은 새 ID, 삭제된 열의 ID는 사라집니다. 연결 대시보드 `schema[].fieldId`를 갱신하고, 업무 지표는 `fieldId`(없으면 mapping)로 `measure`를 새 이름으로 바꿉니다.
+- 새 대시보드 레코드의 `schema[]`에 `fieldId`를 기록합니다. 대시보드를 열 때 이름으로 없는 열이 같은 시트에 같은 `fieldId`로 있으면 레코드의 열 참조(탐색기·카드·필터·슬라이서·schema)를 새 이름으로 바꿔 저장한 뒤 호환성을 판단합니다.
+- 다시 연결 대화상자(`#relinkMapping`): 선택한 시트에 이름·유형이 맞지 않는 schema 열마다 같은 유형의 열 선택을 표시합니다(대소문자·앞뒤 공백만 다른 이름은 미리 선택). 모두 고르지 않았거나 한 열을 두 번 고르면 오류를 표시하고 연결하지 않습니다. 연결하면 열 참조·schema 유형·fieldId를 새 시트 기준으로 바꿉니다.
+- `dataSource.id`가 없는 이전 대시보드는 앱 시작 시 이름·시트가 같은 활성 소스가 정확히 하나일 때 그 ID로 한 번 연결합니다(`migrateLegacyDashboardLinks`). 후보가 없거나 둘 이상이면 바꾸지 않습니다.
+- 같은 이름 파일 재업로드로 교체할 때 필요한 열이 없으면 기존처럼 교체를 거부합니다(열 mapping 교체 미리보기는 E07 범위).
+- 리뷰 반영(2026-12-14): 대시보드를 열 때 `fieldId`가 시트에 있으면 저장된 이름이 다른 열로 재사용되어 있어도 `fieldId` 쪽 열을 씁니다(이름은 ID가 없을 때만 사용). 열 이름이 바뀌면 지표의 카드 필터 열도 함께 바뀝니다. 다시 연결 매핑에서 대시보드가 이미 같은 이름으로 쓰는 열은 누락 열의 대상으로 고를 수 없습니다(`‘<열>’ 열은 이미 같은 이름으로 연결되어 있습니다.`).
 
 ### M2 템플릿·추천 규칙 JSON 정의 (metadata-engine.js)
 

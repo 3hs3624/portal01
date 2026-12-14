@@ -53,8 +53,8 @@
 | WS 보기 | edit/split/preview | 초기 로컬값 없으면 preview |
 | DB 페이지 열기 | side/center/full | 기본 side |
 | DB 보기 | table/board/timeline/calendar/list/gallery/chart/feed/map | 기본 table |
-| 프로젝트 진행 표시 | 제안/착수 준비/진행 중/검수/완료/보류 | 목록의 pstatus 한글 값 자체를 저장 |
-| 일정 판정 | done/todo/bad/prog | 완료/예정/지연 또는 기한경과/진행 |
+| 프로젝트 진행 표시 | 제안/착수 준비/진행 중/검수/완료/보류 | 목록의 pstatus 한글 값 자체를 저장. 목록·순서·색(tone)·사용 여부·기본값(표시 진행 중, 새 프로젝트 착수 준비)은 `metadata/projects.json` `codeSets.projectStatus` 정의(M4) |
+| 일정 판정 | done/todo/bad/prog | 완료/예정/지연 또는 기한경과/진행. 완료 기준 `policies.completeRatio`(0.9995), 지연 기준 `policies.delayGapPoints`(10%p) |
 | WBS 태스크 | done/prog/todo | 진척·실제 시작으로 계산 |
 | WBS 지연 | overdue/lateStart/lateFinish/null | 종료 지연/착수 지연/지연 완료/없음 |
 | 격차 경보 | ok/warn/bad | 기본 임계5/10%p |
@@ -284,5 +284,6 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 - 패키지 봉투: `{format:'portal-metadata',version:1,packageId,app,packageVersion,status,title,description,definitions,checksum}`. `checksum='sha256:'+hex(SHA-256(키 정렬·공백 없는 definitions JSON))`.
 - Insight `definitions`: `templateVariables`, `cardDefaults`, `templates[{id,name,description,layout(grid|focus|compact),explorer,board}]`, `recommendationVariables`, `recommendationLimit`, `recommendationRules[{id,when,type,title,reason,dimension,measure,aggregate}]`. 조건 연산자: has, min, exists, le, ge, nonNegative, all, any, not.
 - 지표 `metric`: `{id(영문·숫자·_- 1~80),name(1~60),description(≤240),sourceId,sheet,measure,aggregate(sum|avg|count|min|max),cardFilters,updatedAt}`. localStorage `insight-bi-metrics-v1`, 작업공간 묶음 `metrics`(≤500).
+- 시트 `fieldIds`: `columns`와 같은 길이의 `f_`+영숫자·하이픈(6~64) 배열. 대시보드 `schema[]`의 선택 속성 `fieldId`, 지표의 선택 속성 `fieldId`(M1).
 - 차트 카드: 선택 속성 `metricId`(지표 ID 형식). 렌더링은 카드의 `measure/aggregate/cardFilters`를 사용합니다.
 - 공개 인터페이스: `PortalMetadata.package(app)`, `PortalMetadata.definitions(app)`, `InsightMetadataEngine.{context,buildTemplate,recommend,validate}`, `InsightExtensions.{around,describe}`.

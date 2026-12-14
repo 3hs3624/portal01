@@ -4794,6 +4794,25 @@
       "dynamicLabels": []
     },
     {
+      "source": "apps/insight/field-ids.js",
+      "functions": [
+        "applyRelinkMapping",
+        "columnOfField",
+        "ensureAllFieldIds",
+        "ensureFieldIds",
+        "ensureRecordFieldIds",
+        "fieldIdOf",
+        "migrateLegacyDashboardLinks",
+        "relinkMappingValues",
+        "relinkTarget",
+        "remapDashboardColumns",
+        "remapMetricsForSheet",
+        "renderRelinkMapping",
+        "sheetProfile"
+      ],
+      "dynamicLabels": []
+    },
+    {
       "source": "apps/insight/metadata-engine.js",
       "functions": [
         "buildTemplate",
@@ -5842,6 +5861,7 @@
         "render",
         "renderAll",
         "renderImport",
+        "renderPstatOptions",
         "renderStoreBox",
         "renderStoreTab",
         "rootOf",

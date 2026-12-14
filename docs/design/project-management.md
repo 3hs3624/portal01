@@ -146,3 +146,23 @@ ExcelJS와 `workbook-preserve.js`/fflate를 사용합니다. 테스트는 파일
 ## 앱 내 사용자 안내 (2026-11-26)
 
 포털의 매뉴얼 메뉴에서 이 앱의 사용법을 검색/분류하고 단계별 절차·예외를 확인합니다. 사용자 안내 원문은 manual-content.json, 사본은 docs/manual/README.md입니다. 매뉴얼 조회는 앱/공유/관리 권한을 바꾸지 않습니다. 설치형도 같은 정적 자산을 포함하며 실제 OS 업무 검증 완료와 패키징 검증을 구분합니다.
+
+## 메타데이터 기반 진행 상태·일정 판정 기준 (2026-12-14, 메타데이터 엔진 M4)
+
+진행 상태 코드값과 목록의 일정 상태 판정 기준은 앱 코드가 아니라 메타데이터 패키지 `metadata/projects.json`(생성본 `metadata-defaults.js`, 조회 `PortalMetadata.definitions('projects')`)에서 읽습니다. 기본 패키지 값은 M4 이전 코드 값과 같아 화면·판정 결과는 바뀌지 않습니다.
+
+| 정의 | 기본값 | 사용처 |
+|---|---|---|
+| `codeSets.projectStatus.values[]` (`code`, `tone` todo·prog·warn·ok·bad, `order`, `active`) | 제안·착수 준비·진행 중·검수·완료·보류(모두 사용) | 등록/수정 폼 `진행 상태`(`#p-pstat`), 목록 필터(`#f-pstat`), 상태 배지 색, 상태 집계 |
+| `codeSets.projectStatus.default` | 진행 중 | 진행 상태가 비어 있는 기존 프로젝트의 표시값 |
+| `codeSets.projectStatus.newDefault` | 착수 준비 | 새 프로젝트 등록 폼의 기본값 |
+| `policies.completeRatio` | 0.9995 | 실적 진척이 이 값 이상이면 일정 상태 `완료` |
+| `policies.delayGapPoints` | 10(%p) | 계획 − 실적 진척이 이 값 이상이면 일정 상태 `지연` |
+
+- `active:false`(사용 중지) 코드는 새 선택지에서 빠지지만, 이미 그 코드를 쓰는 프로젝트의 수정 폼에는 맨 끝에 남아 값이 바뀌지 않습니다. 목록 필터에는 사용 중지 코드도 계속 표시해 기존 프로젝트를 찾을 수 있습니다.
+- 저장 데이터는 계속 `pstatus` 한글 코드 문자열 그대로입니다. 코드 이름을 바꾸면 기존 프로젝트는 옛 코드로 남으므로, 이름 변경 대신 새 코드 추가와 옛 코드 사용 중지를 권장합니다.
+- 메타데이터 패키지를 읽지 못하는 환경(스크립트 누락)에서는 같은 기본값을 코드 안 대체값으로 씁니다.
+- WBS 대시보드의 격차 경보 임계값(`warnGap`/`dangerGap`, 기본 5/10%p)은 이미 프로젝트별 설정으로 저장되므로 이번 범위에서 메타데이터로 옮기지 않았습니다.
+- `apps/projects/index.html` 인라인 스크립트가 바뀌었으므로 CSP `script-src`의 sha256을 다시 계산했습니다.
+
+검증: `tests/projects_metadata.py`(기본 패키지에서 M4 이전 선택지·판정과 동일, 코드 사용 중지·추가·지연 기준 5%p로 바꾼 패키지에서 코드 변경 없이 선택지·일정 상태가 따라감, 사용 중지 코드를 쓰는 프로젝트의 폼 유지), `scripts/build_metadata.py --check`.
