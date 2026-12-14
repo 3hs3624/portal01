@@ -136,10 +136,28 @@ SQLite·ODBC·외부 API·Drive 같은 연결 항목이 화면에 있더라도 �
 | 대시보드·편집 | dashboards.js, board-studio.js, dashboard-library.js, edit-session.js | 저장·편집 상태/공유 시나리오, 관련 앱 UI 검증 |
 | 데이터·상세 | table-model.js, data-catalog.js, data-detail.js, data-editor-bridge.js | 행/참조 검증, 상세 창 revision/복원 UI |
 | 탐색 상태 | navigation-state.js | 페이지 복귀·대시보드/데이터 연결 상태 |
+| 확장 지점 | extensions.js | insight_extensions.cjs, insight_metadata.py |
 | 저장 | workspace-storage.js, storage-worker.js, 공통 storage-adapters/models | content_relational_ui.py, content_relational_sql.mjs, storage_models.cjs, shared_storage_flow.py |
 | 공유·패널 | 공통 item-sharing 및 sidebar-resize | item_sharing_ui.py, item_sharing_sql.mjs, sidebar_layout.py |
 
-코드 경로는 `apps/insight/` 기준이며 루트 공통 모듈은 별도입니다. 실제 외부 DB/서비스 접속, 실시간 멀티유저 데이터 병합, 이메일 알림, 정식 설치형 전체 단말 검증은 위 웹 기능과 구분합니다.
+코드 경로는 `apps/insight/` 기준이며 루트 공통 모듈은 별도입니다.
+
+## 10. 메타데이터 엔진 (2026-12-14~)
+
+계획은 [개선 로드맵 M0~M5](improvement-roadmap.md#메타데이터-엔진-전환-m0m5)를 따릅니다. 아래는 구현·검증된 범위만 적습니다.
+
+### M0 확장 지점 (extensions.js)
+
+`InsightExtensions.around(이름,{id,order},factory)`가 전역 함수를 감쌉니다. 등록할 때마다 원래 함수에서 다시 시작해 `order` 오름차순(작을수록 원래 함수에 가까움)으로 체인을 만들므로, 최종 동작은 스크립트 로드 순서가 아니라 선언한 순서로 정해집니다. 같은 지점에 같은 id나 같은 order를 다시 등록하거나, 없는 함수를 감싸거나, factory가 함수를 돌려주지 않으면 등록을 거부하고 기존 체인을 유지합니다. `InsightExtensions.describe()`로 현재 체인을 확인합니다.
+
+| 지점 | 체인(안쪽→바깥쪽) |
+|---|---|
+| showPage | edit-session@10 → workspace-storage@20 → navigation-state@30 |
+| setDashboardEditing, selectConnectedData, applyPreset, applySavedDashboard, setData, openLibraryDashboard, saveDashboard, updateDashboardUI | edit-session@10 |
+| writeDashboards, registerConnectedData, removeConnectedData, commitDashboardMetadata | workspace-storage@20 |
+| initWorkspaceStorage | navigation-state@10 |
+
+화면·저장 동작은 바꾸지 않았습니다. 체인 순서는 이전 로드 순서(edit-session → workspace-storage → navigation-state)와 같게 정했습니다. 실제 외부 DB/서비스 접속, 실시간 멀티유저 데이터 병합, 이메일 알림, 정식 설치형 전체 단말 검증은 위 웹 기능과 구분합니다.
 
 ## 저장·데이터 연결·차트 원본 개선 (2026-11-08)
 

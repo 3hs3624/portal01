@@ -34,12 +34,10 @@ function dashboardCompatibilityForView(entry){
  // Do not open the relink dialog automatically during a browser refresh.
  return entry.dashboard.schema.every(c=>table.columns.includes(c.name));
 }
-const navigationShowPage=showPage;
-showPage=function(page){const result=navigationShowPage(page);if(!$('#'+page)?.hidden)rememberViewState();return result};
-const navigationInitStorage=initWorkspaceStorage;
-initWorkspaceStorage=async function(...args){
- try{return await navigationInitStorage(...args)}finally{
+InsightExtensions.around('showPage',{id:'navigation-state',order:30},next=>function(page){const result=next(page);if(!$('#'+page)?.hidden)rememberViewState();return result});
+InsightExtensions.around('initWorkspaceStorage',{id:'navigation-state',order:10},next=>async function(...args){
+ try{return await next(...args)}finally{
  try{restoreViewState(navigationState.initial)}finally{navigationState.ready=true;rememberViewState()}
  }
-};
+});
 window.addEventListener('beforeunload',rememberViewState);

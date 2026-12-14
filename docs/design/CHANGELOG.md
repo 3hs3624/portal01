@@ -2,6 +2,7 @@
 
 | 일자(KST) | 변경·상태 | 영향 설계서 | 근거/검증 |
 |---|---|---|---|
+| 2026-12-14 | 메타데이터 엔진 M0: Insight BI 전역 함수 재할당 16곳을 `InsightExtensions.around`(선언 순서 기반 체인)로 교체. 화면·저장 동작 변경 없음 | insight-bi, improvement-roadmap, execution-history | insight_extensions.cjs(등록 순서 4가지 동일 체인·중복/누락 거부), insight_metadata.py(체인·설정 제목·편집 이탈 확인) |
 | 2026-12-14 | 공통 저장소(세 앱): 앱을 연 직후 선택 저장소 확인이 끝날 때까지 상단에 `<저장소> 연결 확인 중…` 표시(브라우저 저장 문구 숨김, 사용자 요청), 편집 화면이 바쁠 때 시작/복귀 확인을 건너뛰지 않고 3초 간격 재시도, 동기화 상태 카드에 연결 실패 사유 표시 | common,functional,WS,manual | tests/storage_auto_sync.py(재시작 직후 `연결 확인 중`·브라우저 문구 없음, 편집 중 복귀 후 재시도로 최신 내용 반영) 통과. 배포 후 실제 Supabase 화면은 사용자 확인 |
 | 2026-12-13 | 공통 저장소/WS: 선택 저장소와 동기화 중에는 `브라우저에 임시 보관됨`·`저장 완료 · 브라우저 작업공간…`·자동저장 배지를 숨기고 저장 실패·멈춤 때만 표시, WS 상단 `LOCAL WORKSPACE`를 선택 저장소 이름/`WORKSPACE`로 변경 | screen, write-studio, manual | 사용자 지적(배포 화면). tests/storage_auto_sync.py에 숨김/실패 시 표시 검증 추가. 실제 Supabase는 미검증 |
 | 2026-12-13 | 공통 저장소 자동 저장 보완(PR 리뷰 지적): 탭별 기준 보관으로 오래된 탭이 다른 탭의 새 저장을 덮어쓰지 않음, 폴더 변경·해제 시 기준 초기화, 기준 없는 상태의 연결 실패 재시도 | functional | tests/storage_auto_sync.py에 다른 탭 저장 시나리오 추가(수정 전 코드에서 실패 확인 후 통과). 실제 다중 탭 BI·실제 폴더는 미검증 |

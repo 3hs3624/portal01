@@ -33,35 +33,27 @@ function guardDashboardExit(action){
  if(editSession.bypass||!dashboardHasEdits())return true;
  persistDashboardDraft();editSession.pending=action;$('#leaveDashboardError').textContent='';if(!$('#leaveDashboardDialog').open)$('#leaveDashboardDialog').showModal();return false;
 }
-const sessionSetEditing=setDashboardEditing;
-setDashboardEditing=function(editing){
+// Extension points are composed by declared order (extensions.js); 10 = closest to the original.
+InsightExtensions.around('setDashboardEditing',{id:'edit-session',order:10},next=>function(editing){
  if(editing&&window.PortalShareSession&&!window.PortalShareSession.canEdit)return notify('조회 전용 공유 항목입니다.');
  if(!editing&&!guardDashboardExit(()=>setDashboardEditing(false)))return;
  if(editing&&!dashboardState.editing&&!state.readOnly)beginDashboardSession();
- const result=sessionSetEditing(editing);
+ const result=next(editing);
  if(!editing){discardDashboardDraft();editSession.original=null}return result;
-};
-const sessionShowPage=showPage;
-showPage=function(page){if(page!=='dashboard'&&!guardDashboardExit(()=>showPage(page)))return;const result=sessionShowPage(page);if(page!=='dashboard'&&dashboardState.editing)setDashboardEditing(false);return result};
+});
+InsightExtensions.around('showPage',{id:'edit-session',order:10},next=>function(page){if(page!=='dashboard'&&!guardDashboardExit(()=>showPage(page)))return;const result=next(page);if(page!=='dashboard'&&dashboardState.editing)setDashboardEditing(false);return result});
 // Protect source/dashboard switches before any state changes are made.
-for(const name of ['selectConnectedData','applyPreset','applySavedDashboard','setData','openLibraryDashboard']){
- const original=({selectConnectedData,applyPreset,applySavedDashboard,setData,openLibraryDashboard})[name];
+for(const name of ['selectConnectedData','applyPreset','applySavedDashboard','setData','openLibraryDashboard'])InsightExtensions.around(name,{id:'edit-session',order:10},original=>{
  const wrapped=function(...args){if(!guardDashboardExit(()=>wrapped(...args)))return;const bypass=editSession.bypass;editSession.bypass=true;try{const result=original(...args);if(dashboardState.editing){editSession.original=editSessionSnapshot();editSession.key=editSessionKey()}else editSession.original=null;return result}finally{editSession.bypass=bypass}};
- if(name==='selectConnectedData')selectConnectedData=wrapped;
- if(name==='applyPreset')applyPreset=wrapped;
- if(name==='applySavedDashboard')applySavedDashboard=wrapped;
- if(name==='setData')setData=wrapped;
- if(name==='openLibraryDashboard')openLibraryDashboard=wrapped;
-}
-const sessionSaveDashboard=saveDashboard;
-saveDashboard=function(...args){
- const record=sessionSaveDashboard(...args);discardDashboardDraft();
+ return wrapped;
+});
+InsightExtensions.around('saveDashboard',{id:'edit-session',order:10},next=>function(...args){
+ const record=next(...args);discardDashboardDraft();
  if(dashboardState.editing){editSession.original=editSessionSnapshot();editSession.key=editSessionKey()}
  if(editSession.pending){const action=editSession.pending;editSession.pending=null;editSession.original=null;$('#leaveDashboardDialog').close();editSession.bypass=true;try{action()}finally{editSession.bypass=false}}
  return record;
-};
-const sessionUpdateDashboardUI=updateDashboardUI;
-updateDashboardUI=function(){sessionUpdateDashboardUI();persistDashboardDraft()};
+});
+InsightExtensions.around('updateDashboardUI',{id:'edit-session',order:10},next=>function(){next();persistDashboardDraft()});
 window.addEventListener('beforeunload',e=>{if(dashboardHasEdits()){persistDashboardDraft();e.preventDefault();e.returnValue=''}});
 window.addEventListener('DOMContentLoaded',()=>{
  const dialog=el('dialog');dialog.id='leaveDashboardDialog';
