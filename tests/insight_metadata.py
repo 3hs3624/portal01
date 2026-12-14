@@ -17,7 +17,8 @@ def open_app(browser,base):
  return c,page,f,fr,errors
 
 def check_extensions(f,fr):
- chains={x['name']:x['chain'] for x in fr.evaluate('InsightExtensions.describe()')}
+ M0={'edit-session','workspace-storage','navigation-state'}
+ chains={x['name']:[c for c in x['chain'] if c.split('@')[0] in M0] for x in fr.evaluate('InsightExtensions.describe()')}
  assert chains['showPage']==['edit-session@10','workspace-storage@20','navigation-state@30'],chains
  for name in ['setDashboardEditing','selectConnectedData','applyPreset','applySavedDashboard','setData','openLibraryDashboard','saveDashboard','updateDashboardUI']:assert chains[name]==['edit-session@10'],(name,chains)
  for name in ['writeDashboards','registerConnectedData','removeConnectedData','commitDashboardMetadata']:assert chains[name]==['workspace-storage@20'],(name,chains)
@@ -76,6 +77,39 @@ def check_metrics(f,fr):
  fr.evaluate(rename,['매출액','매출']);assert fr.evaluate("id=>readMetrics().find(m=>m.id===id).measure",id)=='매출'
  return id
 
+def check_field_ids(f,fr):
+ fr.evaluate("()=>{if(dashboardState.editing){dashboardState.editing=false;syncEditMode()}}")
+ ids=fr.evaluate('dataset().fieldIds');cols=fr.evaluate('dataset().columns');assert len(ids)==len(cols) and len(set(ids))==len(ids) and all(i.startswith('f_') for i in ids),ids
+ sales=fr.evaluate("fieldIdOf(dataset(),'매출')")
+ fr.evaluate("()=>{selectConnectedData(JSON.stringify([state.connectionId,state.sheet]));applyPreset('basic1',false);saveDashboard('열 ID 대시보드','',false)}")
+ rec=fr.evaluate("readDashboards().find(d=>d.name==='열 ID 대시보드')");assert any(c['name']=='매출' and c['fieldId']==sales for c in rec['schema']),rec['schema']
+ # Metric on 매출 follows the rename through its fieldId.
+ fr.evaluate("saveMetricDefinition({name:'매출 합계',sourceId:state.connectionId,sheet:state.sheet,measure:'매출',aggregate:'sum',cardFilters:[]})")
+ # Rename 매출 -> 매출액 through the data detail save path: the id is kept.
+ fr.evaluate("()=>{const r=findDataRecord(state.connectionId),t=r.sheets[state.sheet];applyDetailTable({id:r.id,sheet:state.sheet},{revision:detailRevision(r,state.sheet),table:{columns:t.columns.map(c=>c==='매출'?'매출액':c),rows:t.rows},mapping:{'매출':'매출액'}})}")
+ assert fr.evaluate("fieldIdOf(dataset(),'매출액')")==sales
+ assert fr.evaluate("readMetrics().find(m=>m.name==='매출 합계').measure")=='매출액'
+ rec=fr.evaluate("readDashboards().find(d=>d.name==='열 ID 대시보드')");assert any(c['name']=='매출액' and c['fieldId']==sales for c in rec['schema']),rec['schema']
+ # A stale record still naming 매출 (for example restored from an older copy) reconnects by fieldId when opened.
+ fr.evaluate("()=>{const all=readDashboards(),d=all.find(x=>x.name==='열 ID 대시보드');const stale=JSON.parse(JSON.stringify(d).replaceAll('\"매출액\"','\"매출\"'));writeDashboards(all.map(x=>x.id===d.id?stale:x));applySavedDashboard(d.id)}")
+ assert fr.evaluate("dashboardState.name")=='열 ID 대시보드',fr.evaluate('dashboardState.name')
+ assert '매출' not in fr.evaluate("readDashboards().find(d=>d.name==='열 ID 대시보드').schema.map(c=>c.name)")
+ # Relink to another source whose column is named differently: map the missing column explicitly.
+ fr.evaluate("()=>{const t=dataset();setData('교체 원본',{Sheet1:{columns:t.columns.map(c=>c==='매출액'?'Revenue':c),rows:t.rows}},'relink-test')}")
+ did=fr.evaluate("readDashboards().find(d=>d.name==='열 ID 대시보드').id")
+ fr.evaluate('id=>openRelinkDashboard(id)',did)
+ f.locator('#relinkDashboardSource').select_option(label='교체 원본 / Sheet1')
+ row=f.locator('#relinkMapping select[data-column="매출액"]');expect(row).to_be_visible();f.locator('#relinkDashboardForm button[type=submit]').click()
+ expect(f.locator('#relinkDashboardError')).to_contain_text('연결할 열을 모두 선택')
+ row.select_option('Revenue');f.locator('#relinkDashboardForm button[type=submit]').click();expect(f.locator('#relinkDashboardDialog')).to_be_hidden()
+ rec=fr.evaluate("readDashboards().find(d=>d.name==='열 ID 대시보드')");assert rec['dataSource']['name']=='교체 원본' and any(c['name']=='Revenue' for c in rec['schema']),rec['schema']
+ assert fr.evaluate("state.name")=='교체 원본' and 'Revenue' in fr.evaluate("JSON.stringify(state.board)")
+ # Legacy record without dataSource.id is linked once to the single matching source.
+ fr.evaluate("()=>{const d=readDashboards()[0];writeDashboards([...readDashboards(),{...d,id:'legacy-1',name:'이전 대시보드',dataSource:{name:'교체 원본',sheet:'Sheet1'}}])}")
+ assert fr.evaluate('migrateLegacyDashboardLinks()')==1 and fr.evaluate("readDashboards().find(d=>d.id==='legacy-1').dataSource.id")
+ assert fr.evaluate("captureWorkspace().sources.every(s=>Object.values(s.sheets).every(t=>!t.columns.length||t.fieldIds.length===t.columns.length))")
+ print('PASS M1 field ids survive rename, metrics/dashboards follow by id, relink maps missing columns, legacy links migrate',flush=True)
+
 def run(base):
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -86,6 +120,7 @@ def run(base):
   id=check_metrics(f,fr)
   f.locator('#metricRows').get_by_role('button',name='매출 합계 지표 삭제').click();expect(f.locator('#metricRows')).to_contain_text('정의된 지표가 없습니다')
   left=fr.evaluate("id=>readDashboards().flatMap(d=>d.board.filter(c=>c.measure==='매출'&&c.aggregate==='avg'&&!c.metricId&&c.type).length?[d.name]:[])",id);assert sorted(left)==['지표 A','지표 B'],left
+  check_field_ids(f,fr)
   print('PASS M3 metric saved from Chart Studio, reused on two dashboards, edit updates both, delete keeps values and unlinks',flush=True)
   assert not errors,errors;c.close();b.close()
 

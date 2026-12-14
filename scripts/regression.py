@@ -8,7 +8,7 @@ SUITES={
  'sql':[(n,['node',f'tests/{n}.mjs']) for n in ['content_relational_sql','project_relational_sql','item_sharing_sql']],
  'browser-storage':[(n,[sys.executable,f'tests/{n}.py']) for n in ['storage_feedback','write_studio_storage_flow','write_studio_recovery','shared_storage_flow','storage_guide','storage_auto_sync']],
  'browser-sharing':[('item_sharing_ui',[sys.executable,'tests/item_sharing_ui.py'])],
- 'browser-excel':[('projects_excel',[sys.executable,'tests/projects_excel.py','--format-fixture'])],
+ 'browser-excel':[('projects_excel',[sys.executable,'tests/projects_excel.py','--format-fixture']),('projects_metadata',[sys.executable,'tests/projects_metadata.py'])],
  'browser-editor':[(n,[sys.executable,f'tests/{n}.py']) for n in ['editor_view_transition','table_axis_drag','sidebar_layout','manual_wiki','portable_widgets','insight_metadata']],
 }
 def source_sha():return subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()

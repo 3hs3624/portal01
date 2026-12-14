@@ -2,6 +2,8 @@
 
 | 일자(KST) | 변경·상태 | 영향 설계서 | 근거/검증 |
 |---|---|---|---|
+| 2026-12-14 | 메타데이터 엔진 M4: Project Management 진행 상태 코드값(목록·순서·색·사용 여부·기본값)과 일정 상태 완료/지연 기준을 `metadata/projects.json` 정의로 분리(기본값 동일), 사용 중지 코드는 기존 프로젝트 폼에만 유지 | project-management, common, screen(SC-P06)/functional(FN-M10)/code, manual(pm-start) | projects_metadata.py(기본 동일·패키지 변경 반영), build_metadata --check |
+| 2026-12-14 | 메타데이터 엔진 M1: 시트 열 ID(`fieldIds`) 부여·이름 변경 시 유지·이관, 대시보드 schema·업무 지표의 ID 기반 재연결, 다시 연결 대화상자의 누락 열 매핑, `dataSource.id` 없는 이전 대시보드 1회 연결 | insight-bi, screen/functional/code/table, manual(bi-replace) | insight_metadata.py M1(이름 변경 후 ID 유지·지표/대시보드 추종·옛 이름 레코드 재연결·매핑 미선택 거부·이전 링크 이관·저장 묶음 포함) |
 | 2026-12-14 | 메타데이터 엔진 M2·M3: 기본 템플릿 3종·차트 추천 규칙을 `metadata/insight.json` 정의와 해석기로 분리(결과 동일), 업무 지표(이름+계산식) 저장·재사용·수정 시 연결 카드 일괄 반영·삭제 시 연결 해제, 작업공간·저장본 합치기에 지표 포함. 리뷰 반영: 열 이름 변경 시 지표 열 추종, 지표 수정 시 대시보드 schema에 새 열 추가, 합친 지표 이름 60자 유지 | insight-bi, common, screen/functional/code/table, manual(bi-metrics) | insight_metadata_engine.cjs(M2 전 스냅샷 20건 동일·허용 외 연산자 거부), insight_metadata.py(샘플 동일·지표 흐름), storage_models.cjs(지표 합치기·긴 이름), insight_metadata.py(schema 추가·열 이름 변경), build_metadata --check |
 | 2026-12-14 | 메타데이터 엔진 M0: Insight BI 전역 함수 재할당 16곳을 `InsightExtensions.around`(선언 순서 기반 체인)로 교체. 화면·저장 동작 변경 없음 | insight-bi, improvement-roadmap, execution-history | insight_extensions.cjs(등록 순서 4가지 동일 체인·중복/누락 거부), insight_metadata.py(체인·설정 제목·편집 이탈 확인) |
 | 2026-12-14 | 공통 저장소(세 앱): 앱을 연 직후 선택 저장소 확인이 끝날 때까지 상단에 `<저장소> 연결 확인 중…` 표시(브라우저 저장 문구 숨김, 사용자 요청), 편집 화면이 바쁠 때 시작/복귀 확인을 건너뛰지 않고 3초 간격 재시도, 동기화 상태 카드에 연결 실패 사유 표시 | common,functional,WS,manual | tests/storage_auto_sync.py(재시작 직후 `연결 확인 중`·브라우저 문구 없음, 편집 중 복귀 후 재시도로 최신 내용 반영) 통과. 배포 후 실제 Supabase 화면은 사용자 확인 |

@@ -429,5 +429,75 @@
    ]
   },
   "checksum": "sha256:42381eb37879578c39823f932924e78989b0ddb3b36ed34fee23bec1a159b56a"
+ },
+ "projects": {
+  "format": "portal-metadata",
+  "version": 1,
+  "packageId": "projects.default",
+  "app": "projects",
+  "packageVersion": "1.0.0",
+  "status": "released",
+  "title": "Project Management 기본 정의",
+  "description": "프로젝트 진행 상태 코드값과 목록의 일정 상태 판정 기준. 기본값은 메타데이터 엔진 M4 이전 코드 값과 같다.",
+  "definitions": {
+   "codeSets": {
+    "projectStatus": {
+     "label": "진행 상태",
+     "default": "진행 중",
+     "newDefault": "착수 준비",
+     "values": [
+      {
+       "code": "제안",
+       "tone": "todo",
+       "order": 1,
+       "active": true
+      },
+      {
+       "code": "착수 준비",
+       "tone": "prog",
+       "order": 2,
+       "active": true
+      },
+      {
+       "code": "진행 중",
+       "tone": "prog",
+       "order": 3,
+       "active": true
+      },
+      {
+       "code": "검수",
+       "tone": "warn",
+       "order": 4,
+       "active": true
+      },
+      {
+       "code": "완료",
+       "tone": "ok",
+       "order": 5,
+       "active": true
+      },
+      {
+       "code": "보류",
+       "tone": "bad",
+       "order": 6,
+       "active": true
+      }
+     ]
+    }
+   },
+   "policies": {
+    "completeRatio": {
+     "value": 0.9995,
+     "unit": "ratio",
+     "description": "실적 진척이 이 값 이상이면 일정 상태를 완료로 판정"
+    },
+    "delayGapPoints": {
+     "value": 10,
+     "unit": "%p",
+     "description": "계획 진척 - 실적 진척이 이 값 이상이면 지연으로 판정"
+    }
+   }
+  },
+  "checksum": "sha256:1bb7c5cadce4336f39fe47a99366f50e704eb80fda8051abae1ca3f01c7be0ad"
  }
 })})(typeof globalThis!=='undefined'?globalThis:this);
