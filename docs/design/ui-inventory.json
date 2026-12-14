@@ -4819,6 +4819,7 @@
         "applyMetricToCard",
         "deleteMetricDefinition",
         "initMetrics",
+        "metricColumnType",
         "metricFormula",
         "metricUsage",
         "metricsForCurrent",
@@ -4831,6 +4832,7 @@
         "saveMetricDefinition",
         "selectMetric",
         "submitMetricDialog",
+        "withMetricSchema",
         "writeMetrics"
       ],
       "dynamicLabels": []

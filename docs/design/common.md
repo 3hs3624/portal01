@@ -158,4 +158,4 @@ GitHub Pages의 정적 포털이 동일 Origin의 앱 iframe을 열고 인증·�
 - `metadata/<app>.json`: 앱별 기본 메타데이터 패키지 원문. `format: portal-metadata`, `version: 1`, `packageId`, `app`(insight·projects·markdown·common), `packageVersion`(SemVer), `status`(draft·review·released·retired), `definitions`.
 - `scripts/build_metadata.py`: 원문을 검사해 루트 `metadata-defaults.js`(`window.PortalMetadataDefaults`)를 생성합니다. `checksum`은 `definitions`를 키 정렬·공백 없는 JSON으로 직렬화한 SHA-256입니다. `--check`는 unit 회귀 묶음에서 실행합니다. 생성 파일을 손으로 고치지 않습니다.
 - `metadata-registry.js`: `PortalMetadata.package(app)`·`definitions(app)`로 활성 패키지를 돌려줍니다. 패키지가 없으면 오류를 냅니다.
-- `storage-models.js` Insight 합치기는 저장본의 `metrics`를 새 ID·`(저장본)` 이름으로 복사하고 카드 `metricId`·지표 `sourceId`를 함께 바꿉니다. 양쪽 모두 `metrics`가 없으면 결과에도 키를 만들지 않습니다.
+- `storage-models.js` Insight 합치기는 저장본의 `metrics`를 새 ID·`(저장본)` 이름(원래 이름 54자까지, 전체 60자 이내)으로 복사하고 카드 `metricId`·지표 `sourceId`를 함께 바꿉니다. 양쪽 모두 `metrics`가 없으면 결과에도 키를 만들지 않습니다.

@@ -64,6 +64,16 @@ def check_metrics(f,fr):
  expect(row).to_contain_text('평균(매출)')
  cards=fr.evaluate("id=>readDashboards().flatMap(d=>d.board.filter(c=>c.metricId===id).map(c=>c.aggregate))",id);assert cards==['avg']*n,cards
  bundle=fr.evaluate('captureWorkspace()');assert bundle['metrics'][0]['aggregate']=='avg';fr.evaluate('w=>validateWorkspaceBundle(w)',bundle)
+ # A new measure is added to the schema of every dashboard using the metric, so compatibility checks require it.
+ other=fr.evaluate("profile().filter(c=>c.type==='number'&&c.name!=='매출').map(c=>c.name)[0]");assert other
+ fr.evaluate("([id,col])=>{const m=readMetrics().find(x=>x.id===id);saveMetricDefinition({...m,measure:col})}",[id,other])
+ assert all(fr.evaluate("([id,col])=>readDashboards().filter(d=>d.board.some(c=>c.metricId===id)).map(d=>d.schema.some(s=>s.name===col&&s.type==='number'))",[id,other]))
+ fr.evaluate("id=>{const m=readMetrics().find(x=>x.id===id);saveMetricDefinition({...m,measure:'매출'})}",id)
+ # Renaming the measure column in the data detail window renames the metric's measure too.
+ fr.evaluate("()=>{if(dashboardState.editing){dashboardState.editing=false;syncEditMode()}}")
+ rename="([a,b])=>{const r=findDataRecord(state.connectionId),t=r.sheets[state.sheet];applyDetailTable({id:r.id,sheet:state.sheet},{revision:detailRevision(r,state.sheet),table:{columns:t.columns.map(c=>c===a?b:c),rows:t.rows},mapping:{[a]:b}})}"
+ fr.evaluate(rename,['매출','매출액']);assert fr.evaluate("id=>readMetrics().find(m=>m.id===id).measure",id)=='매출액'
+ fr.evaluate(rename,['매출액','매출']);assert fr.evaluate("id=>readMetrics().find(m=>m.id===id).measure",id)=='매출'
  return id
 
 def run(base):

@@ -24,8 +24,19 @@ function metricUsage(id){
  return uses;
 }
 function applyMetricToCard(c,m){return {...c,measure:m.measure,aggregate:m.aggregate,cardFilters:safeCardFilters(m.cardFilters),metricId:m.id}}
+// Same type rule as profile(), applied to the metric's own source table.
+function metricColumnType(m,name){
+ const t=typeof findDataRecord==='function'?findDataRecord(m.sourceId)?.sheets?.[m.sheet]:null,i=t?.columns?.indexOf(name);if(!(i>=0))return 'category';
+ const values=t.rows.map(r=>r[i]).filter(v=>v!==null&&v!==undefined&&v!=='');const nums=values.filter(v=>numeric(v)!==null).length;
+ return values.length&&values.every(isDate)?'date':values.length&&nums/values.length>=.95?'number':'category';
+}
+// Dashboards whose cards now use more columns must list them in schema, so compatibility checks require them.
+function withMetricSchema(d,m){
+ const names=new Set(d.schema.map(s=>s.name)),add=[m.measure,...safeCardFilters(m.cardFilters).map(f=>f.column)].filter((c,i,a)=>c&&!names.has(c)&&a.indexOf(c)===i);
+ return add.length?{...d,schema:[...d.schema,...add.map(name=>({name,type:metricColumnType(m,name)}))]}:d;
+}
 function propagateMetric(m){
- let count=0;const dashboards=readDashboards().map(d=>{const board=d.board.map(c=>c.metricId===m.id?(count++,applyMetricToCard(c,m)):c);return board===d.board?d:{...d,board}});
+ let count=0;const dashboards=readDashboards().map(d=>{let hit=false;const board=d.board.map(c=>c.metricId===m.id?(count++,hit=true,applyMetricToCard(c,m)):c);return hit?withMetricSchema({...d,board},m):d});
  if(count)writeDashboards(dashboards);
  state.board=state.board.map(c=>c.metricId===m.id?applyMetricToCard(c,m):c);
  if(state.metricId===m.id)Object.assign(state,{measure:m.measure,aggregate:m.aggregate,cardFilters:safeCardFilters(m.cardFilters)});
@@ -88,6 +99,15 @@ function initMetrics(){
 }
 InsightExtensions.around('refreshControls',{id:'metrics',order:40},next=>function(...args){const result=next(...args);renderMetricPicker();return result});
 InsightExtensions.around('renderDataCatalog',{id:'metrics',order:40},next=>function(...args){const result=next(...args);renderMetricList();return result});
+// Column renames in the data detail window also rename the measure of metrics on that sheet.
+// Metrics already moved by an inner wrapper (e.g. field ids) are left alone, so swapped names are not reverted.
+InsightExtensions.around('applyDetailTable',{id:'metrics',order:40},next=>function(request,payload,...args){
+ const before=new Map(readMetrics().map(m=>[m.id,m.measure])),result=next(request,payload,...args),record=connectedData.find(r=>r.id===request.id),mapping=payload?.mapping||{};
+ if(record){const sourceId=record.originId||record.id;let changed=false;
+  const list=readMetrics().map(m=>{if(m.sourceId!==sourceId||m.sheet!==request.sheet||m.measure!==before.get(m.id))return m;const target=mapping[m.measure];if(typeof target==='string'&&target!==m.measure){changed=true;return {...m,measure:target,cardFilters:m.cardFilters.map(f=>({...f,column:mapping[f.column]||f.column}))}}return m});
+  if(changed){writeMetrics(list);renderMetricList();renderMetricPicker()}}
+ return result;
+});
 InsightExtensions.around('captureWorkspace',{id:'metrics',order:40},next=>function(...args){return {...next(...args),metrics:readMetrics()}});
 InsightExtensions.around('validateWorkspaceBundle',{id:'metrics',order:40},next=>function(w,...args){const result=next(w,...args);if(w.metrics!==undefined){if(!Array.isArray(w.metrics)||w.metrics.length>500)throw Error('지표 정의 형식 오류');w.metrics.forEach(safeMetric)}return result});
 // Older bundles without metrics keep the local metric list instead of erasing it.

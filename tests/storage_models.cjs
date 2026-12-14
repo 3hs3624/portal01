@@ -14,4 +14,5 @@ const retained=structuredClone(y);retained.detached=[{...structuredClone(source)
 // M3: stored metrics are copied with new ids and their cards/sources remapped; workspaces without metrics keep their old shape.
 assert.equal('metrics' in both,false);const mx=structuredClone(x),my=structuredClone(y);my.metrics=[{id:'m1',name:'매출 합계',sourceId:'src',sheet:'Sheet1',measure:'a',aggregate:'sum',cardFilters:[]}];my.dashboards[0].board=[{type:'bar',dimension:'a',measure:'a',aggregate:'sum',sort:'natural',metricId:'m1'}];
 const mm=insight.merge(mx,my,{},uid);assert.equal(mm.metrics.length,1);assert.notEqual(mm.metrics[0].id,'m1');assert.equal(mm.metrics[0].sourceId,mm.sources[1].id);assert.equal(mm.dashboards[1].board[0].metricId,mm.metrics[0].id);assert.match(mm.metrics[0].name,/저장본/);
+const ly=structuredClone(my);ly.metrics[0].name='가'.repeat(60);assert.ok(insight.merge(structuredClone(x),ly,{},uid).metrics[0].name.length<=60);
 console.log('PASS project merge preserves full file groups and Excel bytes; BI copies remap relationships without modifying row values; timestamps do not imply content changes');

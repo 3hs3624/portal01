@@ -15,7 +15,7 @@
     "apps/insight/edit-session.js": "292633af16923b0b3674a112324348ce7886228c2538a4627819d871e7316e8f",
     "apps/insight/extensions.js": "1d5ce0050b640fe24d2421bea0f9a8111d90aaf36ef8fa70b71241ca322d41a0",
     "apps/insight/metadata-engine.js": "94052b30025e97f56f054bb738865e7d48aee3071764571fade66ead7b89f4f8",
-    "apps/insight/metrics.js": "caf9371209d38bd97d1397f1d61307657aafc0ea7e33914431bb5a5a143a8932",
+    "apps/insight/metrics.js": "eaaa9004d4dc51e8fb70d966de421a13751ad9b97a9fb364e57e4909e4ba6977",
     "apps/insight/navigation-state.js": "a6595f288d93dd65615f5f328343ccbb9cf758a11a8722fa8a75e659d182c11c",
     "apps/insight/storage-worker.js": "e7c09444f36d3a2b133b69b69519ff3b36bd7e5e57f51571d087b86279242c74",
     "apps/insight/table-model.js": "a1e2b60f1a1d89942fe2bc2fff48684bcab50abd94003c51bde18026580051ee",
@@ -74,9 +74,9 @@
     "sidebar-resize.js": "d89d0fd281387f4dd53dd06cae6befffeb9f0a537b82bc514fe101cfc7e945b5",
     "storage-adapters.js": "a7c775cbdc085d733512b5dbc02791f31c7b06bd0fae65c41b6a17e2b7505d57",
     "storage-flow.js": "e0d9e83de5c375d885798cdcdcc38bf12a0d61420a64b94e4bda954d71cdfe62",
-    "storage-models.js": "73ffb0f98a3c6f350d0e8a9e19a8b371bdf2d6f458e83bd8fbf72cc893ae832d",
+    "storage-models.js": "6788d2f6408c8d2fd1db9b3cc5babb2c7fa39aec8459888e3b3cb804e33bea2f",
     "storage-status.js": "2e099197a061081fb3aa477bdee5d3f9f1dc141169470d24f357cb77f62f4900",
-    "apps/projects/index.html": "7cfc36052ed062e5128ec3e0f009cd449e0f160ea00c9ecb8f8cf45084c96389"
+    "apps/projects/index.html": "86f30cabda7f99003c46194757d13fb006e7f1e691d1ea9bf27ebb79f1bafa8e"
   },
   "tables": [
     {

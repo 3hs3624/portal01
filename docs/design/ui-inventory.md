@@ -515,7 +515,7 @@
 | apps/insight/edit-session.js | beginDashboardSession, dashboardHasEdits, discardDashboardDraft, editSessionKey, editSessionSnapshot, finishDashboardExit, guardDashboardExit, persistDashboardDraft, restoreEditSnapshot | 해당 소스의 생성 로직 참조 |
 | apps/insight/extensions.js | around, create | 해당 소스의 생성 로직 참조 |
 | apps/insight/metadata-engine.js | buildTemplate, card, cards, column, context, define, interpolate, recommend, template, test, validate, value, variable | 해당 소스의 생성 로직 참조 |
-| apps/insight/metrics.js | activeMetricId, applyMetricToCard, deleteMetricDefinition, initMetrics, metricFormula, metricUsage, metricsForCurrent, openMetricDialog, propagateMetric, readMetrics, renderMetricList, renderMetricPicker, safeMetric, saveMetricDefinition, selectMetric, submitMetricDialog, writeMetrics | 해당 소스의 생성 로직 참조 |
+| apps/insight/metrics.js | activeMetricId, applyMetricToCard, deleteMetricDefinition, initMetrics, metricColumnType, metricFormula, metricUsage, metricsForCurrent, openMetricDialog, propagateMetric, readMetrics, renderMetricList, renderMetricPicker, safeMetric, saveMetricDefinition, selectMetric, submitMetricDialog, withMetricSchema, writeMetrics | 해당 소스의 생성 로직 참조 |
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState | 해당 소스의 생성 로직 참조 |
 | apps/insight/storage-worker.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | apps/insight/table-model.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
