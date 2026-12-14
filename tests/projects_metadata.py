@@ -62,7 +62,14 @@ def run(base):
   rows=restore(fr,PROJECTS)
   # Default delay gap 10%p: gaps of 6 and 4 points are not late; 0.9995 counts as complete.
   assert not any('지연' in t for t in rows) and label(rows,'완료근접','완료'),rows
+  # M5: a package released in the metadata registry (same origin, e.g. from Insight BI settings) applies when PM is opened again.
+  fr.evaluate("""async()=>{const p=JSON.parse(PortalMetadata.exportPackage('projects'));delete p.checksum;p.packageVersion='1.1.0';p.definitions.policies.delayGapPoints.value=5;
+   await PortalMetadata.importDraft('projects',p);PortalMetadata.submitReview('projects');PortalMetadata.release('projects','테스트')}""")
+  page=fr.page;page.reload();page.frame_locator('iframe').locator('#p-pstat').wait_for(state='attached');fr=page.frames[1]
+  rows=restore(fr,PROJECTS);assert label(rows,'갭6','지연') and not label(rows,'갭4','지연'),rows
+  fr.evaluate("PortalMetadata.reset('projects','테스트 종료')")
   assert not errors,errors;c.close()
+  print('PASS M5 released override package applies to PM on reopen',flush=True)
   print('PASS M4 default package keeps pre-M4 status codes, defaults and schedule thresholds',flush=True)
 
   c,fr,errors=open_app(browser,base,changed_defaults())

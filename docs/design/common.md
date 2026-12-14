@@ -157,6 +157,24 @@ GitHub Pages의 정적 포털이 동일 Origin의 앱 iframe을 열고 인증·�
 
 - `metadata/<app>.json`: 앱별 기본 메타데이터 패키지 원문. `format: portal-metadata`, `version: 1`, `packageId`, `app`(insight·projects·markdown·common), `packageVersion`(SemVer), `status`(draft·review·released·retired), `definitions`.
 - `scripts/build_metadata.py`: 원문을 검사해 루트 `metadata-defaults.js`(`window.PortalMetadataDefaults`)를 생성합니다. `checksum`은 `definitions`를 키 정렬·공백 없는 JSON으로 직렬화한 SHA-256입니다. `--check`는 unit 회귀 묶음에서 실행합니다. 생성 파일을 손으로 고치지 않습니다.
-- `metadata-registry.js`: `PortalMetadata.package(app)`·`definitions(app)`로 활성 패키지를 돌려줍니다. 패키지가 없으면 오류를 냅니다.
+- `metadata-registry.js`: `PortalMetadata.package(app)`·`definitions(app)`로 활성 패키지를 돌려줍니다. 패키지가 없으면 오류를 냅니다. M5부터 사용자 배포 패키지(아래)가 유효하면 그것을, 아니면 기본 패키지를 돌려줍니다.
 - 현재 패키지: `insight`(M2 템플릿·추천 규칙), `projects`(M4 진행 상태 코드·일정 판정 기준). Project Management는 `metadata-defaults.js`·`metadata-registry.js`를 `cloud-files.js`보다 먼저 지연 없이 불러옵니다.
 - `storage-models.js` Insight 합치기는 저장본의 `metrics`를 새 ID·`(저장본)` 이름(원래 이름 54자까지, 전체 60자 이내)으로 복사하고 카드 `metricId`·지표 `sourceId`를 함께 바꿉니다. 양쪽 모두 `metrics`가 없으면 결과에도 키를 만들지 않습니다.
+
+### 메타데이터 패키지 변경관리 (2026-12-14, 메타데이터 엔진 M5)
+
+고객사·조직별로 코드 변경 없이 정의를 바꾸기 위한 패키지 수명주기입니다. 관리 화면은 Insight BI 설정의 `메타데이터 패키지` 카드이며, 모든 앱의 패키지를 한곳에서 다룹니다.
+
+| 항목 | 규칙 |
+|---|---|
+| 보관 | localStorage `portal-metadata-packages-v1` = `{<app>:{active,draft,history[]}}`. 모든 Portal 앱이 같은 출처라 이 브라우저의 모든 앱에 적용됩니다. 서버·저장소 동기화는 하지 않으며 다른 PC·브라우저로는 내보내기/가져오기 파일로 옮깁니다. |
+| 수명주기 | 가져오기 → `draft`(적용 안 됨) → 검토 요청 `review`(내용 고정) → 사유 입력 후 배포 `released`(적용). 검토 요청 전 배포, 사유 없는 배포는 거부합니다. 초안은 앱마다 하나이며 새로 가져오면 바뀝니다. |
+| 가져오기 검증 | 1MB 이하 JSON, `portal-metadata` v1, 같은 `app`, `packageVersion` SemVer이며 주 버전이 기본 패키지와 같음, 기본 패키지의 최상위 정의 키가 모두 있음, 실행 코드처럼 보이는 값(`<script`, `javascript:`, 함수 식) 없음, `checksum`이 있으면 내용과 일치(Web Crypto SHA-256, `build_metadata.py`와 같은 정렬·공백 없는 JSON), 앱별 의미 검증(Insight: 템플릿 ID·레이아웃·차트 유형·조건 해석, Projects: 코드 중복·tone·order·사용 코드 1개 이상·기본값이 사용 코드·완료 기준 0~1·지연 기준 0~100). |
+| 적용 | 배포 즉시 저장되고, 각 앱은 다시 열 때 새 정의를 읽습니다(Insight 차트 추천은 즉시). 저장된 사용자 패키지가 검증에 실패하면(손상·수동 변경) 기본 정의를 쓰고 관리 화면에 `저장된 패키지 오류로 기본 정의 사용`을 표시합니다. |
+| 변경 기록 | 배포·되돌림·기본으로마다 `changeId`, 구분, 앱, 이전/새 버전·체크섬, 변경 요약(정의 키·항목 ID 단위 추가/삭제/변경), 사유(240자), 작업자(`PortalUserId` 또는 `local`), 시각, 적용 패키지 사본을 남깁니다. 앱별 최근 30건. |
+| 되돌리기 | 이력의 `이 상태로 되돌리기`는 그 기록의 결과 패키지를 다시 배포하고 `rollback` 기록을 추가합니다. `기본으로`는 사용자 패키지를 끄고 `reset` 기록을 남깁니다. 이력은 지우지 않습니다. |
+| 내보내기 | 현재 적용 패키지를 `<packageId>-<packageVersion>.json`으로 내려받습니다(가져오기 기록 필드 제외, checksum 포함). 개발·검증 환경에서 만든 패키지를 운영 환경에 가져오는 이관 단위입니다. |
+
+권한 경계: 현재는 이 브라우저의 로그인 사용자가 관리 화면을 쓸 수 있으며, 서버 측 역할(`meta.edit`·`meta.release`)과 조직 공용 배포·승인자 분리는 구현하지 않았습니다. 화면 정의(폼·레이아웃)·워크플로는 메타데이터 범위 밖입니다.
+
+ISO/IEC 20000-1:2018 대응(참고): 패키지와 체크섬·버전은 구성 항목 기준선(8.2.6 구성관리), 초안·검토·사유·변경 기록은 변경 요청과 기록(8.5.1 변경관리), 배포·되돌리기·이관 파일은 릴리스와 원복(8.5.3 릴리스 및 배포관리)에 대응합니다. 승인자 분리와 서버 감사 로그가 없으므로 인증 심사용 통제 증적으로는 부족합니다.
