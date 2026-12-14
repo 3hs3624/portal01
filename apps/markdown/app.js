@@ -67,9 +67,9 @@ function saveDraft(){
   else{try{localStorage.setItem(DRAFT_KEY,JSON.stringify(w));}catch(e){throw Error('브라우저 저장 공간이 부족합니다. 파일로 내보내 주세요.');}}
   APP.localGeneration=generation;
   if(APP.generation===generation&&!window.PortalShareSession)window.PortalStorageStatus?.saved();
-  $('#localStatus').textContent=APP.generation===generation?'✓ 브라우저에 임시 보관됨':'임시 보관 중…';
+  $('#localStatus').textContent=APP.generation===generation?'✓ 브라우저에 임시 보관됨':'임시 보관 중…';$('#localStatus').classList.remove('error');
   if(APP.channel)APP.channel.postMessage({type:'saved'});
- }).catch(e=>{window.PortalStorageStatus?.failure(e.message);$('#localStatus').textContent='임시 보관 실패';onError(e);throw e});
+ }).catch(e=>{window.PortalStorageStatus?.failure(e.message);$('#localStatus').textContent='임시 보관 실패';$('#localStatus').classList.add('error');onError(e);throw e});
  return APP.draftPromise;
 }
 function changed(updateDocument=true){
