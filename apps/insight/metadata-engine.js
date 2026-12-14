@@ -72,6 +72,8 @@
  function validate(defs,chartTypes){
   const errors=[],ids=new Set();
   for(const t of defs.templates||[]){if(!/^[a-z0-9-]{1,40}$/.test(t.id||'')||ids.has(t.id))errors.push('템플릿 ID 오류: '+t.id);ids.add(t.id);if(!t.name)errors.push('템플릿 이름 없음: '+t.id);if(!['grid','focus','compact'].includes(t.layout))errors.push('레이아웃 오류: '+t.id)}
+  // basic1 is the template applied when data is connected or a sheet changes, and the create dialog default.
+  if(!ids.has('basic1'))errors.push('기본 템플릿 basic1이 필요합니다(데이터 연결·시트 변경 시 사용).');
   const fake={name:'x',index:0,type:'number',unique:2},prof=[{...fake,type:'date'},{...fake,type:'category'},fake,{...fake,name:'y',index:1}];
   for(const variant of [prof,[{...fake,type:'category'}],[fake]]){
    try{const ctx=context(variant,[[1,1]],[[1,1]],x=>x);for(const t of defs.templates||[]){const r=buildTemplate(defs,t.id,ctx);for(const c of [r.explorer,...r.board])if(chartTypes&&!chartTypes.includes(c.type))errors.push('차트 유형 오류: '+t.id+'/'+c.type)}

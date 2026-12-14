@@ -65,6 +65,7 @@
 | apps/insight/edit-session.js | beginDashboardSession, dashboardHasEdits, discardDashboardDraft, editSessionKey, editSessionSnapshot, finishDashboardExit, guardDashboardExit, persistDashboardDraft, restoreEditSnapshot |
 | apps/insight/extensions.js | around, create |
 | apps/insight/field-ids.js | applyRelinkMapping, columnOfField, ensureAllFieldIds, ensureFieldIds, ensureRecordFieldIds, fieldIdOf, migrateLegacyDashboardLinks, relinkMappingValues, relinkTarget, remapDashboardColumns, remapMetricsForSheet, renderRelinkMapping, sheetProfile |
+| apps/insight/metadata-admin.js | downloadMetadata, importMetadataFile, metaButton, metaRun, metaStatus, renderMetadataAdmin, renderMetadataDraft |
 | apps/insight/metadata-engine.js | buildTemplate, card, cards, column, context, define, interpolate, recommend, template, test, validate, value, variable |
 | apps/insight/metrics.js | activeMetricId, applyMetricToCard, deleteMetricDefinition, initMetrics, metricColumnType, metricFormula, metricUsage, metricsForCurrent, openMetricDialog, propagateMetric, readMetrics, renderMetricList, renderMetricPicker, safeMetric, saveMetricDefinition, selectMetric, submitMetricDialog, withMetricSchema, writeMetrics |
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState |
@@ -114,7 +115,7 @@
 | login.js | 객체/IIFE/콜백; 원문 참조 |
 | manual.js | go, open, results, shell, showArticle |
 | metadata-defaults.js | 객체/IIFE/콜백; 원문 참조 |
-| metadata-registry.js | active |
+| metadata-registry.js | active, checksum, discardDraft, exportPackage, importDraft, read, record, registerValidator, release, reset, rollback, submitReview, summarize, validate, write |
 | pages-guard.js | detailHost |
 | pages-runtime.js | csv, table, transact |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate |

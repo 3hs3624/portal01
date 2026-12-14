@@ -129,3 +129,5 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 ## 메타데이터 엔진 저장 위치 (2026-12-14)
 
 새 테이블·컬럼은 없습니다. Insight 업무 지표(`metrics`)는 작업공간 묶음의 최상위 키라서 관계형 저장에서는 `portal_content_workspaces.envelope`(jsonb)에 들어가고, 차트 카드의 `metricId`는 `portal_bi_cards.configuration`(jsonb)에 들어갑니다. 시트의 `fieldIds`(M1)는 `portal_bi_sheets.properties`(jsonb)에 들어가며 `portal_bi_columns`는 바뀌지 않습니다. 기본 메타데이터 패키지는 DB가 아니라 정적 자산(`metadata-defaults.js`)입니다.
+
+메타데이터 패키지(M5)도 DB를 쓰지 않습니다. 브라우저 localStorage `portal-metadata-packages-v1`에 앱별 `{active, draft, history[최대 30]}`를 보관하며, 패키지는 `metadata/<app>.json`과 같은 `portal-metadata` v1 형식입니다.

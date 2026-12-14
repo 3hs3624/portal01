@@ -255,6 +255,7 @@
 | input | storageAutoSave | storageAutoSave | {"id": "storageAutoSave", "type": "checkbox"} |  |
 | input | storageAutoRestore | storageAutoRestore | {"id": "storageAutoRestore", "type": "checkbox"} |  |
 | button | newStorageProfile | ＋ 새 연결 | {"id": "newStorageProfile", "disabled": "true"} |  |
+| input | metadataFile | 메타데이터 패키지 파일 | {"type": "file", "id": "metadataFile", "accept": "application/json,.json", "aria-label": "메타데이터 패키지 파일"} |  |
 | dialog | storageProfileDialog | storageProfileDialog | {"id": "storageProfileDialog", "aria-labelledby": "storageProfileDialogTitle"} |  |
 | button | closeStorageProfile | 저장소 연결 닫기 | {"id": "closeStorageProfile", "type": "button", "aria-label": "저장소 연결 닫기"} |  |
 | input | storageProfileId | storageProfileId | {"type": "hidden", "id": "storageProfileId"} |  |

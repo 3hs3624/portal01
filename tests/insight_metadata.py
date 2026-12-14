@@ -119,6 +119,43 @@ def check_field_ids(f,fr):
  assert fr.evaluate("captureWorkspace().sources.every(s=>Object.values(s.sheets).every(t=>!t.columns.length||t.fieldIds.length===t.columns.length))")
  print('PASS M1 field ids survive rename, metrics/dashboards follow by id, relink maps missing columns, legacy links migrate',flush=True)
 
+def check_metadata_admin(f,fr,tmp):
+ import json,os
+ fr.evaluate("()=>{if(dashboardState.editing){dashboardState.editing=false;syncEditMode()}}")
+ f.locator('nav button[data-page=settings]').click()
+ if f.locator('#leaveDashboardDialog').is_visible():f.locator('#discardDashboard').click()
+ rows=f.locator('#metadataRows tr');expect(rows).to_have_count(2);expect(rows.nth(1)).to_contain_text('기본 정의')
+ expect(f.locator('#metadataHistory')).to_contain_text('변경 이력이 없습니다')
+ # Insight validator is registered: a template with an unknown layout is rejected before it becomes a draft.
+ bad=json.loads(fr.evaluate("PortalMetadata.exportPackage('insight')"));bad['packageVersion']='1.0.1';bad['definitions']['templates'][0]['layout']='wide';bad.pop('checksum')
+ path=os.path.join(tmp,'bad.json');open(path,'w',encoding='utf-8').write(json.dumps(bad,ensure_ascii=False))
+ f.get_by_role('button',name='Insight BI 패키지 가져오기').click();f.locator('#metadataFile').set_input_files(path)
+ expect(f.locator('#metadataStatus')).to_contain_text('레이아웃 오류');expect(f.locator('#metadataDrafts .metadata-draft')).to_have_count(0)
+ # A different major version is refused.
+ pkg=json.loads(fr.evaluate("PortalMetadata.exportPackage('projects')"));major=dict(pkg,packageVersion='2.0.0');path=os.path.join(tmp,'major.json');open(path,'w',encoding='utf-8').write(json.dumps(major,ensure_ascii=False))
+ f.get_by_role('button',name='Project Management 패키지 가져오기').click();f.locator('#metadataFile').set_input_files(path);expect(f.locator('#metadataStatus')).to_contain_text('주 버전')
+ # A tampered checksum is refused.
+ pkg['packageVersion']='1.1.0';pkg['definitions']['policies']['delayGapPoints']['value']=5;path=os.path.join(tmp,'tampered.json');open(path,'w',encoding='utf-8').write(json.dumps(pkg,ensure_ascii=False))
+ f.get_by_role('button',name='Project Management 패키지 가져오기').click();f.locator('#metadataFile').set_input_files(path);expect(f.locator('#metadataStatus')).to_contain_text('checksum')
+ # Valid draft -> review -> release with a reason.
+ pkg.pop('checksum');open(path,'w',encoding='utf-8').write(json.dumps(pkg,ensure_ascii=False))
+ f.get_by_role('button',name='Project Management 패키지 가져오기').click();f.locator('#metadataFile').set_input_files(path)
+ draft=f.locator('#metadataDrafts .metadata-draft');expect(draft).to_contain_text('초안 1.1.0 · 초안');expect(draft).to_contain_text('policies.delayGapPoints 변경')
+ draft.get_by_role('button',name='projects 초안 검토 요청').click();expect(draft).to_contain_text('검토 중')
+ draft.get_by_role('button',name='projects 초안 배포').click();expect(f.locator('#metadataStatus')).to_contain_text('변경 사유');assert fr.evaluate("PortalMetadata.source('projects')")=='default'
+ draft.get_by_role('textbox').fill('지연 기준 5%p로 강화');draft.get_by_role('button',name='projects 초안 배포').click()
+ expect(f.locator('#metadataStatus')).to_contain_text('1.1.0을(를) 배포');expect(rows.nth(1)).to_contain_text('사용자 배포');expect(rows.nth(1)).to_contain_text('1.1.0')
+ assert fr.evaluate("PortalMetadata.definitions('projects').policies.delayGapPoints.value")==5
+ hist=f.locator('#metadataHistory tr');expect(hist).to_have_count(1);expect(hist.first).to_contain_text('지연 기준 5%p로 강화');expect(hist.first).to_contain_text('현재 적용')
+ # Reset to the default, then roll back to the released 1.1.0.
+ f.get_by_role('button',name='Project Management 기본 정의로 되돌리기').click();expect(rows.nth(1)).to_contain_text('기본 정의');expect(hist).to_have_count(2)
+ f.get_by_role('button',name='1.1.0 상태로 되돌리기').click();expect(rows.nth(1)).to_contain_text('사용자 배포');expect(hist).to_have_count(3)
+ assert fr.evaluate("PortalMetadata.definitions('projects').policies.delayGapPoints.value")==5
+ # A corrupted stored override falls back to the default without breaking the app.
+ fr.evaluate("()=>{const s=JSON.parse(localStorage.getItem('portal-metadata-packages-v1'));s.projects.active.definitions.policies.delayGapPoints.value=-1;s.projects.active.checksum='sha256:x';localStorage.setItem('portal-metadata-packages-v1',JSON.stringify(s));renderMetadataAdmin()}")
+ assert fr.evaluate("PortalMetadata.source('projects')")=='default';expect(rows.nth(1)).to_contain_text('저장된 패키지 오류')
+ print('PASS M5 metadata packages: import validation, draft -> review -> release with reason, history, reset and rollback',flush=True)
+
 def run(base):
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -130,6 +167,8 @@ def run(base):
   f.locator('#metricRows').get_by_role('button',name='매출 합계 지표 삭제').click();expect(f.locator('#metricRows')).to_contain_text('정의된 지표가 없습니다')
   left=fr.evaluate("id=>readDashboards().flatMap(d=>d.board.filter(c=>c.measure==='매출'&&c.aggregate==='avg'&&!c.metricId&&c.type).length?[d.name]:[])",id);assert sorted(left)==['지표 A','지표 B'],left
   check_field_ids(f,fr)
+  import tempfile
+  with tempfile.TemporaryDirectory() as tmp:check_metadata_admin(f,fr,tmp)
   print('PASS M3 metric saved from Chart Studio, reused on two dashboards, edit updates both, delete keeps values and unlinks',flush=True)
   assert not errors,errors;c.close();b.close()
 
