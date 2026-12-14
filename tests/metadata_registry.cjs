@@ -19,6 +19,7 @@ M.registerValidator('insight',defs=>engine.validate(defs,CHARTS));
  const dup=pkg();dup.definitions.codeSets.projectStatus.values.push({code:'완료',tone:'ok',order:9,active:true});await assert.rejects(M.importDraft('projects',dup),/중복/);
  const off=pkg();off.definitions.codeSets.projectStatus.values.find(v=>v.code==='착수 준비').active=false;await assert.rejects(M.importDraft('projects',off),/newDefault/);
  const badTpl=JSON.parse(M.exportPackage('insight'));delete badTpl.checksum;badTpl.definitions.templates[0].layout='wide';await assert.rejects(M.importDraft('insight',badTpl),/레이아웃/);
+ const noBasic=JSON.parse(M.exportPackage('insight'));delete noBasic.checksum;noBasic.definitions.templates[0].id='basic9';await assert.rejects(M.importDraft('insight',noBasic),/basic1/);
  // Lifecycle.
  const p=pkg();p.packageVersion='1.1.0';p.definitions.policies.delayGapPoints.value=5;p.definitions.codeSets.projectStatus.values.push({code:'재착수',tone:'warn',order:7,active:true});
  const {draft,changes}=await M.importDraft('projects',JSON.stringify(p));assert.equal(draft.status,'draft');assert.deepEqual(changes.sort(),['codeSets.projectStatus 변경','policies.delayGapPoints 변경']);
@@ -29,6 +30,9 @@ M.registerValidator('insight',defs=>engine.validate(defs,CHARTS));
  M.reset('projects');assert.equal(M.source('projects'),'default');assert.throws(()=>M.reset('projects'),/이미 기본/);
  M.rollback('projects',rel.changeId);assert.equal(M.definitions('projects').policies.delayGapPoints.value,5);
  assert.deepEqual(M.state('projects').history.map(h=>h.kind),['rollback','reset','release']);
+ assert.equal(M.source('projects'),'override');
+ // A corrupted stored override is ignored even after a successful cached read with the same checksum field.
+ const s0=JSON.parse(localStorage.getItem('portal-metadata-packages-v1'));s0.projects.active.definitions.policies.delayGapPoints.value=-1;localStorage.setItem('portal-metadata-packages-v1',JSON.stringify(s0));assert.equal(M.source('projects'),'default');
  // A corrupted stored override is ignored (default used) instead of breaking the app.
  const s=JSON.parse(localStorage.getItem('portal-metadata-packages-v1'));s.projects.active.definitions.policies.delayGapPoints.value=-1;s.projects.active.checksum='sha256:broken';localStorage.setItem('portal-metadata-packages-v1',JSON.stringify(s));
  assert.equal(M.source('projects'),'default');assert.ok(M.state('projects').errors.length);

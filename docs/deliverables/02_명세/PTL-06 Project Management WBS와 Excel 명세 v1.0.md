@@ -189,6 +189,21 @@ ExcelJS와 `workbook-preserve.js`/fflate를 사용합니다. 테스트는 파일
 
 검증: projects_excel.py --format-fixture(실제 XLSX·수식·사용자 서식·조건부 서식 왕복·CSP), shared_storage_flow.py, storage_feedback.py, item_sharing_ui.py.
 
+## 2026-12-14 추가: 진행 상태·일정 판정 기준 메타데이터 (메타데이터 엔진 M4)
+
+이 절은 2026-11-18 기준선 이후 추가한 변경입니다. 현행 상세는 [Project Management 설계](../../design/project-management.md)를 따릅니다.
+
+- 진행 상태 코드(목록·순서·색·사용 여부·기본값)와 일정 상태 완료(실적 0.9995 이상)·지연(계획−실적 10%p 이상) 기준은 `metadata/projects.json`에서 읽습니다. 기본값은 기존과 같습니다.
+- 사용 중지 코드는 새 선택지에서 빠지고, 이미 그 코드를 쓰는 프로젝트의 수정 폼과 목록 필터에는 남습니다. 저장값은 계속 `pstatus` 한글 코드입니다.
+- Insight BI 설정의 메타데이터 패키지 카드에서 배포한 Projects 패키지는 PM을 다시 열 때 적용됩니다(브라우저 단위).
+
+| ID와 시나리오 | Given | When | Then |
+|---|---|---|---|
+| PTL-06-AT-M4a 기본 동일 | 기본 패키지 | 목록을 연다 | 선택지 6개·지연 10%p·완료 0.9995가 이전과 같다 |
+| PTL-06-AT-M4b 기준 변경 | 지연 기준 5%p, `보류` 사용 중지, `재착수` 추가 패키지 | PM을 연다 | 6%p 뒤처진 프로젝트가 지연, 선택지에 `재착수`, `보류` 프로젝트 폼에는 `보류` 유지 |
+
+검증: `tests/projects_metadata.py`.
+
 ## 근거와 연관 문서
 
 REA는 문서 분류와 형식만 참고합니다. Portal 업무 규칙은 자체 소스와 기존 설계에서 가져옵니다.

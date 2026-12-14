@@ -45,12 +45,12 @@
   if(!errors.length&&validators[app]){try{errors.push(...validators[app](pkg.definitions))}catch(e){errors.push(e.message)}}
   return errors;
  }
- // Validation of the stored override is cached per checksum; apps read definitions often.
+ // Validation of the stored override is cached per stored content (not the unchecked checksum field); apps read definitions often.
  const valid=new Map();
  function active(app){
   const base=defaults(app);if(!base)throw Error('메타데이터 패키지가 없습니다: '+app);
   const o=read()[app]?.active;if(!o||o.status!=='released')return base;
-  const key=app+'|'+o.checksum;if(!valid.has(key))valid.set(key,!validate(app,o).length);
+  const key=app+'|'+canonical(o);if(!valid.has(key))valid.set(key,!validate(app,o).length);
   return valid.get(key)?o:base;
  }
  const source=app=>active(app)===defaults(app)?'default':'override';
