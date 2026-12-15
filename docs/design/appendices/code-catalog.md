@@ -6,6 +6,11 @@
 
 | 함수 | 인자(기본값 포함) | 반환 | 실행 권한 모델 | 최종 정의 근거 |
 |---|---|---|---|---|
+| portal_metadata.action | p_action text,p_args jsonb | jsonb | DEFINER | [portal-metadata-governance.sql:99](../../../portal-metadata-governance.sql#L99) |
+| portal_metadata.guard_records |  | trigger | INVOKER | [portal-metadata-governance.sql:55](../../../portal-metadata-governance.sql#L55) |
+| portal_metadata.record | r portal_metadata.change_requests,p_action text,uid uuid,p_details jsonb default '{}' | void | INVOKER | [portal-metadata-governance.sql:93](../../../portal-metadata-governance.sql#L93) |
+| portal_metadata.request_json | r portal_metadata.change_requests,uid uuid,with_package boolean default false | jsonb | INVOKER | [portal-metadata-governance.sql:82](../../../portal-metadata-governance.sql#L82) |
+| portal_metadata.validate_package | p_app text,p jsonb | void | INVOKER | [portal-metadata-governance.sql:69](../../../portal-metadata-governance.sql#L69) |
 | portal_private.cleanup_logs | p_force boolean default false,p_actor uuid default null | jsonb | DEFINER | [supabase/migrations/20261103062619_log_retention.sql:24](../../../supabase/migrations/20261103062619_log_retention.sql#L24) |
 | portal_private.has_permission | p_user uuid,p_permission text | boolean | DEFINER | [portal-admin.sql:62](../../../portal-admin.sql#L62) |
 | portal_private.prevent_deleting_user_reactivation |  | trigger | DEFINER | [supabase/migrations/20261103062618_user_deletion.sql:43](../../../supabase/migrations/20261103062618_user_deletion.sql#L43) |
@@ -29,6 +34,7 @@
 | public.portal_item_share | p_action text,p_args jsonb default '{}' | jsonb | INVOKER | [portal-item-sharing.sql:97](../../../portal-item-sharing.sql#L97) |
 | public.portal_log_cleanup_now |  | jsonb | DEFINER | [supabase/migrations/20261103062619_log_retention.sql:39](../../../supabase/migrations/20261103062619_log_retention.sql#L39) |
 | public.portal_log_settings | p_settings jsonb default null | jsonb | DEFINER | [supabase/migrations/20261103062619_log_retention.sql:10](../../../supabase/migrations/20261103062619_log_retention.sql#L10) |
+| public.portal_metadata | p_action text,p_args jsonb default '{}' | jsonb | INVOKER | [portal-metadata-governance.sql:186](../../../portal-metadata-governance.sql#L186) |
 | public.portal_pm_date | value text | date | INVOKER | [portal-projects-relational.sql:68](../../../portal-projects-relational.sql#L68) |
 | public.portal_pm_legacy_guard |  | trigger | INVOKER | [portal-projects-relational.sql:158](../../../portal-projects-relational.sql#L158) |
 | public.portal_pm_number | value text | numeric | INVOKER | [portal-projects-relational.sql:72](../../../portal-projects-relational.sql#L72) |
@@ -65,7 +71,7 @@
 | apps/insight/edit-session.js | beginDashboardSession, dashboardHasEdits, discardDashboardDraft, editSessionKey, editSessionSnapshot, finishDashboardExit, guardDashboardExit, persistDashboardDraft, restoreEditSnapshot |
 | apps/insight/extensions.js | around, create |
 | apps/insight/field-ids.js | applyRelinkMapping, columnOfField, ensureAllFieldIds, ensureFieldIds, ensureRecordFieldIds, fieldIdOf, migrateLegacyDashboardLinks, relinkMappingValues, relinkTarget, remapDashboardColumns, remapMetricsForSheet, renderRelinkMapping, sheetProfile |
-| apps/insight/metadata-admin.js | downloadMetadata, importMetadataFile, metaButton, metaRun, metaStatus, renderMetadataAdmin, renderMetadataDraft |
+| apps/insight/metadata-admin.js | downloadMetadata, importMetadataFile, loadMetadataOrg, metaButton, metaReason, metaRun, metaServer, metaStatus, renderMetadataAdmin, renderMetadataDraft, renderMetadataMode, renderMetadataRequest |
 | apps/insight/metadata-engine.js | buildTemplate, card, cards, column, context, define, interpolate, recommend, template, test, validate, value, variable |
 | apps/insight/metrics.js | activeMetricId, applyMetricToCard, deleteMetricDefinition, initMetrics, metricColumnType, metricFormula, metricUsage, metricsForCurrent, openMetricDialog, propagateMetric, readMetrics, renderMetricList, renderMetricPicker, safeMetric, saveMetricDefinition, selectMetric, submitMetricDialog, withMetricSchema, writeMetrics |
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState |
@@ -114,8 +120,9 @@
 | item-sharing.js | decorate, members, message, openItem, refresh, share, stamp, users |
 | login.js | 객체/IIFE/콜백; 원문 참조 |
 | manual.js | go, open, results, shell, showArticle |
+| metadata-cloud.js | create, request, translate |
 | metadata-defaults.js | 객체/IIFE/콜백; 원문 참조 |
-| metadata-registry.js | active, checksum, discardDraft, exportPackage, importDraft, read, record, registerValidator, release, reset, rollback, submitReview, summarize, validate, write |
+| metadata-registry.js | active, checksum, cloud, decide, discardDraft, exportPackage, importDraft, notice, orgEntry, read, readOrg, record, registerValidator, release, requestChange, reset, rollback, state, submitReview, summarize, sync, validate, write |
 | pages-guard.js | detailHost |
 | pages-runtime.js | csv, table, transact |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate |

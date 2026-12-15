@@ -4830,11 +4830,16 @@
       "functions": [
         "downloadMetadata",
         "importMetadataFile",
+        "loadMetadataOrg",
         "metaButton",
+        "metaReason",
         "metaRun",
+        "metaServer",
         "metaStatus",
         "renderMetadataAdmin",
-        "renderMetadataDraft"
+        "renderMetadataDraft",
+        "renderMetadataMode",
+        "renderMetadataRequest"
       ],
       "dynamicLabels": []
     },
@@ -5671,6 +5676,15 @@
       "dynamicLabels": []
     },
     {
+      "source": "metadata-cloud.js",
+      "functions": [
+        "create",
+        "request",
+        "translate"
+      ],
+      "dynamicLabels": []
+    },
+    {
       "source": "metadata-defaults.js",
       "functions": [],
       "dynamicLabels": []
@@ -5680,17 +5694,25 @@
       "functions": [
         "active",
         "checksum",
+        "cloud",
+        "decide",
         "discardDraft",
         "exportPackage",
         "importDraft",
+        "notice",
+        "orgEntry",
         "read",
+        "readOrg",
         "record",
         "registerValidator",
         "release",
+        "requestChange",
         "reset",
         "rollback",
+        "state",
         "submitReview",
         "summarize",
+        "sync",
         "validate",
         "write"
       ],

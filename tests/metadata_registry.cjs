@@ -2,7 +2,7 @@
 // Metadata engine M5: package registry lifecycle (draft -> review -> released), checksum parity with
 // scripts/build_metadata.py, SemVer major guard, change records, reset and rollback.
 const assert=require('assert');
-globalThis.localStorage={s:{},getItem(k){return this.s[k]??null},setItem(k,v){this.s[k]=String(v)}};
+globalThis.localStorage={s:{},getItem(k){return this.s[k]??null},setItem(k,v){this.s[k]=String(v)},removeItem(k){delete this.s[k]}};
 require('../metadata-defaults.js');require('../metadata-registry.js');
 const M=globalThis.PortalMetadata,engine=require('../apps/insight/metadata-engine.js');
 const CHARTS=['bar','horizontal','line','area','donut','scatter','heatmap','treemap','histogram','boxplot','waterfall','funnel','table'];
@@ -36,5 +36,35 @@ M.registerValidator('insight',defs=>engine.validate(defs,CHARTS));
  // A corrupted stored override is ignored (default used) instead of breaking the app.
  const s=JSON.parse(localStorage.getItem('portal-metadata-packages-v1'));s.projects.active.definitions.policies.delayGapPoints.value=-1;s.projects.active.checksum='sha256:broken';localStorage.setItem('portal-metadata-packages-v1',JSON.stringify(s));
  assert.equal(M.source('projects'),'default');assert.ok(M.state('projects').errors.length);
- console.log('PASS metadata registry: checksum parity, import guards, draft/review/release, history, reset/rollback, corrupted override fallback');
+ // ---- M6 organization mode with a mock portal host API.
+ localStorage.s={};
+ assert.deepEqual(await M.sync(),{mode:'local',changed:[]},'no portal host -> local mode');
+ const calls=[];let reply={configured:true,apps:['insight','projects'],packages:{}};
+ globalThis.PortalMetadataAPI={async request(action,args){calls.push([action,args]);if(typeof reply==='function')return reply(action,args);return action==='active'?reply:{id:'req1',status:'review',packageVersion:args.package?.packageVersion}}};
+ let r=await M.sync();assert.equal(r.mode,'organization');assert.ok(M.governed('projects'));assert.equal(M.source('projects'),'default');
+ assert.throws(()=>M.release('projects','x'),/조직 승인 절차/);assert.throws(()=>M.reset('projects'),/조직 승인 절차/);assert.throws(()=>M.submitReview('projects'),/조직 승인 절차/);
+ // Organization package with a valid checksum is applied for every app read; local overrides are ignored.
+ const orgPkg=pkg();orgPkg.packageVersion='1.4.0';orgPkg.definitions.policies.delayGapPoints.value=7;orgPkg.checksum=await M.checksum(orgPkg.definitions);orgPkg.status='released';
+ reply={configured:true,apps:['insight','projects'],packages:{projects:{package:orgPkg,checksum:orgPkg.checksum,packageVersion:'1.4.0',requestId:'r1'}}};
+ r=await M.sync();assert.deepEqual(r.changed,['projects']);assert.equal(M.source('projects'),'organization');assert.equal(M.definitions('projects').policies.delayGapPoints.value,7);assert.equal(M.state('projects').organization.requestId,'r1');
+ // A package whose definitions do not match its checksum (tampered on the server) falls back to the default.
+ const bad=JSON.parse(JSON.stringify(orgPkg));bad.definitions.policies.delayGapPoints.value=3;
+ reply={configured:true,apps:['insight','projects'],packages:{projects:{package:bad,checksum:bad.checksum,packageVersion:'1.4.0',requestId:'r2'}}};
+ await M.sync();assert.equal(M.source('projects'),'default');assert.match(M.state('projects').errors[0],/checksum/);
+ // Submitting the local draft sends a clean package plus the change summary, then drops the draft.
+ const next=pkg();next.packageVersion='1.5.0';next.definitions.policies.completeRatio.value=0.9;await M.importDraft('projects',next);
+ await assert.rejects(M.requestChange('projects',{kind:'release',reason:' '}),/사유/);
+ const sent=await M.requestChange('projects',{kind:'release',reason:'완료 기준 조정'});assert.equal(sent.packageVersion,'1.5.0');
+ const [action,args]=calls.at(-1);assert.equal(action,'submit');assert.equal(args.reason,'완료 기준 조정');assert.equal(args.package.status,'released');assert.equal(args.package.importedAt,undefined);assert.equal(args.package.checksum,await M.checksum(next.definitions));assert.ok(args.changes.includes('policies.completeRatio 변경'));
+ assert.equal(M.state('projects').draft,null);await assert.rejects(M.requestChange('projects',{kind:'release',reason:'x'}),/초안이 없습니다/);
+ await M.requestChange('projects',{kind:'rollback',target:'r1',reason:'되돌림'});assert.deepEqual(calls.at(-1)[1],{app:'projects',kind:'rollback',reason:'되돌림',target:'r1'});
+ await M.decide('r9','approve','ok');assert.deepEqual(calls.at(-2),['approve',{id:'r9',note:'ok'}]);assert.equal(calls.at(-1)[0],'active','approval refreshes the organization cache');
+ // Network failures keep the last organization cache; a missing server function returns to local mode.
+ reply=()=>{throw Object.assign(Error('offline'),{code:'NETWORK'})};r=await M.sync();assert.equal(r.mode,'organization');assert.equal(r.error,'offline');
+ reply=()=>{throw Object.assign(Error('missing'),{code:'PGRST202'})};r=await M.sync();assert.equal(r.mode,'local');assert.equal(M.governed('projects'),false);
+ const cloud=require('../metadata-cloud.js');assert.match(cloud.translate({message:'Requester cannot approve own request',code:'42501'}).message,/본인이 요청한/);assert.match(cloud.translate({code:'PGRST202',message:'x'}).message,/설치되지/);
+ const fake={auth:{getUser:async()=>({data:{user:{id:'u1'}}})},rpc:async(name,params)=>name==='portal_metadata'&&params.p_action==='active'?{data:{ok:1}}:{error:{message:'The applied package changed after the request; submit again',code:'PT409'}}};
+ const api=cloud.create(fake,()=>true);assert.deepEqual(await api.request('active'),{ok:1});await assert.rejects(api.request('approve',{id:'x'}),/먼저 적용/);
+ await assert.rejects(cloud.create(fake,()=>false).request('active'),/로그인/);
+ console.log('PASS metadata registry: checksum parity, import guards, draft/review/release, history, reset/rollback, corrupted override fallback, organization mode sync/verify/request/decide');
 })().catch(e=>{console.error(e);process.exit(1)});

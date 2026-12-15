@@ -156,6 +156,65 @@ def check_metadata_admin(f,fr,tmp):
  assert fr.evaluate("PortalMetadata.source('projects')")=='default';expect(rows.nth(1)).to_contain_text('저장된 패키지 오류')
  print('PASS M5 metadata packages: import validation, draft -> review -> release with reason, history, reset and rollback',flush=True)
 
+# M6: a portal host with an in-memory stand-in for the portal_metadata RPC (the SQL itself is tested in metadata_governance_sql.mjs).
+ORG_HOST='''<meta charset="utf-8"><script>window.__portalAuthenticated=true;window.PortalUserId="insight-metadata-org";window.__metaUser="req";
+(()=>{const db={active:{},requests:[]},names={req:"요청자",appr:"승인자"},perms={req:{canRequest:true,canApprove:false},appr:{canRequest:false,canApprove:true}};
+const fail=m=>{throw Object.assign(Error(m),{code:"42501"})},now=()=>new Date().toISOString(),view=(r,uid,full)=>({...r,requestedBy:names[r.by],requestedByMe:r.by===uid,decidedBy:r.decider?names[r.decider]:null,...(full?{}:{package:undefined})});
+window.PortalMetadataAPI={async request(action,args){const uid=window.__metaUser,p=perms[uid];
+ if(action==="active")return {configured:true,apps:["insight","projects"],packages:JSON.parse(JSON.stringify(db.active))};
+ if(action==="state")return {configured:true,...p,active:Object.fromEntries(Object.entries(db.active).map(([a,x])=>[a,{packageVersion:x.packageVersion,checksum:x.checksum,requestId:x.requestId}])),open:db.requests.filter(r=>r.status==="review").map(r=>view(r,uid,true)),history:db.requests.filter(r=>r.status!=="review").reverse().map(r=>view(r,uid))};
+ if(action==="submit"){if(!p.canRequest)fail("요청 권한 없음");const cur=db.active[args.app];let pkg=args.package||null,kind=args.kind;if(kind==="rollback"){pkg=db.requests.find(r=>r.id===args.target).package;if(!pkg)kind="reset"}
+  const r={id:"req-"+(db.requests.length+1),app:args.app,kind,status:"review",package:pkg,packageVersion:pkg?.packageVersion,checksum:pkg?.checksum,baseVersion:cur?.package?cur.packageVersion:"default",changes:args.changes||[],reason:args.reason,by:uid,requestedAt:now(),decisionNote:""};db.requests.push(r);return view(r,uid)}
+ const r=db.requests.find(x=>x.id===args.id);
+ if(action==="withdraw"){r.status="withdrawn";r.decidedAt=now();return view(r,uid)}
+ if(!p.canApprove)fail("승인 권한 없음");if(r.by===uid)fail("본인이 요청한 변경은 승인·반려할 수 없습니다.");
+ r.decider=uid;r.decidedAt=now();r.decisionNote=args.note||"";
+ if(action==="reject"){r.status="rejected";return view(r,uid)}
+ r.status="applied";db.active[r.app]={package:r.package,checksum:r.checksum,packageVersion:r.packageVersion,requestId:r.id,appliedAt:now()};return view(r,uid)}};})();
+</script><iframe src="/portal01/apps/insight/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'''
+
+def check_metadata_org(b,base,tmp):
+ import json,os
+ c=b.new_context(viewport={'width':1400,'height':1000});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ answers=[];page.on('dialog',lambda d:d.accept(answers.pop(0)) if d.type=='prompt' else d.accept())
+ c.route('**/insight-org-host',lambda r:r.fulfill(content_type='text/html',body=ORG_HOST))
+ page.goto(base+'/insight-org-host');f=page.frame_locator('iframe');f.locator('#board .board-card').first.wait_for(state='attached');fr=page.frames[1]
+ fr.wait_for_function('()=>window.PortalMetadata&&typeof loadMetadataOrg==="function"')
+ f.locator('nav button[data-page=settings]').click();mode=f.locator('#metadataMode')
+ expect(mode).to_contain_text('조직 승인 절차 사용 중');expect(mode).to_contain_text('변경 요청 있음 · 승인·적용 없음')
+ rows=f.locator('#metadataRows tr');expect(rows.nth(1)).to_contain_text('기본 정의(조직)');expect(f.locator('#metadataHistory')).to_contain_text('조직 변경 기록이 없습니다')
+ pkg=json.loads(fr.evaluate("PortalMetadata.exportPackage('projects')"));pkg.pop('checksum');pkg['packageVersion']='1.1.0';pkg['definitions']['policies']['delayGapPoints']['value']=5
+ path=os.path.join(tmp,'org.json');open(path,'w',encoding='utf-8').write(json.dumps(pkg,ensure_ascii=False))
+ f.get_by_role('button',name='Project Management 패키지 가져오기').click();f.locator('#metadataFile').set_input_files(path)
+ draft=f.locator('#metadataDrafts .metadata-draft');expect(draft).to_contain_text('승인 요청 전');expect(draft.get_by_role('button',name='projects 초안 검토 요청')).to_have_count(0)
+ draft.get_by_role('button',name='projects 초안 승인 요청').click();expect(f.locator('#metadataStatus')).to_contain_text('변경 사유')
+ draft.get_by_role('textbox').fill('지연 기준 5%p로 강화');draft.get_by_role('button',name='projects 초안 승인 요청').click()
+ expect(f.locator('#metadataStatus')).to_contain_text('승인 요청을 올렸습니다');expect(draft).to_have_count(0)
+ req=f.locator('#metadataRequests .metadata-request');expect(req).to_contain_text('승인 대기');expect(req).to_contain_text('policies.delayGapPoints 변경');expect(req).to_contain_text('본인 요청은 승인할 수 없습니다')
+ expect(req.get_by_role('button',name='projects 요청 승인')).to_have_count(0);assert fr.evaluate("PortalMetadata.source('projects')")=='default'
+ # The approver (a different user) rejects only with a note, then approves; the package applies to the organization.
+ page.evaluate("window.__metaUser='appr'");fr.evaluate('loadMetadataOrg()');expect(mode).to_contain_text('변경 요청 없음 · 승인·적용 있음')
+ expect(rows.nth(1).get_by_role('button',name='Project Management 패키지 가져오기')).to_have_count(0)
+ req.get_by_role('button',name='projects 요청 반려').click();expect(f.locator('#metadataStatus')).to_contain_text('반려 사유')
+ req.get_by_role('textbox').fill('영향 검토 완료');req.get_by_role('button',name='projects 요청 승인').click()
+ expect(f.locator('#metadataStatus')).to_contain_text('조직 전체에 적용');expect(rows.nth(1)).to_contain_text('조직 승인 패키지');expect(rows.nth(1)).to_contain_text('1.1.0')
+ assert fr.evaluate("PortalMetadata.definitions('projects').policies.delayGapPoints.value")==5
+ hist=f.locator('#metadataHistory tr');expect(hist).to_have_count(1);expect(hist.first).to_contain_text('배포 · 적용');expect(hist.first).to_contain_text('요청 요청자 · 승인 승인자');expect(hist.first).to_contain_text('현재 적용')
+ expect(f.locator('#portalMetadataNotice')).to_contain_text('다시 열면 반영')
+ # Reset and rollback are requests that the approver applies.
+ page.evaluate("window.__metaUser='req'");fr.evaluate('loadMetadataOrg()');expect(mode).to_contain_text('변경 요청 있음')
+ answers.append('고객사 기본 체계로 복귀');rows.nth(1).get_by_role('button',name='Project Management 기본 정의로 되돌리기').click()
+ expect(f.locator('#metadataStatus')).to_contain_text('기본 정의로 되돌리는 승인 요청');expect(req).to_contain_text('기본으로 요청')
+ page.evaluate("window.__metaUser='appr'");fr.evaluate('loadMetadataOrg()');req.get_by_role('button',name='projects 요청 승인').click()
+ expect(rows.nth(1)).to_contain_text('기본 정의(조직)');expect(hist).to_have_count(2);assert fr.evaluate("PortalMetadata.source('projects')")=='default'
+ page.evaluate("window.__metaUser='req'");fr.evaluate('loadMetadataOrg()');expect(hist.nth(1)).to_contain_text('배포 · 적용')
+ answers.append('1.1.0 재적용');hist.nth(1).get_by_role('button',name='1.1.0 상태로 되돌리기 요청').click();expect(req).to_contain_text('되돌림 요청')
+ page.evaluate("window.__metaUser='appr'");fr.evaluate('loadMetadataOrg()');req.get_by_role('button',name='projects 요청 승인').click()
+ expect(rows.nth(1)).to_contain_text('조직 승인 패키지');expect(hist).to_have_count(3);assert fr.evaluate("PortalMetadata.definitions('projects').policies.delayGapPoints.value")==5
+ assert fr.evaluate("(()=>{try{PortalMetadata.release('projects','x');return 'released'}catch(e){return e.message}})()").startswith('조직 승인 절차')
+ assert not errors,errors;c.close()
+ print('PASS M6 organization metadata: request with reason, requester cannot approve, approver rejects with note or approves, organization-wide apply, reset/rollback requests, server history',flush=True)
+
 def run(base):
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -168,7 +227,7 @@ def run(base):
   left=fr.evaluate("id=>readDashboards().flatMap(d=>d.board.filter(c=>c.measure==='매출'&&c.aggregate==='avg'&&!c.metricId&&c.type).length?[d.name]:[])",id);assert sorted(left)==['지표 A','지표 B'],left
   check_field_ids(f,fr)
   import tempfile
-  with tempfile.TemporaryDirectory() as tmp:check_metadata_admin(f,fr,tmp)
+  with tempfile.TemporaryDirectory() as tmp:check_metadata_admin(f,fr,tmp);check_metadata_org(b,base,tmp)
   print('PASS M3 metric saved from Chart Studio, reused on two dashboards, edit updates both, delete keeps values and unlinks',flush=True)
   assert not errors,errors;c.close();b.close()
 

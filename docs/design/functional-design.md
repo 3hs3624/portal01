@@ -292,3 +292,11 @@ KPI rows는 필터 후 행 수, fields는 열 수, sum/avg는 선택 measure 숫
 
 - 가져오기 검증(형식·앱·SemVer 주 버전·필수 정의·실행 코드 금지·checksum·앱별 의미 검증) → 초안 → 검토 요청 → 사유 필수 배포 → 변경 기록(최근 30건) → 되돌리기/기본으로. 적용 패키지가 손상되면 기본 정의를 씁니다.
 - 상세 규칙과 권한 경계는 [공통 설계](common.md#메타데이터-패키지-변경관리-2026-12-14-메타데이터-엔진-m5)를 따릅니다.
+
+
+### FN-C21 메타데이터 패키지 조직 승인 절차 (2026-12-15, 메타데이터 엔진 M6)
+
+- 입력: 요청(앱, 구분 release/rollback/reset, 사유, 패키지 또는 되돌릴 적용 요청 ID, 변경 요약), 결정(요청 ID, 승인·반려·철회, 의견).
+- 처리: `public.portal_metadata(p_action, p_args)` → 비공개 `portal_metadata.action`(security definer). 동작 `active`·`state`·`package`·`submit`·`withdraw`·`approve`·`reject`. 권한 `meta.request`·`meta.approve`, 요청자≠결정자, 앱당 검토 중 1건, 승인 시 기준 체크섬 CAS 후 적용, 이벤트·감사 로그 기록.
+- 출력: 요청 JSON(상태·요청자/결정자 이름·`requestedByMe`·이벤트 목록), 조직 패키지 묶음. 오류는 42501(권한·본인 승인), 22023(형식·사유), PT409(검토 중 요청 있음·이미 결정·적용 패키지 변경됨).
+- 클라이언트: `PortalMetadata.sync()`가 조직 패키지를 받아 checksum 재계산 후 사용자별 사본에 두고, `requestChange`·`decide`가 요청·결정을 보냅니다. 상세는 [공통 설계 M6](common.md#메타데이터-패키지-조직-승인-절차-2026-12-15-메타데이터-엔진-m6).

@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,base64,gzip,hashlib,json,re,subprocess,sys
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'docs/design/appendices'
-SQL=['portal-workspaces.sql','portal-workspaces-100mb.sql','portal-admin.sql','portal-admin-update.sql','supabase/migrations/202611030001_user_invitations.sql','supabase/migrations/20261103062618_user_deletion.sql','supabase/migrations/20261103062619_log_retention.sql','portal-projects-relational.sql','portal-projects-consistency.sql','portal-content-relational.sql','portal-item-sharing.sql']
+SQL=['portal-workspaces.sql','portal-workspaces-100mb.sql','portal-admin.sql','portal-admin-update.sql','supabase/migrations/202611030001_user_invitations.sql','supabase/migrations/20261103062618_user_deletion.sql','supabase/migrations/20261103062619_log_retention.sql','portal-projects-relational.sql','portal-projects-consistency.sql','portal-content-relational.sql','portal-item-sharing.sql','portal-metadata-governance.sql']
 def balanced(s,start):
  depth=0;quote=False;i=start
  while i<len(s):
