@@ -143,7 +143,6 @@
 | button | btn-new | 등록 | {"id": "btn-new"} |  |
 | button | btn-reload | 새로고침 | {"id": "btn-reload"} |  |
 | button | 동적/ID 없음 | 프로젝트 목록 | {"role": "tab", "data-tab": "list"} |  |
-| button | 동적/ID 없음 | 저장소 설정 | {"role": "tab", "data-tab": "store"} |  |
 | input | f-kw | 검색어 | {"id": "f-kw", "placeholder": "사업명, 발주기관, PM, PL, 팀원, 설명, 비고", "aria-label": "검색어"} |  |
 | select | f-year | 사업연도 | {"id": "f-year", "aria-label": "사업연도"} | =사업연도 전체 |
 | select | f-pstat | 진행 상태 | {"id": "f-pstat", "aria-label": "진행 상태"} | =진행 상태 전체; =제안; =착수 준비; =진행 중; =검수; =완료; =보류 |
@@ -151,6 +150,7 @@
 | button | btn-search | 조회 | {"id": "btn-search"} |  |
 | button | btn-backup | 전체 백업 내려받기 (JSON) | {"id": "btn-backup"} |  |
 | input | restore-file | 백업 불러오기 | {"type": "file", "id": "restore-file", "accept": ".json,application/json"} |  |
+| button | btn-legacy-import | 이전 버전 브라우저 데이터 가져오기 | {"id": "btn-legacy-import"} |  |
 | input | p-name | 사업명 * | {"id": "p-name", "maxlength": "120", "required": "true"} |  |
 | input | p-client | 발주기관 * | {"id": "p-client", "maxlength": "80", "required": "true"} |  |
 | select | p-pstat | 진행 상태 | {"id": "p-pstat"} | =제안; =착수 준비; =진행 중; =검수; =완료; =보류 |
@@ -164,11 +164,6 @@
 | button | pm-del | 삭제 | {"id": "pm-del"} |  |
 | button | pm-cancel | 취소 | {"id": "pm-cancel"} |  |
 | button | pm-ok | 등록 | {"id": "pm-ok"} |  |
-| button | c-pick | 폴더 선택 | {"id": "c-pick", "type": "button"} |  |
-| input | c-name | 저장소 이름 * | {"id": "c-name", "maxlength": "40", "placeholder": "예: 팀 공유"} |  |
-| select | c-type | 유형 | {"id": "c-type"} | local=로컬 폴더; onedrive=OneDrive 동기화; gdrive=Google Drive 동기화 |
-| button | c-cancel | 취소 | {"id": "c-cancel"} |  |
-| button | c-ok | 연결 | {"id": "c-ok"} |  |
 ## apps/projects/index.html#dash-tpl
 
 | 제어 종류 | ID/이름 | 표시·접근성 이름 | 입력 제약·초기 속성 | 선택지 |

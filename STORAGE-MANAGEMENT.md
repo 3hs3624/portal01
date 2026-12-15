@@ -26,7 +26,7 @@
 
 계정별 IndexedDB에 최근 10개 백업을 보관하고, 수동 백업·목록 복구·JSON 다운로드·JSON 가져오기를 지원합니다. Write Studio 기존 `studio-storage-backups`와 선택 위치를 유지하며, 다른 두 앱은 `portal-storage-backups-<app>`를 사용합니다. 이전 `portal-cloud-recovery`의 앱별 복구본도 최초 목록 열기에서 가져옵니다. 백업은 같은 브라우저에 있으므로 별도 JSON 다운로드가 기기 손실에 대비하는 수단입니다. Write Studio는 E02 시제품으로 무결성·계정·버전을 검사하는 외부 복구본 파일(`recovery-package.js`, `portal-recovery-package` v1)을 추가로 제공합니다. 형식과 거부 조건은 [공통 설계](docs/design/common.md#외부-복구본-파일-계약-2026-12-13-e02-시제품)를 따릅니다.
 
-기존 작업공간 JSON, 폴더 경로, 클라우드 app 키는 바꾸지 않습니다. 프로젝트의 기존 WBS-PM 폴더 연결과 개별 저장 이력도 유지됩니다. OneDrive/Google Drive는 PC 동기화 폴더이며 동기화 완료는 PC 앱에서 확인합니다.
+기존 작업공간 JSON, 폴더 경로, 클라우드 app 키는 바꾸지 않습니다. 프로젝트의 개별 저장 이력은 유지됩니다. 단, Project Management의 WBS-PM 폴더 직접 연결(`저장소 설정` 메뉴)은 2026-12-15에 삭제했고, 폴더 저장은 이 공통 저장소 화면의 폴더 저장소를 씁니다. 기존 WBS-PM 폴더 파일은 지우지 않습니다. OneDrive/Google Drive는 PC 동기화 폴더이며 동기화 완료는 PC 앱에서 확인합니다.
 
 ## 검증
 

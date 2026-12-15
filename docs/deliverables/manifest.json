@@ -143,7 +143,7 @@
         "tests/projects_sample_choices.py",
         "tests/project_relational_sql.mjs"
       ],
-      "sha256": "4403bd5ca4a8b7efbf8b88b08685d71ff942843fa1021a8a2531d445c5d89aec"
+      "sha256": "af08f7db38fcf5bbfe1520983ebddc4888813b4cbc86997e493d79a0f2c0e223"
     },
     {
       "folder": "02_명세",

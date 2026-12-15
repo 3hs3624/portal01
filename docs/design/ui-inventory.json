@@ -1345,7 +1345,7 @@
       "controls": [
         {
           "tag": "button",
-          "line": 185,
+          "line": 167,
           "attributes": {
             "type": "button",
             "title": "라이트",
@@ -1357,7 +1357,7 @@
         },
         {
           "tag": "button",
-          "line": 186,
+          "line": 168,
           "attributes": {
             "type": "button",
             "title": "다크",
@@ -1369,7 +1369,7 @@
         },
         {
           "tag": "button",
-          "line": 187,
+          "line": 169,
           "attributes": {
             "type": "button",
             "title": "시스템 설정 따르기",
@@ -1381,7 +1381,7 @@
         },
         {
           "tag": "button",
-          "line": 196,
+          "line": 177,
           "attributes": {
             "id": "btn-xlsx"
           },
@@ -1391,7 +1391,7 @@
         },
         {
           "tag": "button",
-          "line": 197,
+          "line": 178,
           "attributes": {
             "id": "btn-new"
           },
@@ -1401,7 +1401,7 @@
         },
         {
           "tag": "button",
-          "line": 198,
+          "line": 179,
           "attributes": {
             "id": "btn-reload"
           },
@@ -1411,7 +1411,7 @@
         },
         {
           "tag": "button",
-          "line": 203,
+          "line": 184,
           "attributes": {
             "role": "tab",
             "data-tab": "list"
@@ -1421,19 +1421,8 @@
           "label": "프로젝트 목록"
         },
         {
-          "tag": "button",
-          "line": 204,
-          "attributes": {
-            "role": "tab",
-            "data-tab": "store"
-          },
-          "text": "저장소 설정",
-          "options": [],
-          "label": "저장소 설정"
-        },
-        {
           "tag": "input",
-          "line": 209,
+          "line": 189,
           "attributes": {
             "id": "f-kw",
             "placeholder": "사업명, 발주기관, PM, PL, 팀원, 설명, 비고",
@@ -1445,7 +1434,7 @@
         },
         {
           "tag": "select",
-          "line": 210,
+          "line": 190,
           "attributes": {
             "id": "f-year",
             "aria-label": "사업연도"
@@ -1461,7 +1450,7 @@
         },
         {
           "tag": "select",
-          "line": 211,
+          "line": 191,
           "attributes": {
             "id": "f-pstat",
             "aria-label": "진행 상태"
@@ -1501,7 +1490,7 @@
         },
         {
           "tag": "select",
-          "line": 212,
+          "line": 192,
           "attributes": {
             "id": "f-status",
             "aria-label": "일정 상태"
@@ -1533,7 +1522,7 @@
         },
         {
           "tag": "button",
-          "line": 213,
+          "line": 193,
           "attributes": {
             "id": "btn-search"
           },
@@ -1543,7 +1532,7 @@
         },
         {
           "tag": "button",
-          "line": 224,
+          "line": 204,
           "attributes": {
             "id": "btn-backup"
           },
@@ -1553,7 +1542,7 @@
         },
         {
           "tag": "input",
-          "line": 225,
+          "line": 205,
           "attributes": {
             "type": "file",
             "id": "restore-file",
@@ -1564,8 +1553,18 @@
           "label": "백업 불러오기"
         },
         {
+          "tag": "button",
+          "line": 206,
+          "attributes": {
+            "id": "btn-legacy-import"
+          },
+          "text": "이전 버전 브라우저 데이터 가져오기",
+          "options": [],
+          "label": "이전 버전 브라우저 데이터 가져오기"
+        },
+        {
           "tag": "input",
-          "line": 238,
+          "line": 216,
           "attributes": {
             "id": "p-name",
             "maxlength": "120",
@@ -1577,7 +1576,7 @@
         },
         {
           "tag": "input",
-          "line": 239,
+          "line": 217,
           "attributes": {
             "id": "p-client",
             "maxlength": "80",
@@ -1589,7 +1588,7 @@
         },
         {
           "tag": "select",
-          "line": 240,
+          "line": 218,
           "attributes": {
             "id": "p-pstat"
           },
@@ -1624,7 +1623,7 @@
         },
         {
           "tag": "input",
-          "line": 241,
+          "line": 219,
           "attributes": {
             "type": "date",
             "id": "p-start",
@@ -1636,7 +1635,7 @@
         },
         {
           "tag": "input",
-          "line": 242,
+          "line": 220,
           "attributes": {
             "type": "date",
             "id": "p-end",
@@ -1648,7 +1647,7 @@
         },
         {
           "tag": "input",
-          "line": 243,
+          "line": 221,
           "attributes": {
             "id": "p-pm",
             "maxlength": "40",
@@ -1660,7 +1659,7 @@
         },
         {
           "tag": "input",
-          "line": 244,
+          "line": 222,
           "attributes": {
             "id": "p-pl",
             "maxlength": "40",
@@ -1672,7 +1671,7 @@
         },
         {
           "tag": "input",
-          "line": 245,
+          "line": 223,
           "attributes": {
             "id": "p-members",
             "maxlength": "300",
@@ -1684,7 +1683,7 @@
         },
         {
           "tag": "textarea",
-          "line": 247,
+          "line": 225,
           "attributes": {
             "id": "p-desc",
             "maxlength": "2000",
@@ -1697,7 +1696,7 @@
         },
         {
           "tag": "textarea",
-          "line": 248,
+          "line": 226,
           "attributes": {
             "id": "p-note",
             "maxlength": "1000"
@@ -1709,7 +1708,7 @@
         },
         {
           "tag": "button",
-          "line": 252,
+          "line": 230,
           "attributes": {
             "id": "pm-del"
           },
@@ -1719,7 +1718,7 @@
         },
         {
           "tag": "button",
-          "line": 253,
+          "line": 231,
           "attributes": {
             "id": "pm-cancel"
           },
@@ -1729,79 +1728,13 @@
         },
         {
           "tag": "button",
-          "line": 254,
+          "line": 232,
           "attributes": {
             "id": "pm-ok"
           },
           "text": "등록",
           "options": [],
           "label": "등록"
-        },
-        {
-          "tag": "button",
-          "line": 263,
-          "attributes": {
-            "id": "c-pick",
-            "type": "button"
-          },
-          "text": "폴더 선택",
-          "options": [],
-          "label": "폴더 선택"
-        },
-        {
-          "tag": "input",
-          "line": 267,
-          "attributes": {
-            "id": "c-name",
-            "maxlength": "40",
-            "placeholder": "예: 팀 공유"
-          },
-          "text": "",
-          "options": [],
-          "label": "저장소 이름 *"
-        },
-        {
-          "tag": "select",
-          "line": 268,
-          "attributes": {
-            "id": "c-type"
-          },
-          "text": "",
-          "options": [
-            {
-              "value": "local",
-              "label": "로컬 폴더"
-            },
-            {
-              "value": "onedrive",
-              "label": "OneDrive 동기화"
-            },
-            {
-              "value": "gdrive",
-              "label": "Google Drive 동기화"
-            }
-          ],
-          "label": "유형"
-        },
-        {
-          "tag": "button",
-          "line": 271,
-          "attributes": {
-            "id": "c-cancel"
-          },
-          "text": "취소",
-          "options": [],
-          "label": "취소"
-        },
-        {
-          "tag": "button",
-          "line": 271,
-          "attributes": {
-            "id": "c-ok"
-          },
-          "text": "연결",
-          "options": [],
-          "label": "연결"
         }
       ]
     },
@@ -5900,9 +5833,7 @@
         "applyTheme",
         "checkStore",
         "closeForm",
-        "countStores",
         "deleteProject",
-        "deleteStore",
         "download",
         "fileExists",
         "fillWindow",
@@ -5916,7 +5847,6 @@
         "metaFor",
         "newId",
         "noticeHTML",
-        "openConnect",
         "openDashboard",
         "openForm",
         "openImport",
@@ -5925,25 +5855,19 @@
         "readForm",
         "readJSON",
         "readProject",
-        "reconnect",
-        "relinkStore",
         "render",
         "renderAll",
         "renderImport",
         "renderPstatOptions",
         "renderStoreBox",
-        "renderStoreTab",
         "rootOf",
         "runImport",
-        "selectStore",
-        "setTab",
         "showBlocked",
         "snapDir",
         "snapFile",
         "status",
         "storeErr",
         "submitForm",
-        "unlinkStore",
         "winFeatures",
         "writeFile",
         "writeMeta",

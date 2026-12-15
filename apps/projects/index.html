@@ -1,6 +1,6 @@
 <!doctype html>
 <html data-portal-app="projects" lang="ko">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; frame-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://tqomsmhicrjsidhuxkcb.supabase.co; script-src 'self' 'sha256-TVgl9YdmP06KRs/lU2618g+UTt2jDW7T3fUqSfHToc0=' 'sha256-g/Tang7CLH1iY6HRL0RRPA28uBvFt5Tr5KcSMvgpSks=' "><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/portal01/app-shell.css?v=7fb43266c0cd"><script src="/portal01/pages-guard.js?v=08c48ea5080c"></script><script src="/portal01/sharing-frame.js?v=6fe4e9520d1b"></script><script src="/portal01/storage-status.js?v=2e099197a061"></script><script src="/portal01/metadata-defaults.js?v=2a9c9cea4eff"></script><script src="/portal01/metadata-registry.js?v=87005b78a0b3"></script><script src="/portal01/cloud-files.js?v=a5923aa51fb8"></script>
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; frame-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://tqomsmhicrjsidhuxkcb.supabase.co; script-src 'self' 'sha256-d4CYCRwmEjMxigCGIGmvwOwumBCMcpqP2pOnhMSe4qs=' 'sha256-g/Tang7CLH1iY6HRL0RRPA28uBvFt5Tr5KcSMvgpSks=' "><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/portal01/app-shell.css?v=7fb43266c0cd"><script src="/portal01/pages-guard.js?v=08c48ea5080c"></script><script src="/portal01/sharing-frame.js?v=6fe4e9520d1b"></script><script src="/portal01/storage-status.js?v=2e099197a061"></script><script src="/portal01/metadata-defaults.js?v=2a9c9cea4eff"></script><script src="/portal01/metadata-registry.js?v=87005b78a0b3"></script><script src="/portal01/cloud-files.js?v=a5923aa51fb8"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>프로젝트 관리 · WBS 일정관리</title>
@@ -8,7 +8,7 @@
 
 
 <style>
-/* Layout: topbar → page title + storage box + actions → tabs (목록 | 저장소 설정) → filter bar → project table with pagination (same tokens as the WBS dashboard) */
+/* Layout: topbar → page title + storage box + actions → tabs (프로젝트 목록) → filter bar → project table with pagination (same tokens as the WBS dashboard) */
 :root{
   --bg:#EEF1F5; --surface:#FFFFFF; --surface-2:#F6F8FB; --sunk:#E6EAF0; --line:#DCE2EA; --line-strong:#C2CBD7;
   --ink:#152030; --ink-2:#465367; --ink-3:#7A8698; --accent:#0B6A8C; --accent-ink:#FFFFFF; --accent-soft:#DCEEF4;
@@ -135,14 +135,9 @@ select.size{width:auto}
 .stats b{font-family:var(--f-mono);color:var(--ink)}
 .stats .upd{margin-left:auto;color:var(--ink-3)}
 /* 저장소 선택 박스 · 탭 · 알림 */
-.stbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px 6px 5px 12px;min-width:0}
-.stbox .lb{font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
-.stbox select{border:0;background:transparent;font-weight:600;padding:4px 2px;max-width:280px;min-width:0;cursor:pointer}
-.stbox select:focus{outline:2px solid var(--accent);border-radius:5px}
 .dot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;white-space:nowrap}
 .dot::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .dot.ok{color:var(--ok)} .dot.perm{color:var(--warn)} .dot.missing{color:var(--bad)} .dot.none,.dot.off{color:var(--ink-3)}
-.stt tr.off td{color:var(--ink-3)} .stt tr.off td b{color:var(--ink-2)}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .tabs button{border:0;background:none;padding:9px 14px;font-weight:600;color:var(--ink-3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
 .tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
@@ -154,19 +149,6 @@ select.size{width:auto}
 .notice .tx{flex:1 1 320px;min-width:0;font-size:13.5px;color:var(--ink-2);line-height:1.65}
 .notice .tx b.h{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .notice .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.st-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
-.st-head h2{margin:0;font-size:16px}
-.st-head .sub{font-size:12.5px;color:var(--ink-3)}
-.st-head .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-table.stt{min-width:980px}
-.stt .cur td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
-.stt .fd{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-2)}
-.stt .acts{display:flex;gap:6px;flex-wrap:nowrap}
-.helpbox{padding:14px 16px;font-size:12.5px;color:var(--ink-2);line-height:1.7;border-top:1px solid var(--line)}
-.helpbox code{font-family:var(--f-mono);font-size:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
-.picked{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.picked .fd{font-family:var(--f-mono);font-weight:600;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 9px;min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.picked .fd.none{color:var(--ink-3);font-family:inherit;font-weight:400}
 .info-box{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink)}
 .warn-box{background:var(--warn-soft);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink)}
 .bad-box{background:var(--bad-soft);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink)}
@@ -177,7 +159,7 @@ table.stt{min-width:980px}
 .radios{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
 .radios label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 </style>
-<link rel="stylesheet" href="/portal01/workspace-ui.css?v=6a4136d1f423"><link rel="stylesheet" href="/portal01/sidebar-resize.css?v=c05c5a5643f9"><script src="/portal01/sidebar-resize.js?v=d89d0fd28138"></script><link rel="stylesheet" href="/portal01/sharing.css?v=4f31fb9a9e47"></head>
+<link rel="stylesheet" href="/portal01/workspace-ui.css?v=0105c290024b"><link rel="stylesheet" href="/portal01/sidebar-resize.css?v=c05c5a5643f9"><script src="/portal01/sidebar-resize.js?v=d89d0fd28138"></script><link rel="stylesheet" href="/portal01/sharing.css?v=4f31fb9a9e47"></head>
 <body>
 <div class="topbar"><div class="wrap">
   <div class="brand"><span class="mark" aria-hidden="true"><i style="width:9px;margin-left:-5px"></i><i style="width:11px;margin-left:3px"></i><i style="width:7px;margin-left:7px"></i></span><span>WBS 일정관리</span><span class="sep">|</span><span class="sub">프로젝트 관리</span></div>
@@ -191,7 +173,6 @@ table.stt{min-width:980px}
 <main class="wrap">
   <div class="title-row">
     <h1>프로젝트 관리</h1>
-    <div class="stbox" id="stbox"></div>
     <div class="acts">
       <button class="btn" id="btn-xlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>목록 엑셀 다운로드</button>
       <button class="btn primary" id="btn-new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>등록</button>
@@ -201,7 +182,6 @@ table.stt{min-width:980px}
 
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="list" aria-selected="true">프로젝트 목록</button>
-    <button role="tab" data-tab="store" aria-selected="false">저장소 설정</button>
   </div>
 
   <section id="tab-list">
@@ -220,15 +200,13 @@ table.stt{min-width:980px}
       <div class="foot" id="foot"></div>
     </div>
     <div class="note">
-      <span id="note-where">프로젝트 데이터는 선택한 저장소 폴더에 보관됩니다.</span>
+      <span id="note-where">프로젝트 데이터는 상단 ‘저장소’에서 고른 저장소에 보관됩니다.</span>
       <button class="linkbtn" id="btn-backup">전체 백업 내려받기 (JSON)</button>
       <label class="linkbtn" for="restore-file" id="lb-restore">백업 불러오기</label><input type="file" id="restore-file" accept=".json,application/json" hidden>
+      <button class="linkbtn" id="btn-legacy-import" data-import hidden>이전 버전 브라우저 데이터 가져오기</button>
     </div>
   </section>
 
-  <section id="tab-store" hidden>
-    <div class="card" id="store-panel"></div>
-  </section>
 </main>
 
 <div class="modal" id="pmodal" hidden>
@@ -252,23 +230,6 @@ table.stt{min-width:980px}
       <button class="btn danger" id="pm-del" hidden>삭제</button>
       <button class="btn" id="pm-cancel">취소</button>
       <button class="btn primary" id="pm-ok">등록</button></div>
-  </div>
-</div>
-
-<div class="modal" id="cmodal" hidden>
-  <div class="modal-card narrow" role="dialog" aria-modal="true" aria-labelledby="cm-title">
-    <div class="mh"><h2 id="cm-title">저장소 연결</h2></div>
-    <div class="mbody">
-      <div class="field"><span class="lb">폴더 <span style="color:var(--bad)">*</span></span>
-        <div class="picked"><span class="fd none" id="c-folder">선택한 폴더 없음</span><button class="btn sm" id="c-pick" type="button">폴더 선택</button></div>
-        <span class="hint">OneDrive·Google Drive 동기화 폴더를 고르면 다른 PC·팀원과 같은 저장소를 씁니다. 고른 폴더 안에 <b>WBS-PM</b> 폴더가 만들어집니다.</span>
-        <span class="msg" id="c-msg"></span></div>
-      <div id="c-found"></div>
-      <div class="field"><label for="c-name">저장소 이름 <span style="color:var(--bad)">*</span></label><input class="inp" id="c-name" maxlength="40" placeholder="예: 팀 공유"></div>
-      <div class="field"><label for="c-type">유형</label><select class="inp" id="c-type"><option value="local">로컬 폴더</option><option value="onedrive">OneDrive 동기화</option><option value="gdrive">Google Drive 동기화</option></select>
-        <span class="hint" id="c-type-hint">브라우저는 보안상 폴더 이름만 알려 줍니다. 폴더 이름에 OneDrive·Google Drive가 있으면 유형을 자동으로 추천합니다.</span></div>
-    </div>
-    <div class="mactions"><span class="grow">연결 정보는 이 PC의 이 브라우저에 기억됩니다.</span><button class="btn" id="c-cancel">취소</button><button class="btn primary" id="c-ok">연결</button></div>
   </div>
 </div>
 
@@ -325,11 +286,11 @@ const DB={p:null,blocked:false,
 };
 const BLOCKED_MSG='다른 탭이나 창에 이전 버전의 프로젝트 관리 화면(예: _backup 폴더의 파일)이 열려 있어 브라우저 저장소를 열 수 없습니다. 그 탭을 닫으면 자동으로 이어서 진행됩니다.';
 function showBlocked(){
-  const m=$('#c-msg'); if(m&&!$('#cmodal').hidden) m.textContent=DB.blocked?BLOCKED_MSG:'';
   if(DB.blocked){$('#list').innerHTML=`<div class="notice"><span class="ic warn">${ICON.alert}</span><div class="tx"><b class="h">이전 버전 화면을 닫아 주세요</b>${BLOCKED_MSG}</div></div>`;toast('이전 버전 화면이 열려 있습니다. 그 탭을 닫아 주세요.')}
 }
 
-/* ---------- 저장소 모듈 (지정 폴더/WBS-PM) ----------
+/* ---------- 저장소 모듈 (브라우저 작업 사본의 가상 폴더) ----------
+   2026-12-15부터 사용자가 WBS-PM 폴더를 직접 연결하지 않는다. 아래 구조는 작업 사본(PortalCloudFiles) 안의 경로다.
    WBS-PM/storage.json                       저장소 식별 정보
    WBS-PM/projects/<ID>.meta.json            목록 표시용 정보(기본정보·진행 상태·진척 요약·최종 저장)
    WBS-PM/projects/<ID>.json                 현재 데이터 + 이력 목록(본문 제외) + 수정 번호(rev)
@@ -338,12 +299,6 @@ function showBlocked(){
 const RW={mode:'readwrite'};
 const TYPES={local:['로컬 폴더','📁'],onedrive:['OneDrive 동기화','☁'],gdrive:['Google Drive 동기화','☁']};
 const typeOf=s=>TYPES[s&&s.type]||TYPES.local;
-const guessType=n=>/onedrive/i.test(n)?'onedrive':(/google\s*drive|내\s*드라이브|my\s*drive|공유\s*드라이브|shared\s*drive/i.test(n)?'gdrive':'local');
-// 파일(file://)로 연 화면은 브라우저가 폴더 권한을 다시 열 때까지만 기억한다 → 실행 바로가기(localhost) 안내
-const PERM_TIP=location.protocol==='file:'
-  ?'HTML 파일을 직접 연 화면에서는 브라우저가 권한을 브라우저를 닫을 때까지만 기억합니다. 매번 묻지 않게 하려면 이 파일과 같은 폴더의 <b>프로젝트관리 실행.bat</b>로 여세요.'
-  :'권한 창에서 <b>방문할 때마다 허용</b>이 보이면 그것을 고르세요. 다음부터는 묻지 않고 바로 연결됩니다.';
-const ST_LABEL={ok:'연결됨',perm:'재연결 필요',missing:'폴더 없음',off:'연결 해제됨'};
 let stores=[], curSid=lsGet('pm.storage')||'';
 const stState={}, stCount={}, roots={};
 const live=()=>stores.filter(s=>!s.disconnected); // 연결 해제한 저장소는 목록에만 남는다
@@ -362,7 +317,7 @@ function storeErr(e,s){ // 파일 작업 오류 → 사용자 안내 문구
   const n=e&&e.name;
   if(s&&(n==='NotAllowedError'||n==='SecurityError')){stState[s.id]='perm';delete roots[s.id];renderStoreBox()}
   if(s&&n==='NotFoundError'&&e.message&&/directory|folder/i.test(e.message)){stState[s.id]='missing';delete roots[s.id]}
-  if(n==='NotAllowedError'||n==='SecurityError') return '저장소 폴더 접근 권한이 없습니다. [재연결]을 눌러 권한을 허용하세요.';
+  if(n==='NotAllowedError'||n==='SecurityError') return '저장소 접근 권한이 없습니다. 상단 ‘저장소’ 화면에서 연결 상태를 확인하세요.';
   if(n==='NotFoundError') return '저장소 폴더나 파일을 찾지 못했습니다. 폴더가 옮겨졌거나 동기화 중일 수 있습니다.';
   if(n==='NoModificationAllowedError'||n==='InvalidStateError') return '파일이 다른 프로그램에서 사용 중입니다. 잠시 후 다시 시도하세요.';
   if(n==='NotReadableError') return '파일을 읽지 못했습니다. 온라인 전용 파일이면 "항상 이 기기에 유지"로 바꾸세요.';
@@ -446,7 +401,7 @@ async function deleteProject(s,p){
 }
 
 let projects=[], legacy=[], lastLoad=null;
-const ui={tab:'list',kw:'',year:'',status:'',pstat:'',page:1,size:+(lsGet('pm.size')||10),editId:null,confirmDel:false,stConfirm:null};
+const ui={kw:'',year:'',status:'',pstat:'',page:1,size:+(lsGet('pm.size')||10),editId:null,confirmDel:false};
 
 /* ---------- dashboard template ---------- */
 let tplCache=null;
@@ -454,7 +409,7 @@ async function getTemplate(){
   if(tplCache)return tplCache;
   const b64=$('#dash-tpl').textContent.trim(); const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
   tplCache=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  tplCache=tplCache.replace('<html','<html data-portal-app="project-detail"').replace('</head>',"<style data-portal-workspace>/* Shared workspace language, matched to Write Studio. Native app IDs and behavior stay intact. */\nhtml:root[data-portal-app]{\n --portal-header-height:67px;--bg:#f7f8fa;--surface:#fff;--side:#f4f5f8;--text:#272c39;--ink:#272c39;--ink-2:#596174;--ink-3:#8a91a1;--muted:#8a91a1;\n --line:#e8eaf0;--line-strong:#d8dce6;--accent:#6564df;--accent-ink:#fff;--soft:#edecff;--tint:#edecff;--accent-soft:#edecff;\n --surface-2:#f7f8fa;--sunk:#eef0f5;--green:#40aa8d;--shadow:0 18px 70px #20243b22;\n --f-sans:'Segoe UI','Malgun Gothic',sans-serif;--f-mono:Consolas,'Malgun Gothic',monospace;\n color-scheme:light;font-family:var(--f-sans);font-size:13px;\n}\nhtml:root[data-portal-app^=insight][data-theme=dark],html:root[data-portal-app^=project][data-app-theme=dark]{\n --bg:#191c24;--surface:#20242d;--side:#1a1e27;--text:#e1e5ef;--ink:#e1e5ef;--ink-2:#bcc3d3;--ink-3:#929bb0;--muted:#929bb0;\n --line:#323846;--line-strong:#475064;--accent:#aaa3ff;--accent-ink:#1b1834;--soft:#333149;--tint:#333149;--accent-soft:#333149;\n --surface-2:#191c24;--sunk:#262b37;--green:#58c997;color-scheme:dark;\n}\n@media(prefers-color-scheme:dark){html:root[data-portal-app^=project]:not([data-app-theme=light]){\n --bg:#191c24;--surface:#20242d;--side:#1a1e27;--text:#e1e5ef;--ink:#e1e5ef;--ink-2:#bcc3d3;--ink-3:#929bb0;--muted:#929bb0;\n --line:#323846;--line-strong:#475064;--accent:#aaa3ff;--accent-ink:#1b1834;--soft:#333149;--tint:#333149;--accent-soft:#333149;\n --surface-2:#191c24;--sunk:#262b37;--green:#58c997;color-scheme:dark;\n}}\n[data-portal-app] body{background:var(--surface);font:13px/1.6 var(--f-sans);color:var(--ink)}\n[data-portal-app] button,[data-portal-app] .btn{border-radius:6px}\n[data-portal-app] button.primary,[data-portal-app] .btn.primary{color:var(--accent-ink)}\n[data-portal-app] input:not([type=checkbox]):not([type=radio]),[data-portal-app] select,[data-portal-app] textarea{border-color:var(--line);border-radius:5px;font-family:var(--f-sans)}\n[data-portal-app] input[type=checkbox],[data-portal-app] input[type=radio]{accent-color:var(--accent)}\n[data-portal-app] .card{border-radius:8px;box-shadow:none}\n[data-portal-app] .portal-workspace-header{height:67px;min-height:67px;gap:15px;padding:0 28px;background:var(--surface);border-bottom:1px solid var(--line)}\n[data-portal-app=projects] .topbar{padding:0}\n[data-portal-app=projects] .topbar>.wrap{height:67px;min-height:67px;max-width:none;flex-wrap:nowrap;padding:0 28px;gap:15px}\n[data-portal-app] .portal-workspace-brand{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:400;letter-spacing:normal;min-width:0}\n[data-portal-app] .portal-workspace-brand strong{font-size:18px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}\n[data-portal-app] .portal-workspace-brand .portal-brand-mark{display:grid;place-items:center;width:34px;height:33px;border-radius:8px;flex:none;background:var(--accent);color:var(--accent-ink)}\n[data-portal-app] .portal-brand-mark svg{width:22px;height:22px}\n[data-portal-app] .portal-workspace-edition{font-size:9px;font-weight:400;color:var(--muted);letter-spacing:1.5px;margin-left:10px;border-left:1px solid var(--line);padding-left:20px;white-space:nowrap}\n[data-portal-app] .header-right{gap:10px;font-size:11px}\n[data-portal-app] .header-right .status{font-size:11px;color:var(--muted)}\n[data-portal-app] .portal-workspace,[data-portal-app=insight] .shell{display:flex;min-height:calc(100dvh - var(--portal-header-height,67px))}\n[data-portal-app] #portal-app-sidebar{\n width:var(--portal-sidebar-width,227px);flex:0 0 var(--portal-sidebar-width,227px);position:sticky;top:var(--portal-header-height,67px);height:calc(100dvh - var(--portal-header-height,67px));overflow:auto;align-self:flex-start;\n display:flex;flex-direction:column;gap:17px;padding:28px 17px 16px;background:var(--side);border-right:1px solid var(--line);\n}\n[data-portal-app] .portal-workspace-label{display:block;font-size:10px;line-height:1.6;letter-spacing:1.6px;font-weight:600;color:var(--muted);padding:0 5px;margin:0}\n[data-portal-app] .portal-workspace-nav{display:flex;flex-direction:column;gap:4px;margin:0;border:0}\n[data-portal-app] .portal-workspace-nav button{\n display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:40px;width:100%;margin:0;padding:10px;\n border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font:600 12px/1.6 var(--f-sans);text-align:left;white-space:normal;\n}\n[data-portal-app] .portal-workspace-nav button svg{width:17px;height:17px;flex:none}\n[data-portal-app] .portal-workspace-nav button span{display:inline;font:inherit}\n[data-portal-app] .portal-workspace-nav button.active,[data-portal-app] .portal-workspace-nav button[aria-selected=true]{background:var(--soft);color:var(--accent);border-color:transparent}\n[data-portal-app] .portal-workspace-nav button:hover{background:var(--soft);color:var(--accent)}\n[data-portal-app] .portal-workspace>main,[data-portal-app=insight] .shell>main{flex:1;min-width:0;width:auto;max-width:none;margin:0;padding:24px 30px 24px}\n[data-portal-app] .portal-breadcrumb{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:11px;line-height:1.6;font-weight:400;letter-spacing:0;color:var(--muted)}\n[data-portal-app] .portal-breadcrumb span{color:var(--line-strong)}\n[data-portal-app] .title-row{gap:20px;align-items:center;margin-bottom:22px}\n[data-portal-app] .title-row h1{font-size:26px;font-weight:650;line-height:1.4;letter-spacing:-1px;margin:0}\n[data-portal-app] .title-row #subtitle{margin-top:12px;font-size:11px;color:var(--muted)}\n[data-portal-app] .title-row button{font-size:11px;padding:7px 10px}\n[data-portal-app=projects] .title-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 20px}\n[data-portal-app=projects] .title-row .acts{margin:0;justify-content:flex-end;grid-column:2;grid-row:1}\n[data-portal-app=projects] .title-row #stbox{grid-column:1/-1;grid-row:2;border:0;border-radius:0;padding:0;gap:10px;font-size:10px;color:var(--muted)}\n[data-portal-app=projects] .stbox .lb,[data-portal-app=projects] .stbox .dot,[data-portal-app=projects] .stbox select{font-size:10px;font-weight:400}\n[data-portal-app=projects] .stbox button{font-size:10px;padding:4px 7px}\n[data-portal-app=projects] .filters{background:var(--bg);border:1px solid var(--line);padding:12px;gap:10px}\n[data-portal-app=projects] .inp,[data-portal-app=projects] .btn{font-size:12px}\n[data-portal-app=projects] .tbl{font-size:12px}\n[data-portal-app=projects] .tbl th{font-size:11px;padding:12px 14px}\n[data-portal-app=projects] .tbl td{padding:12px 14px}\n[data-portal-app=projects] .notice .tx{font-size:12px}\n[data-portal-app=projects] .notice .tx b.h{font-size:14px;font-weight:600}\n[data-portal-app=projects] body:has(#tab-store:not([hidden])) .title-row .acts{display:none}\n[data-portal-app=insight] .data-tools,[data-portal-app=insight] .chart-toolbar,[data-portal-app=insight] th{background:var(--bg)}\n[data-portal-app=insight] .data-tools{gap:10px;padding:12px 16px}\n[data-portal-app=insight] .data-tools input,[data-portal-app=insight] .data-tools select{font-size:12px;min-height:34px}\n[data-portal-app=insight] .card-heading{padding:18px 20px 14px}\n[data-portal-app=insight] .source-bar{padding:14px 18px}\n[data-portal-app=insight] .source-icon{border-radius:6px}\n[data-portal-app=insight] footer{margin-top:24px;padding-top:12px;letter-spacing:.7px}\n[data-portal-app=project-detail] .btn,[data-portal-app=project-detail] .inp{font-family:var(--f-sans);border-radius:6px}\n@media(max-width:1200px){\n [data-portal-app] .portal-workspace-edition{display:none}\n [data-portal-app] .portal-workspace>main,[data-portal-app=insight] .shell>main{padding:20px}\n}\n@media(max-width:800px){\n [data-portal-app] .portal-workspace-brand strong{font-size:16px}\n [data-portal-app] .portal-workspace-header,[data-portal-app=projects] .topbar>.wrap{padding-left:16px;padding-right:16px}\n [data-portal-app=projects] .title-row{display:flex;flex-wrap:wrap;align-items:flex-start}\n [data-portal-app=projects] .portal-page-heading{flex:1 1 100%}\n [data-portal-app=projects] .title-row #stbox{order:3;flex-basis:100%}\n [data-portal-app=projects] .title-row .acts{justify-content:flex-start;flex-wrap:wrap}\n}\n@media(max-width:640px){\n [data-portal-app] #portal-app-sidebar{padding:20px 8px 12px;gap:13px}\n [data-portal-app] .portal-workspace-label{font-size:8px;letter-spacing:.7px}\n [data-portal-app] .portal-workspace-nav button{gap:7px;padding:9px 6px;font-size:10px}\n [data-portal-app] .portal-workspace-nav button svg{width:14px;height:14px}\n [data-portal-app] .portal-workspace>main,[data-portal-app=insight] .shell>main{padding:18px 14px}\n [data-portal-app] .title-row h1{font-size:22px}\n [data-portal-app] .portal-breadcrumb{font-size:10px;margin-bottom:12px}\n [data-portal-app] .portal-workspace-header,[data-portal-app=projects] .topbar>.wrap{height:auto;min-height:67px;padding:10px;gap:8px}\n [data-portal-app] .portal-workspace-header{flex-wrap:wrap}\n [data-portal-app=projects] .topbar>.wrap{flex-wrap:wrap}\n [data-portal-app=insight] .header-right{margin-left:auto}\n [data-portal-app] .portal-workspace-brand strong{font-size:14px}\n [data-portal-app] .portal-brand-mark{width:29px!important;height:29px!important}\n [data-portal-app=projects] .filters{display:flex;flex-wrap:wrap}\n [data-portal-app=projects] .filters>*{flex:1 1 100%;min-width:0}\n [data-portal-app=insight] .data-tools input{min-width:0;width:100%}\n}\n@media print{[data-portal-app] #portal-app-sidebar,[data-portal-app] .portal-workspace-header{display:none!important}}\n/* Native catalog search fields must also shrink beside the mobile sidebar. */\n[data-portal-app=insight] #dashboardListSearch,[data-portal-app=insight] #catalogSearch{min-width:0;max-width:100%;width:240px;flex:1 1 180px}\n\n/* Each application keeps its own identity while sharing layout and controls. */\nhtml:root[data-portal-app^=project]{--accent:#386bd8;--accent-ink:#fff;--soft:#edf3ff;--tint:#edf3ff;--accent-soft:#edf3ff}\nhtml:root[data-portal-app^=insight]{--accent:#178367;--accent-ink:#fff;--soft:#e9f7f1;--tint:#e9f7f1;--accent-soft:#e9f7f1}\nhtml:root[data-portal-app^=project][data-app-theme=dark]{--accent:#8fb4ff;--accent-ink:#13213c;--soft:#263650;--tint:#263650;--accent-soft:#263650}\nhtml:root[data-portal-app^=insight][data-theme=dark]{--accent:#7cd9b2;--accent-ink:#102d24;--soft:#233d34;--tint:#233d34;--accent-soft:#233d34}\n@media(prefers-color-scheme:dark){html:root[data-portal-app^=project]:not([data-app-theme=light]){--accent:#8fb4ff;--accent-ink:#13213c;--soft:#263650;--tint:#263650;--accent-soft:#263650}}\n</style></head>");
+  tplCache=tplCache.replace('<html','<html data-portal-app="project-detail"').replace('</head>',"<style data-portal-workspace>/* Shared workspace language, matched to Write Studio. Native app IDs and behavior stay intact. */\nhtml:root[data-portal-app]{\n --portal-header-height:67px;--bg:#f7f8fa;--surface:#fff;--side:#f4f5f8;--text:#272c39;--ink:#272c39;--ink-2:#596174;--ink-3:#8a91a1;--muted:#8a91a1;\n --line:#e8eaf0;--line-strong:#d8dce6;--accent:#6564df;--accent-ink:#fff;--soft:#edecff;--tint:#edecff;--accent-soft:#edecff;\n --surface-2:#f7f8fa;--sunk:#eef0f5;--green:#40aa8d;--shadow:0 18px 70px #20243b22;\n --f-sans:'Segoe UI','Malgun Gothic',sans-serif;--f-mono:Consolas,'Malgun Gothic',monospace;\n color-scheme:light;font-family:var(--f-sans);font-size:13px;\n}\nhtml:root[data-portal-app^=insight][data-theme=dark],html:root[data-portal-app^=project][data-app-theme=dark]{\n --bg:#191c24;--surface:#20242d;--side:#1a1e27;--text:#e1e5ef;--ink:#e1e5ef;--ink-2:#bcc3d3;--ink-3:#929bb0;--muted:#929bb0;\n --line:#323846;--line-strong:#475064;--accent:#aaa3ff;--accent-ink:#1b1834;--soft:#333149;--tint:#333149;--accent-soft:#333149;\n --surface-2:#191c24;--sunk:#262b37;--green:#58c997;color-scheme:dark;\n}\n@media(prefers-color-scheme:dark){html:root[data-portal-app^=project]:not([data-app-theme=light]){\n --bg:#191c24;--surface:#20242d;--side:#1a1e27;--text:#e1e5ef;--ink:#e1e5ef;--ink-2:#bcc3d3;--ink-3:#929bb0;--muted:#929bb0;\n --line:#323846;--line-strong:#475064;--accent:#aaa3ff;--accent-ink:#1b1834;--soft:#333149;--tint:#333149;--accent-soft:#333149;\n --surface-2:#191c24;--sunk:#262b37;--green:#58c997;color-scheme:dark;\n}}\n[data-portal-app] body{background:var(--surface);font:13px/1.6 var(--f-sans);color:var(--ink)}\n[data-portal-app] button,[data-portal-app] .btn{border-radius:6px}\n[data-portal-app] button.primary,[data-portal-app] .btn.primary{color:var(--accent-ink)}\n[data-portal-app] input:not([type=checkbox]):not([type=radio]),[data-portal-app] select,[data-portal-app] textarea{border-color:var(--line);border-radius:5px;font-family:var(--f-sans)}\n[data-portal-app] input[type=checkbox],[data-portal-app] input[type=radio]{accent-color:var(--accent)}\n[data-portal-app] .card{border-radius:8px;box-shadow:none}\n[data-portal-app] .portal-workspace-header{height:67px;min-height:67px;gap:15px;padding:0 28px;background:var(--surface);border-bottom:1px solid var(--line)}\n[data-portal-app=projects] .topbar{padding:0}\n[data-portal-app=projects] .topbar>.wrap{height:67px;min-height:67px;max-width:none;flex-wrap:nowrap;padding:0 28px;gap:15px}\n[data-portal-app] .portal-workspace-brand{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:400;letter-spacing:normal;min-width:0}\n[data-portal-app] .portal-workspace-brand strong{font-size:18px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}\n[data-portal-app] .portal-workspace-brand .portal-brand-mark{display:grid;place-items:center;width:34px;height:33px;border-radius:8px;flex:none;background:var(--accent);color:var(--accent-ink)}\n[data-portal-app] .portal-brand-mark svg{width:22px;height:22px}\n[data-portal-app] .portal-workspace-edition{font-size:9px;font-weight:400;color:var(--muted);letter-spacing:1.5px;margin-left:10px;border-left:1px solid var(--line);padding-left:20px;white-space:nowrap}\n[data-portal-app] .header-right{gap:10px;font-size:11px}\n[data-portal-app] .header-right .status{font-size:11px;color:var(--muted)}\n[data-portal-app] .portal-workspace,[data-portal-app=insight] .shell{display:flex;min-height:calc(100dvh - var(--portal-header-height,67px))}\n[data-portal-app] #portal-app-sidebar{\n width:var(--portal-sidebar-width,227px);flex:0 0 var(--portal-sidebar-width,227px);position:sticky;top:var(--portal-header-height,67px);height:calc(100dvh - var(--portal-header-height,67px));overflow:auto;align-self:flex-start;\n display:flex;flex-direction:column;gap:17px;padding:28px 17px 16px;background:var(--side);border-right:1px solid var(--line);\n}\n[data-portal-app] .portal-workspace-label{display:block;font-size:10px;line-height:1.6;letter-spacing:1.6px;font-weight:600;color:var(--muted);padding:0 5px;margin:0}\n[data-portal-app] .portal-workspace-nav{display:flex;flex-direction:column;gap:4px;margin:0;border:0}\n[data-portal-app] .portal-workspace-nav button{\n display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:40px;width:100%;margin:0;padding:10px;\n border:1px solid transparent;border-radius:6px;background:transparent;color:var(--muted);font:600 12px/1.6 var(--f-sans);text-align:left;white-space:normal;\n}\n[data-portal-app] .portal-workspace-nav button svg{width:17px;height:17px;flex:none}\n[data-portal-app] .portal-workspace-nav button span{display:inline;font:inherit}\n[data-portal-app] .portal-workspace-nav button.active,[data-portal-app] .portal-workspace-nav button[aria-selected=true]{background:var(--soft);color:var(--accent);border-color:transparent}\n[data-portal-app] .portal-workspace-nav button:hover{background:var(--soft);color:var(--accent)}\n[data-portal-app] .portal-workspace>main,[data-portal-app=insight] .shell>main{flex:1;min-width:0;width:auto;max-width:none;margin:0;padding:24px 30px 24px}\n[data-portal-app] .portal-breadcrumb{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:11px;line-height:1.6;font-weight:400;letter-spacing:0;color:var(--muted)}\n[data-portal-app] .portal-breadcrumb span{color:var(--line-strong)}\n[data-portal-app] .title-row{gap:20px;align-items:center;margin-bottom:22px}\n[data-portal-app] .title-row h1{font-size:26px;font-weight:650;line-height:1.4;letter-spacing:-1px;margin:0}\n[data-portal-app] .title-row #subtitle{margin-top:12px;font-size:11px;color:var(--muted)}\n[data-portal-app] .title-row button{font-size:11px;padding:7px 10px}\n[data-portal-app=projects] .title-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 20px}\n[data-portal-app=projects] .title-row .acts{margin:0;justify-content:flex-end;grid-column:2;grid-row:1}\n[data-portal-app=projects] .filters{background:var(--bg);border:1px solid var(--line);padding:12px;gap:10px}\n[data-portal-app=projects] .inp,[data-portal-app=projects] .btn{font-size:12px}\n[data-portal-app=projects] .tbl{font-size:12px}\n[data-portal-app=projects] .tbl th{font-size:11px;padding:12px 14px}\n[data-portal-app=projects] .tbl td{padding:12px 14px}\n[data-portal-app=projects] .notice .tx{font-size:12px}\n[data-portal-app=projects] .notice .tx b.h{font-size:14px;font-weight:600}\n[data-portal-app=insight] .data-tools,[data-portal-app=insight] .chart-toolbar,[data-portal-app=insight] th{background:var(--bg)}\n[data-portal-app=insight] .data-tools{gap:10px;padding:12px 16px}\n[data-portal-app=insight] .data-tools input,[data-portal-app=insight] .data-tools select{font-size:12px;min-height:34px}\n[data-portal-app=insight] .card-heading{padding:18px 20px 14px}\n[data-portal-app=insight] .source-bar{padding:14px 18px}\n[data-portal-app=insight] .source-icon{border-radius:6px}\n[data-portal-app=insight] footer{margin-top:24px;padding-top:12px;letter-spacing:.7px}\n[data-portal-app=project-detail] .btn,[data-portal-app=project-detail] .inp{font-family:var(--f-sans);border-radius:6px}\n@media(max-width:1200px){\n [data-portal-app] .portal-workspace-edition{display:none}\n [data-portal-app] .portal-workspace>main,[data-portal-app=insight] .shell>main{padding:20px}\n}\n@media(max-width:800px){\n [data-portal-app] .portal-workspace-brand strong{font-size:16px}\n [data-portal-app] .portal-workspace-header,[data-portal-app=projects] .topbar>.wrap{padding-left:16px;padding-right:16px}\n [data-portal-app=projects] .title-row{display:flex;flex-wrap:wrap;align-items:flex-start}\n [data-portal-app=projects] .portal-page-heading{flex:1 1 100%}\n [data-portal-app=projects] .title-row .acts{justify-content:flex-start;flex-wrap:wrap}\n}\n@media(max-width:640px){\n [data-portal-app] #portal-app-sidebar{padding:20px 8px 12px;gap:13px}\n [data-portal-app] .portal-workspace-label{font-size:8px;letter-spacing:.7px}\n [data-portal-app] .portal-workspace-nav button{gap:7px;padding:9px 6px;font-size:10px}\n [data-portal-app] .portal-workspace-nav button svg{width:14px;height:14px}\n [data-portal-app] .portal-workspace>main,[data-portal-app=insight] .shell>main{padding:18px 14px}\n [data-portal-app] .title-row h1{font-size:22px}\n [data-portal-app] .portal-breadcrumb{font-size:10px;margin-bottom:12px}\n [data-portal-app] .portal-workspace-header,[data-portal-app=projects] .topbar>.wrap{height:auto;min-height:67px;padding:10px;gap:8px}\n [data-portal-app] .portal-workspace-header{flex-wrap:wrap}\n [data-portal-app=projects] .topbar>.wrap{flex-wrap:wrap}\n [data-portal-app=insight] .header-right{margin-left:auto}\n [data-portal-app] .portal-workspace-brand strong{font-size:14px}\n [data-portal-app] .portal-brand-mark{width:29px!important;height:29px!important}\n [data-portal-app=projects] .filters{display:flex;flex-wrap:wrap}\n [data-portal-app=projects] .filters>*{flex:1 1 100%;min-width:0}\n [data-portal-app=insight] .data-tools input{min-width:0;width:100%}\n}\n@media print{[data-portal-app] #portal-app-sidebar,[data-portal-app] .portal-workspace-header{display:none!important}}\n/* Native catalog search fields must also shrink beside the mobile sidebar. */\n[data-portal-app=insight] #dashboardListSearch,[data-portal-app=insight] #catalogSearch{min-width:0;max-width:100%;width:240px;flex:1 1 180px}\n\n/* Each application keeps its own identity while sharing layout and controls. */\nhtml:root[data-portal-app^=project]{--accent:#386bd8;--accent-ink:#fff;--soft:#edf3ff;--tint:#edf3ff;--accent-soft:#edf3ff}\nhtml:root[data-portal-app^=insight]{--accent:#178367;--accent-ink:#fff;--soft:#e9f7f1;--tint:#e9f7f1;--accent-soft:#e9f7f1}\nhtml:root[data-portal-app^=project][data-app-theme=dark]{--accent:#8fb4ff;--accent-ink:#13213c;--soft:#263650;--tint:#263650;--accent-soft:#263650}\nhtml:root[data-portal-app^=insight][data-theme=dark]{--accent:#7cd9b2;--accent-ink:#102d24;--soft:#233d34;--tint:#233d34;--accent-soft:#233d34}\n@media(prefers-color-scheme:dark){html:root[data-portal-app^=project]:not([data-app-theme=light]){--accent:#8fb4ff;--accent-ink:#13213c;--soft:#263650;--tint:#263650;--accent-soft:#263650}}\n</style></head>");
   return tplCache;
 }
 const DATA_RE=/(<script type="application\/json" id="wbs-data">)([\s\S]*?)(<\/script>)/;
@@ -488,32 +443,12 @@ function status(p){
   return ['prog','진행','prog'];
 }
 
-/* ---------- 저장소 선택 박스 ---------- */
+/* ---------- 저장소 상태 (작업 위치는 상단 저장소 화면에서 고른 저장소 하나) ---------- */
 function renderStoreBox(){
-  const box=$('#stbox'), s=curStore();
-  if(!live().length){box.innerHTML=`<span class="lb">저장소</span><span class="dot none">연결된 저장소 없음</span><button class="btn sm" data-st-connect>저장소 연결</button>`;}
-  else{const st=s?stState[s.id]:null;
-    box.innerHTML=`<span class="lb">저장소</span><select id="st-sel" aria-label="저장소 선택">${s?'':'<option value="">선택하세요</option>'}${live().map(x=>`<option value="${esc(x.id)}" ${x.id===curSid?'selected':''}>${typeOf(x)[1]} ${esc(x.name)} (${typeOf(x)[0]})${stState[x.id]&&stState[x.id]!=='ok'?' · '+ST_LABEL[stState[x.id]]:''}</option>`).join('')}</select>`
-      +(s?`<span class="dot ${st||'none'}">${ST_LABEL[st]||'확인 중'}</span>`:'')
-      +(s&&st==='perm'?`<button class="btn sm primary" data-st-reconnect="${esc(s.id)}">재연결</button>`:'')
-      +`<button class="btn sm" data-tab-go="store">저장소 설정</button>`;
-    $('#st-sel').onchange=e=>selectStore(e.target.value);
-  }
   const on=ready(); ['#btn-new','#btn-xlsx','#btn-reload'].forEach(q=>{$(q).disabled=!on});
   $('#btn-backup').classList.toggle('off',!on); $('#lb-restore').classList.toggle('off',!on); $('#restore-file').disabled=!on;
-  $('#note-where').textContent=on?`프로젝트 데이터는 저장소 '${s.name}'(${s.handle.name}/WBS-PM)에 보관됩니다.`:'저장소를 연결하면 프로젝트 데이터가 그 폴더에 보관됩니다.';
-}
-async function selectStore(id){
-  const s=storeOf(id); if(!s)return; curSid=id; lsSet('pm.storage',id); ui.page=1;
-  await checkStore(s); await load(); if(stState[id]==='ok') toast(`저장소 '${s.name}'의 목록을 불러왔습니다.`);
-}
-async function reconnect(id){
-  const s=storeOf(id); if(!s)return;
-  try{ if(await s.handle.requestPermission(RW)!=='granted'){toast('폴더 접근이 허용되지 않았습니다.');return} }catch(e){toast('권한을 요청하지 못했습니다. '+((e&&e.message)||''));return}
-  delete roots[id]; await checkStore(s);
-  if(stState[id]==='missing'){toast('폴더를 찾을 수 없습니다. 저장소 설정에서 해제 후 다시 연결하세요.');renderAll();return}
-  if(id!==curSid){curSid=id;lsSet('pm.storage',id)}
-  await load(); toast(`저장소 '${s.name}'에 다시 연결했습니다.`);
+  $('#note-where').textContent='프로젝트 데이터는 상단 ‘저장소’에서 고른 저장소에 보관됩니다.';
+  const im=$('#btn-legacy-import'); im.hidden=!legacy.length; im.disabled=!on; im.textContent=`이전 버전 브라우저 데이터 가져오기 (${legacy.length}건)`;
 }
 
 /* ---------- list ---------- */
@@ -531,16 +466,8 @@ const IC={
   view:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>'
 };
-function noticeHTML(){ // 저장소가 준비되지 않았을 때 목록 자리에 표시
-  const s=curStore(), st=s&&stState[s.id];
-  const lg=legacy.length?`<div class="info-box" style="margin-top:10px">이 브라우저에 이전 버전에서 쓰던 프로젝트 <b>${legacy.length}건</b>이 있습니다. 저장소를 연결한 뒤 <b>저장소 설정 › 브라우저 데이터 가져오기</b>로 옮길 수 있습니다.</div>`:'';
-  if(!live().length||!s) return `<div class="notice"><span class="ic">${ICON.folder}</span><div class="tx"><b class="h">${live().length?'사용할 저장소를 고르세요':'저장소를 연결하세요'}</b>프로젝트 데이터는 지정한 폴더(저장소)에 파일로 보관됩니다. OneDrive·Google Drive 동기화 폴더를 지정하면 클라우드에 보관되고 다른 PC·팀원과 함께 쓸 수 있습니다.${stores.length>live().length?' 연결 해제한 저장소는 저장소 설정에서 [다시 연결]할 수 있습니다.':''}${lg}
-    <div class="row">${live().length?'':'<button class="btn primary" data-st-connect>저장소 연결</button>'}<button class="btn" data-tab-go="store">저장소 설정</button></div></div></div>`;
-  if(st==='perm') return `<div class="notice"><span class="ic warn">${ICON.lock}</span><div class="tx"><b class="h">저장소 재연결이 필요합니다</b>'${esc(s.name)}' 폴더(${esc(s.handle.name)})의 접근 권한을 다시 허용해야 합니다. 브라우저 보안상 클릭 없이는 권한을 요청할 수 없어, 한 번 눌러 주셔야 합니다. ${PERM_TIP}${lg}
-    <div class="row"><button class="btn primary" data-st-reconnect="${esc(s.id)}">저장소 재연결</button><button class="btn" data-tab-go="store">저장소 설정</button></div></div></div>`;
-  if(st==='missing') return `<div class="notice"><span class="ic bad">${ICON.alert}</span><div class="tx"><b class="h">저장소 폴더를 찾을 수 없습니다</b>'${esc(s.name)}' 폴더(${esc(s.handle.name)})가 옮겨졌거나 삭제되었습니다. 저장소 설정에서 연결을 해제한 뒤 옮긴 폴더를 다시 연결하세요. 폴더 안의 파일은 그대로 인식됩니다.
-    <div class="row"><button class="btn" data-st-reconnect="${esc(s.id)}">다시 확인</button><button class="btn primary" data-tab-go="store">저장소 설정</button></div></div></div>`;
-  return `<div class="notice"><span class="ic">${ICON.folder}</span><div class="tx"><b class="h">저장소를 확인하는 중입니다…</b></div></div>`;
+function noticeHTML(){ // 작업 사본을 준비하는 동안 목록 자리에 표시
+  return `<div class="notice"><span class="ic">${ICON.folder}</span><div class="tx"><b class="h">저장소를 준비하는 중입니다…</b>잠시 후 목록이 표시됩니다. 오래 걸리면 상단 ‘저장소’ 화면에서 상태를 확인하세요.</div></div>`;
 }
 function render(){
   renderStoreBox();
@@ -583,90 +510,7 @@ function render(){
   $('#pg-size').onchange=e=>{ui.size=+e.target.value;lsSet('pm.size',ui.size);ui.page=1;render()};
 }
 
-/* ---------- 저장소 설정 탭 ---------- */
-function renderStoreTab(){
-  const el=$('#store-panel');
-  const cf=ui.stConfirm||{};
-  const rows=[...live(),...stores.filter(s=>s.disconnected)].map(s=>{const st=stState[s.id]; const cur=s.id===curSid&&!s.disconnected;
-    if(cf.id===s.id&&cf.kind==='unlink') return `<tr><td colspan="7" style="padding:0"><div class="confirm" style="margin:8px"><span class="grow">'${esc(s.name)}' 저장소 연결을 해제합니다. 목록에는 <b>연결 해제됨</b>으로 남아 다시 연결하거나 삭제할 수 있으며, <b>폴더의 파일은 삭제하지 않습니다</b>.</span><button class="btn sm" data-st-cancel>취소</button><button class="btn sm danger" data-st-unlink-ok="${esc(s.id)}">연결 해제</button></div></td></tr>`;
-    if(cf.id===s.id&&cf.kind==='del') return `<tr><td colspan="7" style="padding:0"><div class="confirm" style="margin:8px"><span class="grow">'${esc(s.name)}' 저장소를 목록에서 삭제합니다. 이 브라우저에 기억된 연결 정보만 지우며, <b>폴더(${esc(s.handle.name)}/WBS-PM)의 파일은 그대로 남습니다</b>. 나중에 같은 폴더를 [+ 저장소 연결]로 다시 연결할 수 있습니다.</span><button class="btn sm" data-st-cancel>취소</button><button class="btn sm danger" data-st-del-ok="${esc(s.id)}">삭제</button></div></td></tr>`;
-    const acts=s.disconnected
-      ?`<button class="btn sm" data-st-relink="${esc(s.id)}">다시 연결</button><button class="btn sm danger" data-st-del="${esc(s.id)}">삭제</button>`
-      :`${cur?'':`<button class="btn sm" data-st-use="${esc(s.id)}">사용</button>`}${st!=='ok'?`<button class="btn sm${st==='perm'?' primary':''}" data-st-reconnect="${esc(s.id)}">재연결</button>`:''}<button class="btn sm danger" data-st-unlink="${esc(s.id)}">연결 해제</button>`;
-    return `<tr class="${cur?'cur':''}${s.disconnected?' off':''}"><td><b>${esc(s.name)}</b>${cur?' <span class="chip prog">사용 중</span>':''}</td><td>${typeOf(s)[1]} ${typeOf(s)[0]}</td>
-      <td class="fd">${esc(s.handle.name)}/WBS-PM</td><td><span class="dot ${st||'none'}">${ST_LABEL[st]||'확인 중'}</span>${s.disconnected&&s.disconnectedAt?`<span class="sub" style="display:block;font-size:11.5px">${esc(fmtT(s.disconnectedAt))}</span>`:''}</td>
-      <td class="num">${st==='ok'&&stCount[s.id]!=null?stCount[s.id]+'건':'—'}</td><td class="num">${s.lastUsedAt?esc(fmtT(s.lastUsedAt)):'—'}</td>
-      <td><div class="acts">${acts}</div></td></tr>`}).join('');
-  el.innerHTML=`<div class="st-head"><h2>저장소</h2><span class="sub">프로젝트 데이터를 보관할 폴더 · 이 PC의 이 브라우저에 기억됩니다</span>
-      <div class="acts"><button class="btn" data-import ${legacy.length&&ready()?'':'disabled'} title="${legacy.length?`이 브라우저에 보관된 프로젝트 ${legacy.length}건`:'가져올 브라우저 데이터가 없습니다'}">브라우저 데이터 가져오기${legacy.length?` (${legacy.length})`:''}</button><button class="btn primary" data-st-connect>+ 저장소 연결</button></div></div>
-    ${stores.length?`<div class="tbl-wrap"><table class="tbl stt"><thead><tr><th>저장소 이름</th><th>유형</th><th>폴더</th><th>상태</th><th>프로젝트 수</th><th>마지막 사용</th><th>관리</th></tr></thead><tbody>${rows}</tbody></table></div>`
-      :`<div class="empty"><b>연결된 저장소가 없습니다</b>[+ 저장소 연결]을 눌러 프로젝트 데이터를 보관할 폴더를 지정하세요.</div>`}
-    <div class="helpbox"><b>저장소 폴더 구조</b> · <code>WBS-PM/projects/&lt;ID&gt;.meta.json</code> 목록 정보 · <code>&lt;ID&gt;.json</code> 현재 데이터와 이력 목록 · <code>&lt;ID&gt;/snapshots/</code> 저장 시점별 스냅샷(.json, 선택 시 .xlsx)<br>
-      · 이미 <b>WBS-PM</b> 폴더가 있는 곳을 연결하면 기존 프로젝트를 그대로 인식합니다(다른 PC나 팀원이 같은 폴더를 쓰는 경우).<br>
-      · [연결 해제]한 저장소는 목록에 <b>연결 해제됨</b>으로 남고, [다시 연결]하거나 [삭제]할 수 있습니다. 삭제는 연결 해제된 저장소만 가능하며 폴더의 파일은 지우지 않습니다.<br>
-      · OneDrive 파일 주문형·Google Drive 스트리밍 모드에서는 WBS-PM 폴더를 <b>항상 이 기기에 유지</b>(오프라인 사용 가능)로 설정하세요.<br>
-      · 두 사람이 같은 프로젝트를 동시에 저장하면 뒤에 저장한 쪽에 선택 창이 뜹니다. 동기화 앱이 만든 충돌 사본(예: <code>PRJ…-PC이름.json</code>)은 목록에 <span class="chip warn">충돌 사본</span>으로 표시됩니다.</div>`;
-}
-async function countStores(){for(const s of stores){if(stState[s.id]==='ok'&&s.id!==curSid){try{stCount[s.id]=(await listMetas(s)).length}catch(e){}}}if(ui.tab==='store')renderStoreTab()}
-function setTab(t){ui.tab=t==='store'?'store':'list';$('#tab-list').hidden=ui.tab!=='list';$('#tab-store').hidden=ui.tab!=='store';
-  $$('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===ui.tab))); if(ui.tab==='store'){renderStoreTab();countStores()}}
-function renderAll(){render();if(ui.tab==='store')renderStoreTab()}
-
-/* ---------- 저장소 연결 ---------- */
-const cm={handle:null};
-function openConnect(){
-  if(typeof window.showDirectoryPicker!=='function'){toast('이 브라우저는 폴더 저장을 지원하지 않습니다. Chrome, Edge 또는 Whale로 여세요.');return}
-  cm.handle=null; $('#c-folder').textContent='선택한 폴더 없음'; $('#c-folder').classList.add('none'); $('#c-msg').textContent=''; $('#c-found').innerHTML='';
-  $('#c-name').value=''; $('#c-type').value='local'; $('#cmodal').hidden=false; setTimeout(()=>$('#c-pick').focus(),0);
-}
-const closeConnect=()=>{$('#cmodal').hidden=true;cm.handle=null};
-$('#c-pick').onclick=async()=>{
-  let h; try{h=await window.showDirectoryPicker({id:'wbs-pm-store',mode:'readwrite',startIn:'documents'})}
-  catch(e){if(e&&e.name==='AbortError')return; $('#c-msg').textContent=e&&e.name==='SecurityError'?'이 위치는 브라우저 보안상 지정할 수 없습니다. 다른 폴더(동기화 앱의 미러링 폴더 등)를 고르세요.':'폴더를 지정하지 못했습니다. '+((e&&e.message)||'');return}
-  for(const s of stores){try{if(await s.handle.isSameEntry(h)){$('#c-msg').textContent=s.disconnected?`연결 해제된 '${s.name}' 저장소와 같은 폴더입니다. 저장소 설정 목록에서 [다시 연결]하거나, [삭제]한 뒤 새로 연결하세요.`:`이미 '${s.name}' 저장소로 연결된 폴더입니다.`;return}}catch(e){}}
-  cm.handle=h; $('#c-msg').textContent=''; $('#c-folder').textContent='📁 '+h.name; $('#c-folder').classList.remove('none');
-  if(!$('#c-name').value.trim()) $('#c-name').value=h.name==='WBS-PM'?'공유 저장소':h.name.slice(0,40);
-  const g=guessType(h.name); $('#c-type').value=g; $('#c-type-hint').textContent=g==='local'?'폴더 이름으로 유형을 알 수 없어 로컬 폴더로 두었습니다. 동기화 폴더라면 직접 고르세요.':`폴더 이름을 보고 '${TYPES[g][0]}'(으)로 추천했습니다.`;
-  try{let r=null; if(h.name==='WBS-PM'||await fileExists(h,'storage.json')) r=h; else {try{r=await h.getDirectoryHandle('WBS-PM')}catch(e){}}
-    let n=0; if(r){try{const pd=await r.getDirectoryHandle('projects');for await(const [nm,x] of pd.entries()){if(x.kind==='file'&&/\.meta\.json$/i.test(nm))n++}}catch(e){}}
-    $('#c-found').innerHTML=r?`<div class="info-box">이 폴더에 기존 저장소(WBS-PM)가 있습니다. 연결하면 프로젝트 <b>${n}건</b>을 그대로 불러옵니다.</div>`:'';
-  }catch(e){}
-};
-$('#c-ok').onclick=async()=>{
-  const name=$('#c-name').value.trim(); if(!cm.handle){$('#c-msg').textContent='폴더를 선택하세요.';return} if(!name){$('#c-name').classList.add('err');$('#c-name').focus();return}
-  $('#c-name').classList.remove('err');
-  const now=new Date().toISOString(); const s={id:'ST'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,type:$('#c-type').value,handle:cm.handle,connectedAt:now,lastUsedAt:now};
-  const ok=$('#c-ok'); ok.disabled=true; ok.textContent='연결 중…'; $('#c-msg').textContent=DB.blocked?BLOCKED_MSG:'';
-  try{stState[s.id]='ok'; await rootOf(s); await projDir(s); await DB.putStore(s)}catch(e){delete stState[s.id];$('#c-msg').textContent='저장소를 만들지 못했습니다. '+storeErr(e);return}
-  finally{ok.disabled=false;ok.textContent='연결'}
-  stores.push(s); curSid=s.id; lsSet('pm.storage',s.id); closeConnect(); ui.page=1; await load(); setTab('list');
-  toast(`저장소 '${name}'을(를) 연결했습니다.${projects.length?` 프로젝트 ${projects.length}건을 불러왔습니다.`:''}`);
-};
-$('#c-cancel').onclick=closeConnect;
-$('#cmodal').addEventListener('click',e=>{if(e.target.id==='cmodal')closeConnect()});
-async function unlinkStore(id){ // 연결 해제: 목록에는 '연결 해제됨'으로 남긴다
-  const s=storeOf(id); if(!s)return; const was={...s};
-  Object.assign(s,{disconnected:true,disconnectedAt:new Date().toISOString()});
-  try{await DB.putStore(s)}catch(e){Object.assign(s,was);delete s.disconnected;toast('연결을 해제하지 못했습니다.');return}
-  delete roots[id]; stState[id]='off'; ui.stConfirm=null;
-  if(curSid===id){curSid=(live().find(x=>stState[x.id]==='ok')||live()[0]||{}).id||'';lsSet('pm.storage',curSid);await load()} else renderAll();
-  toast(`'${s.name}' 저장소 연결을 해제했습니다. 폴더의 파일은 그대로 있습니다.`);
-}
-async function relinkStore(id){ // 다시 연결: 권한을 다시 받고 사용 중 저장소로 바꾼다
-  const s=storeOf(id); if(!s||!s.disconnected)return;
-  let perm='prompt'; try{perm=await s.handle.requestPermission(RW)}catch(e){}
-  delete s.disconnected; delete s.disconnectedAt; s.lastUsedAt=new Date().toISOString();
-  try{await DB.putStore(s)}catch(e){s.disconnected=true;toast('다시 연결하지 못했습니다.');return}
-  delete roots[id]; await checkStore(s); curSid=id; lsSet('pm.storage',id); ui.page=1; await load();
-  toast(stState[id]==='ok'?`저장소 '${s.name}'에 다시 연결했습니다.`:(stState[id]==='missing'?`'${s.name}' 폴더를 찾을 수 없습니다. 연결 해제 후 삭제하고, 옮긴 폴더를 새로 연결하세요.`:`'${s.name}' 폴더 접근이 허용되지 않았습니다. [재연결]을 눌러 허용하세요.`));
-  if(perm!=='granted'&&stState[id]==='ok') renderAll();
-}
-async function deleteStore(id){ // 삭제: 연결 해제된 저장소만, 이 브라우저의 연결 정보만 지운다
-  const s=storeOf(id); if(!s||!s.disconnected){toast('연결 해제된 저장소만 삭제할 수 있습니다.');return}
-  try{await DB.delStore(id)}catch(e){toast('삭제하지 못했습니다.');return}
-  stores=stores.filter(x=>x.id!==id); delete stState[id]; delete stCount[id]; ui.stConfirm=null; renderAll();
-  toast(`'${s.name}' 저장소를 목록에서 삭제했습니다. 폴더의 파일은 그대로 있습니다.`);
-}
+function renderAll(){render()}
 
 document.addEventListener('click',e=>{
   const share=e.target.closest('[data-share]');if(share){window.PortalItemSharing?.share(share.dataset.share);return;}
@@ -674,17 +518,6 @@ document.addEventListener('click',e=>{
   const ed=e.target.closest('[data-edit]'); if(ed){openForm(ed.dataset.edit);return}
   const pg=e.target.closest('[data-pg]'); if(pg&&!pg.disabled){ui.page=+pg.dataset.pg;render();return}
   const b=e.target.closest('button'); if(!b||b.disabled)return; const d=b.dataset;
-  if(d.tab){setTab(d.tab);return}
-  if(d.tabGo){setTab(d.tabGo);return}
-  if('stConnect' in d){openConnect();return}
-  if(d.stReconnect){reconnect(d.stReconnect);return}
-  if(d.stUse){selectStore(d.stUse).then(()=>renderStoreTab());return}
-  if(d.stUnlink){ui.stConfirm={id:d.stUnlink,kind:'unlink'};renderStoreTab();return}
-  if(d.stDel){ui.stConfirm={id:d.stDel,kind:'del'};renderStoreTab();return}
-  if('stCancel' in d){ui.stConfirm=null;renderStoreTab();return}
-  if(d.stUnlinkOk){unlinkStore(d.stUnlinkOk);return}
-  if(d.stDelOk){deleteStore(d.stDelOk);return}
-  if(d.stRelink){relinkStore(d.stRelink);return}
   if('import' in d){openImport();return}
 });
 
@@ -817,7 +650,7 @@ $('#pm-cancel').onclick=closeForm;
 $('#pmodal').addEventListener('click',e=>{if(e.target.id==='pmodal')closeForm()});
 $('#pform').addEventListener('submit',e=>{e.preventDefault();submitForm()});
 $('#pform').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();submitForm()}});
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pmodal').hidden)closeForm();if(!$('#cmodal').hidden)closeConnect();if(!$('#imodal').hidden&&!im.busy)closeImport()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#pmodal').hidden)closeForm();if(!$('#imodal').hidden&&!im.busy)closeImport()});
 $('#pm-del').onclick=()=>{const p=projects.find(x=>x.id===ui.editId);if(!p)return;
   $('#pm-confirm').innerHTML=`<div class="confirm"><span class="grow">'${esc(p.name)}' 프로젝트를 저장소 '${esc(curStore().name)}'에서 삭제합니다. 데이터·저장 이력·스냅샷 파일이 함께 지워지고, <b>이 저장소를 쓰는 모든 사람의 목록에서 사라집니다</b>. 삭제 직전 사본은 저장소의 <b>WBS-PM/deleted</b> 폴더에 남으며 [백업 불러오기]로 되살릴 수 있습니다.</span><button class="btn sm" id="del-no">취소</button><button class="btn sm danger" id="del-yes">삭제</button></div>`;
   $('#del-no').onclick=()=>$('#pm-confirm').innerHTML='';
@@ -866,7 +699,7 @@ function renderImport(result){
       <div style="font-size:12.5px;color:var(--ink-3)">브라우저 데이터는 지우지 않았습니다. 가져오기 전 백업 파일은 다운로드 폴더에 있습니다.</div>`;
     $('#im-acts').innerHTML=`<span class="grow"></span><button class="btn primary" id="im-close">닫기</button>`; $('#im-close').onclick=closeImport; return;
   }
-  $('#im-body').innerHTML=`<div>이 브라우저에 보관된 프로젝트 <b>${legacy.length}건</b>을 저장소 <b>'${esc(s.name)}'</b>(${esc(s.handle.name)}/WBS-PM)로 복사합니다. 데이터와 저장 이력이 모두 옮겨지고, 이력은 스냅샷 파일로 나뉘어 저장됩니다.</div>
+  $('#im-body').innerHTML=`<div>이 브라우저에 보관된 프로젝트 <b>${legacy.length}건</b>을 현재 작업 사본으로 복사합니다. 상단 ‘저장소’에서 고른 저장소에도 이어서 저장됩니다. 데이터와 저장 이력이 모두 옮겨지고, 이력은 스냅샷 파일로 나뉘어 저장됩니다.</div>
     <div class="ilist">${legacy.map(p=>`<div class="row"><span class="n">${esc(p.name||p.id)}</span>${im.exist.has(p.id)?'<span class="chip warn">저장소에 있음</span>':'<span class="chip ok">새로 추가</span>'}</div>`).join('')}</div>
     ${dup?`<div class="field"><span class="lb">저장소에 같은 프로젝트가 있을 때 (${dup}건)</span><div class="radios"><label><input type="radio" name="im-mode" value="skip" ${im.mode==='skip'?'checked':''}>건너뛰기</label><label><input type="radio" name="im-mode" value="over" ${im.mode==='over'?'checked':''}>덮어쓰기</label></div></div>`:''}
     <div class="warn-box">가져오기 전에 브라우저 데이터 백업 파일(JSON)을 자동으로 내려받습니다. 브라우저 데이터는 지우지 않습니다.</div>`;
@@ -939,13 +772,12 @@ $$('[data-theme-set]').forEach(b=>b.onclick=()=>{lsSet('wbs.theme',b.dataset.the
 addEventListener('storage',e=>{if(e.key==='wbs.theme')applyTheme(e.newValue)});
 let focusT=0; addEventListener('focus',()=>{if(Date.now()-focusT<5000||!ready())return;focusT=Date.now();load()}); // 다른 PC·창의 변경을 반영
 async function init(){
-  try{stores=await DB.stores()||[]}catch(e){stores=[];toast('브라우저 저장소를 열지 못했습니다. Chrome, Edge 또는 Whale에서 여세요.')}
+  // 2026-12-15: WBS-PM 폴더 연결 기능을 없앴다. 작업 위치는 항상 '브라우저 작업 사본'이며, 상단 저장소 화면이 그 사본을 고른 저장소와 동기화한다.
+  // 이전에 연결한 폴더 기록은 읽지 않고(폴더 파일은 그대로 둔다) 작업 사본만 사용한다.
+  try{stores=(await DB.stores()||[]).filter(s=>s.cloud)}catch(e){stores=[];toast('브라우저 저장소를 열지 못했습니다. Chrome, Edge 또는 Whale에서 여세요.')}
   try{legacy=await DB.legacyAll()||[]}catch(e){legacy=[]}
-  if(!curStore()) curSid=(live()[0]||{}).id||'';
   render();
-  await Promise.all(stores.map(checkStore));
-  await load();
-  if(!stores.length&&legacy.length) setTab('list');
+  try{await portalActivateCloudStore()}catch(e){toast(storeErr(e))}
 }
 TYPES.supabase=['브라우저 작업 사본','☁'];
 const portalCloudStoreId='PORTAL_SUPABASE_WORKING';
@@ -987,5 +819,5 @@ window.portalProjectSummary=()=>({items:projects.map(p=>({name:p.name,date:p.upd
 window.PortalProjectReady=init();
 })();
 </script>
-<script src="vendor/fflate.min.js?v=c3b34f2e9f5e" defer></script><script src="workbook-preserve.js?v=785d73e92b96" defer></script><script src="/portal01/folder-storage.js?v=cf2b0103219b" defer></script><link rel="stylesheet" href="/portal01/storage-flow.css?v=d58290ca1a88"><script src="/portal01/recovery-package.js?v=40af9048928c" defer></script><script src="/portal01/storage-flow.js?v=eaf68a829b80" defer></script><script src="/portal01/storage-models.js?v=6788d2f6408c" defer></script><script src="/portal01/storage-adapters.js?v=859e1188221c" defer></script><script src="/portal01/cloud-ui.js?v=df0d28706623" defer></script><script src="/portal01/app-shell.js?v=27717529b822" defer></script><script src="/portal01/bridge.js?v=741de422b9d3"></script><script src="/portal01/item-sharing.js?v=f80b98298a4a" defer></script><script src="/portal01/item-sharing-adapters.js?v=3174db6bdeb5" defer></script></body>
+<script src="vendor/fflate.min.js?v=c3b34f2e9f5e" defer></script><script src="workbook-preserve.js?v=785d73e92b96" defer></script><script src="/portal01/folder-storage.js?v=cf2b0103219b" defer></script><link rel="stylesheet" href="/portal01/storage-flow.css?v=d58290ca1a88"><script src="/portal01/recovery-package.js?v=40af9048928c" defer></script><script src="/portal01/storage-flow.js?v=eaf68a829b80" defer></script><script src="/portal01/storage-models.js?v=6788d2f6408c" defer></script><script src="/portal01/storage-adapters.js?v=859e1188221c" defer></script><script src="/portal01/cloud-ui.js?v=df0d28706623" defer></script><script src="/portal01/app-shell.js?v=17bfe7254b60" defer></script><script src="/portal01/bridge.js?v=741de422b9d3"></script><script src="/portal01/item-sharing.js?v=f80b98298a4a" defer></script><script src="/portal01/item-sharing-adapters.js?v=3174db6bdeb5" defer></script></body>
 </html>

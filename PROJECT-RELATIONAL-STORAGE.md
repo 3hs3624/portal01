@@ -1,6 +1,6 @@
 # Project Management 관계형 클라우드 저장
 
-Supabase 저장소만 관계형 테이블 + JSONB + 비공개 Storage 방식으로 전환합니다. 브라우저 작업 사본과 기존 WBS-PM 로컬 폴더, OneDrive/Google Drive 동기화 폴더는 기존 JSON·엑셀 형식을 그대로 사용합니다. 공통 저장소 선택·비교·백업·복구 화면도 유지합니다.
+Supabase 저장소만 관계형 테이블 + JSONB + 비공개 Storage 방식으로 전환합니다. 브라우저 작업 사본(내부 `WBS-PM` 가상 경로)과 공통 저장소의 로컬 폴더, OneDrive/Google Drive 동기화 폴더는 기존 JSON·엑셀 형식을 그대로 사용합니다. 사용자가 PC 폴더를 `WBS-PM`으로 직접 연결하던 기능은 2026-12-15에 삭제했습니다. 공통 저장소 선택·비교·백업·복구 화면도 유지합니다.
 
 ## 구성
 
