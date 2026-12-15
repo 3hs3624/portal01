@@ -83,4 +83,5 @@ HostBridge 분리, 네이티브 파일/SQLite 작업공간, 계정별 보안 키
   - 결과는 `desktop/recovery-report-<phase>.json`(gitignore)에 남깁니다. 시험이 끝나면 임시 profile을 지웁니다.
 - 실행: `npm run stage && npm run recovery`(Linux CI는 `xvfb-run -a`와 `PORTAL01_NO_SANDBOX=1`). `.github/workflows/desktop-preview.yml`의 4 OS 매트릭스에 Linux·Windows/Mac 단계를 추가했습니다. 보고서는 기존 artifact에 함께 올립니다.
 - 시험은 로그인 셸의 실제 인증을 쓰지 않습니다. 브라우저 fixture와 같은 부모 플래그(`__portalAuthenticated`, fixture 계정 ID)만 설정합니다. PM은 프로젝트 팝업 창 흐름 때문에 브라우저 시험(`tests/pm_bi_recovery.py`)으로만 검증합니다.
-- 설치형은 `setPermissionRequestHandler`로 권한 요청을 기본 거부하고 네이티브 폴더 대화상자 흐름을 검증하지 않았습니다. 따라서 외부 자동 백업(폴더 쓰기)의 설치형 동작은 미검증입니다. 설치형 전용 백업(HostBridge·SQLite)은 E04/E08 범위입니다.
+- 설치형은 `setPermissionRequestHandler`로 권한 요청을 기본 거부합니다. 2026-12-15 검증에서 Linux Electron 43(xvfb·xdotool로 GTK 폴더 대화상자 조작)으로 실측한 결과, 폴더를 고르면 `fileSystem` 쓰기 권한 요청이 거부되어 폴더가 저장되지 않았고 화면에는 사실과 다른 `폴더 선택을 취소했습니다.`가 표시됐습니다(권한을 허용하도록 바꾼 시험 실행에서는 선택→켜기→첫 파일 쓰기·검사가 동작). 정책을 유지하고, 설치형(`portal01:` 출처)에서는 외부 자동 백업 영역을 미지원(`data-recovery-auto=unsupported`)으로 표시해 폴더 선택·켜기 버튼을 두지 않습니다. `recovery-smoke.cjs` restore 단계가 4 OS에서 이 표시를 확인합니다. 설치형에서는 `복구본 파일 만들기`로 직접 보관합니다. 설치형 전용 백업(HostBridge·SQLite)은 E04/E08 범위입니다.
+- 같은 권한 정책 때문에 저장소의 로컬·OneDrive·Google Drive 폴더 연결도 설치형에서는 같은 방식으로 거부될 것으로 보이며(E02 범위 밖, 미검증), 설치형 HostBridge 단계에서 다룹니다.
