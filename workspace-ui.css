@@ -56,9 +56,6 @@ html:root[data-portal-app^=insight][data-theme=dark],html:root[data-portal-app^=
 [data-portal-app] .title-row button{font-size:11px;padding:7px 10px}
 [data-portal-app=projects] .title-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 20px}
 [data-portal-app=projects] .title-row .acts{margin:0;justify-content:flex-end;grid-column:2;grid-row:1}
-[data-portal-app=projects] .title-row #stbox{grid-column:1/-1;grid-row:2;border:0;border-radius:0;padding:0;gap:10px;font-size:10px;color:var(--muted)}
-[data-portal-app=projects] .stbox .lb,[data-portal-app=projects] .stbox .dot,[data-portal-app=projects] .stbox select{font-size:10px;font-weight:400}
-[data-portal-app=projects] .stbox button{font-size:10px;padding:4px 7px}
 [data-portal-app=projects] .filters{background:var(--bg);border:1px solid var(--line);padding:12px;gap:10px}
 [data-portal-app=projects] .inp,[data-portal-app=projects] .btn{font-size:12px}
 [data-portal-app=projects] .tbl{font-size:12px}
@@ -66,7 +63,6 @@ html:root[data-portal-app^=insight][data-theme=dark],html:root[data-portal-app^=
 [data-portal-app=projects] .tbl td{padding:12px 14px}
 [data-portal-app=projects] .notice .tx{font-size:12px}
 [data-portal-app=projects] .notice .tx b.h{font-size:14px;font-weight:600}
-[data-portal-app=projects] body:has(#tab-store:not([hidden])) .title-row .acts{display:none}
 [data-portal-app=insight] .data-tools,[data-portal-app=insight] .chart-toolbar,[data-portal-app=insight] th{background:var(--bg)}
 [data-portal-app=insight] .data-tools{gap:10px;padding:12px 16px}
 [data-portal-app=insight] .data-tools input,[data-portal-app=insight] .data-tools select{font-size:12px;min-height:34px}
@@ -84,7 +80,6 @@ html:root[data-portal-app^=insight][data-theme=dark],html:root[data-portal-app^=
  [data-portal-app] .portal-workspace-header,[data-portal-app=projects] .topbar>.wrap{padding-left:16px;padding-right:16px}
  [data-portal-app=projects] .title-row{display:flex;flex-wrap:wrap;align-items:flex-start}
  [data-portal-app=projects] .portal-page-heading{flex:1 1 100%}
- [data-portal-app=projects] .title-row #stbox{order:3;flex-basis:100%}
  [data-portal-app=projects] .title-row .acts{justify-content:flex-start;flex-wrap:wrap}
 }
 @media(max-width:640px){

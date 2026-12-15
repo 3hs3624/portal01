@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from threading import Thread
 from http.server import ThreadingHTTPServer
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from write_studio_blocks import StudioHandler
 
 
@@ -27,10 +27,11 @@ def run(base):
    assert f.locator('#portal-app-sidebar').bounding_box()['width']==227
    assert f.locator('.portal-workspace-header').bounding_box()['height']==67
    if app=='projects':
-    f.locator('[data-tab=store]').click();f.locator('#tab-store').wait_for(state='visible');assert f.locator('.title-row h1').inner_text()=='저장소 설정'
-    f.locator('[data-tab=list]').focus();page.keyboard.press('ArrowDown');assert f.locator('[data-tab=store]').get_attribute('aria-selected')=='true'
-    f.locator('[data-tab=list]').click();f.locator('#tab-list').wait_for(state='visible')
-    frame.evaluate('PortalWorkspaceAdapter.prepare()');f.locator('#portal-app-theme').click();f.locator('#btn-new').click();f.locator('#p-name').fill('UI regression project');f.locator('#p-client').fill('Local test');f.locator('#p-start').fill('2026-11-01');f.locator('#p-end').fill('2026-12-31')
+    assert f.locator('[data-tab]').count()==1 and f.locator('[data-tab=store],#tab-store,#stbox,#cmodal').count()==0,'PM must not keep a separate WBS-PM storage menu'
+    f.locator('#tab-list').wait_for(state='visible');assert f.locator('.title-row h1').inner_text()=='프로젝트 관리'
+    expect(f.locator('#btn-new')).to_be_enabled();assert frame.evaluate('PortalWorkspaceAdapter.isEmpty()')==False,'PM must start on the working copy without a folder connection'
+    assert '고른 저장소' in f.locator('#note-where').inner_text()
+    f.locator('#portal-app-theme').click();f.locator('#btn-new').click();f.locator('#p-name').fill('UI regression project');f.locator('#p-client').fill('Local test');f.locator('#p-start').fill('2026-11-01');f.locator('#p-end').fill('2026-12-31')
     with context.expect_page() as popup_event:f.locator('#pm-ok').click()
     popup=popup_event.value;popup.on('pageerror',lambda e:errors.append(str(e)));popup.on('console',lambda m:csp.append(m.text) if 'Content Security Policy' in m.text else None)
 

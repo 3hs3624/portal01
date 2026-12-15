@@ -148,7 +148,7 @@
 
 ## apps/projects/index.html
 
-컨트롤 수: 33
+컨트롤 수: 28
 
 | 종류 | ID/이름 | 표시·접근성 이름 | 속성·선택지 |
 |---|---|---|---|
@@ -159,7 +159,6 @@
 | button | btn-new | 등록 |  |
 | button | btn-reload | 새로고침 |  |
 | button | — | 프로젝트 목록 | role=tab, data-tab=list |
-| button | — | 저장소 설정 | role=tab, data-tab=store |
 | input | f-kw | 검색어 |  |
 | select | f-year | 사업연도 | ; 사업연도 전체 [] |
 | select | f-pstat | 진행 상태 | ; 진행 상태 전체 [] / 제안 [] / 착수 준비 [] / 진행 중 [] / 검수 [] / 완료 [] / 보류 [] |
@@ -167,6 +166,7 @@
 | button | btn-search | 조회 |  |
 | button | btn-backup | 전체 백업 내려받기 (JSON) |  |
 | input | restore-file | 백업 불러오기 | type=file, accept=.json,application/json |
+| button | btn-legacy-import | 이전 버전 브라우저 데이터 가져오기 |  |
 | input | p-name | 사업명 * | maxlength=120, required=true |
 | input | p-client | 발주기관 * | maxlength=80, required=true |
 | select | p-pstat | 진행 상태 | ; 제안 [] / 착수 준비 [] / 진행 중 [] / 검수 [] / 완료 [] / 보류 [] |
@@ -180,11 +180,6 @@
 | button | pm-del | 삭제 |  |
 | button | pm-cancel | 취소 |  |
 | button | pm-ok | 등록 |  |
-| button | c-pick | 폴더 선택 | type=button |
-| input | c-name | 저장소 이름 * | maxlength=40 |
-| select | c-type | 유형 | ; 로컬 폴더 [local] / OneDrive 동기화 [onedrive] / Google Drive 동기화 [gdrive] |
-| button | c-cancel | 취소 |  |
-| button | c-ok | 연결 |  |
 
 ## apps/projects/index.html#dash-tpl
 
@@ -579,7 +574,7 @@
 | storage-flow.js | api, apply, autoBackup, autoBackupNow, autoDB, autoFolder, autoPanel, autoPull, autoSection, autoSync, autoTick, autoWarn, backupPair, backupView, backups, baseline, begin, bootstrap, busyEditor, capture, checkRecovery, chooseAutoFolder, clearBaseline, comparison, consequence, counts, db, download, downloadBackup, exportRecovery, field, freshTarget, guide, guideBox, hashOf, header, importLegacy, loadAutoFolder, loadRecoveryStatus, main, markPending, onWorkingSaved, open, paused, putBackups, recoveryKey, recoveryPicker, recoverySection, refresh, render, renderRows, restore, restoreRecovery, review, run, savePolicy, saveRecoveryStatus, say, scheduleAuto, setBaseline, showBackups, sourceReady, summaryCard, syncCard, syncTarget, synced | 해당 소스의 생성 로직 참조 |
 | storage-models.js | compare, encode, insightItems, projectItems, projectKey, semanticFile, summary | 해당 소스의 생성 로직 참조 |
 | storage-status.js | paint | 해당 소스의 생성 로직 참조 |
-| apps/projects/index.html (inline) | applyTheme, checkStore, closeForm, countStores, deleteProject, deleteStore, download, fileExists, fillWindow, filtered, getTemplate, init, legacyBackup, listMetas, load, loadExcel, metaFor, newId, noticeHTML, openConnect, openDashboard, openForm, openImport, openWindow, portalActivateCloudStore, readForm, readJSON, readProject, reconnect, relinkStore, render, renderAll, renderImport, renderPstatOptions, renderStoreBox, renderStoreTab, rootOf, runImport, selectStore, setTab, showBlocked, snapDir, snapFile, status, storeErr, submitForm, unlinkStore, winFeatures, writeFile, writeMeta, writeProject | 해당 소스의 생성 로직 참조 |
+| apps/projects/index.html (inline) | applyTheme, checkStore, closeForm, deleteProject, download, fileExists, fillWindow, filtered, getTemplate, init, legacyBackup, listMetas, load, loadExcel, metaFor, newId, noticeHTML, openDashboard, openForm, openImport, openWindow, portalActivateCloudStore, readForm, readJSON, readProject, render, renderAll, renderImport, renderPstatOptions, renderStoreBox, rootOf, runImport, showBlocked, snapDir, snapFile, status, storeErr, submitForm, winFeatures, writeFile, writeMeta, writeProject | 해당 소스의 생성 로직 참조 |
 | apps/projects/index.html#dash-tpl (inline) | addLoaded, agg, applyCellEdit, applySaved, applyStaged, applyTheme, bindCal, bindCompare, bindGantt, bindGuide, bindProj, bindStatic, bindVersions, bindWBS, boot, buildDocument, buildImport, buildWorkbook, changed, closeConflict, closeLoad, closeSamplePop, closeSave, commitExt, compareSources, compute, confirmHTML, conflictForce, conflictReload, cv, diffStates, diffTable, doDelete, doSave, downloadHTML, downloadJSON, exitExt, exitPreview, exportXlsx, findNode, findTask, flatTasks, gapState, gotoTask, hostInfo, hostNotify, keepFocus, leafCalc, leavesOf, listSnapFolder, loadExcel, loadFolderList, loadPicked, lockBasic, makeCal, move, normalize, offerFile, openConflict, openLoad, openSamplePop, openSave, parentArr, parseWorkbook, preservedBytes, readFile, readSnapFile, recompute, regroup, renderAll, renderBanner, renderCal, renderCompare, renderDashboard, renderDiff, renderGantt, renderImport, renderLoad, renderLoc, renderPreview, renderProj, renderSample, renderSaveTargets, renderSavebox, renderStoreChip, renderVersions, renderWBS, restoreVersion, rollup, rowHTML, safeJSON, savedTask, scrollToBase, setDepth, setSub, setView, snapFileName, storeInfo, storeSave, storeSnapList, summarize, syncBasicFromHost, taskPanelHTML, tipHTML, toDateStr, toPct, toPkg, toast, visibleRows | 해당 소스의 생성 로직 참조 |
 
-정적 컨트롤 합계: 325 / 블록 명령: 102 / 모듈: 81
+정적 컨트롤 합계: 320 / 블록 명령: 102 / 모듈: 81

@@ -159,7 +159,8 @@ ExcelJS와 `workbook-preserve.js`/fflate를 사용합니다. 테스트는 파일
 
 ### 10. 데이터·저장 구조
 
-- 폴더: `WBS-PM/projects/<ID>.meta.json`, `<ID>.json`, `<ID>/snapshots/*.json` 및 관련 엑셀. 메타는 목록 기본정보/진척 요약/최종 저장을 빠르게 표시합니다.
+- WBS-PM 폴더 직접 연결(`저장소 설정` 메뉴)은 2026-12-15 사용자 결정으로 삭제했습니다. 아래 경로는 브라우저 작업 사본 내부 경로이며 저장 위치는 상단 공통 저장소 화면에서만 고릅니다.
+- 작업 사본 내부 경로(가상 폴더): `WBS-PM/projects/<ID>.meta.json`, `<ID>.json`, `<ID>/snapshots/*.json` 및 관련 엑셀. 메타는 목록 기본정보/진척 요약/최종 저장을 빠르게 표시합니다.
 - 패키지: `wbs-dashboard`의 projectId/current/snapshots/revision 계열. 현재 스키마의 인덱스와 스냅샷 파일에서 이전 호환 패키지를 재구성합니다.
 - 현재본: project, settings, phases→activities→tasks, holidays, milestones, sample, 원본 excelTemplate 및 추가 속성.
 - 브라우저 작업 사본: `PortalCloudFiles`의 파일/폴더 가상 핸들과 계정별 IndexedDB. 선택한 로컬 폴더의 File System Access 핸들과 동일한 호출 계약을 제공합니다.

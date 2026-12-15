@@ -27,8 +27,8 @@
    shell.append(sidebar,main);tabs.classList.add('portal-workspace-nav');tabs.setAttribute('aria-label','프로젝트 메뉴');tabs.setAttribute('aria-orientation','vertical');sidebar.append(create('div','portal-workspace-label','MY WORKSPACE'),tabs);
    const heading=main.querySelector('.title-row h1');if(heading){const group=create('div','portal-page-heading');heading.before(group);group.append(create('div','portal-breadcrumb','내 작업공간 / 프로젝트'),heading);}
    const tabButtons=[...tabs.querySelectorAll('[data-tab]')];
-   for(const button of tabButtons){const label=create('span','',button.textContent);button.replaceChildren(icon(button.dataset.tab==='list'?'projects':'settings'),label);button.setAttribute('aria-controls','tab-'+button.dataset.tab);button.title=label.textContent;}
-   const sync=()=>{for(const button of tabButtons)button.tabIndex=button.getAttribute('aria-selected')==='true'?0:-1;const storage=tabButtons.some(b=>b.dataset.tab==='store'&&b.getAttribute('aria-selected')==='true');if(heading)heading.textContent=storage?'저장소 설정':'프로젝트 관리';};
+   for(const button of tabButtons){const label=create('span','',button.textContent);button.replaceChildren(icon('projects'),label);button.setAttribute('aria-controls','tab-'+button.dataset.tab);button.title=label.textContent;}
+   const sync=()=>{for(const button of tabButtons)button.tabIndex=button.getAttribute('aria-selected')==='true'?0:-1;if(heading)heading.textContent='프로젝트 관리';};
    new MutationObserver(sync).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});sync();
    tabs.addEventListener('keydown',event=>{const index=tabButtons.indexOf(document.activeElement);if(index<0)return;let next;if(event.key==='ArrowDown')next=(index+1)%tabButtons.length;else if(event.key==='ArrowUp')next=(index-1+tabButtons.length)%tabButtons.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=tabButtons.length-1;else return;event.preventDefault();tabButtons[next].focus();tabButtons[next].click();});
    const add=main.querySelector('#btn-new');if(add?.lastChild?.nodeType===Node.TEXT_NODE)add.lastChild.textContent='새 프로젝트';
@@ -75,7 +75,7 @@
    const legacy=document.querySelector('#openStorage');if(legacy)legacy.hidden=true;
   }
   if(id==='insight'||id==='projects'){
-   const settings=document.querySelector(id==='insight'?'#settings':'#tab-store');if(settings){const card=document.createElement('div');card.className='card portal-storage-entry';const title=document.createElement('h2');title.textContent='저장소';const text=document.createElement('p');text.textContent='브라우저 · Supabase · 로컬 폴더 · OneDrive · Google Drive';const content=document.createElement('div');content.className='portal-storage-entry-content';content.append(title,text);const open=document.createElement('button');open.type='button';open.className='portal-storage-select';open.textContent='저장소 선택';open.onclick=()=>window.PortalCloudUI.open();card.append(content,open);settings.prepend(card)}
+   const settings=id==='insight'?document.querySelector('#settings'):null;if(settings){const card=document.createElement('div');card.className='card portal-storage-entry';const title=document.createElement('h2');title.textContent='저장소';const text=document.createElement('p');text.textContent='브라우저 · Supabase · 로컬 폴더 · OneDrive · Google Drive';const content=document.createElement('div');content.className='portal-storage-entry-content';content.append(title,text);const open=document.createElement('button');open.type='button';open.className='portal-storage-select';open.textContent='저장소 선택';open.onclick=()=>window.PortalCloudUI.open();card.append(content,open);settings.prepend(card)}
    const oldList=document.querySelector('.storage-list');if(oldList)oldList.hidden=true;
    const oldTitle=document.querySelector('.storage-overview h2');if(oldTitle)oldTitle.textContent='브라우저 자동 저장 설정';
   }
