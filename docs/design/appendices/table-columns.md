@@ -1,6 +1,6 @@
 # 테이블 컬럼 상세 부록
 
-소스 정의 테이블 40개. SQL에서 재생성한 물리 정의이며 운영 DB 실측 결과가 아닙니다.
+소스 정의 테이블 43개. SQL에서 재생성한 물리 정의이며 운영 DB 실측 결과가 아닙니다.
 
 NULL 표시는 PK의 암묵 NOT NULL을 반영합니다. UNIQUE/FK/CHECK/DEFAULT/IDENTITY는 원문 정의를 함께 제공합니다. `auth.users` 및 Supabase Storage 내부 테이블은 외부 관리 객체이며 별도 재생성하지 않습니다.
 
@@ -1009,4 +1009,118 @@ create index shared_members_recipient on portal_sharing.shared_members(user_id,i
 create table portal_sharing.shared_versions(
  item_id uuid not null references portal_sharing.shared_items(id) on delete cascade,revision uuid not null,workspace jsonb not null,actor_id uuid not null,saved_at timestamptz not null default now(),primary key(item_id,revision)
 );
+```
+
+## TB-041 portal_metadata.change_requests
+
+portal_metadata.change_requests
+근거: [portal-metadata-governance.sql:15](../../../portal-metadata-governance.sql#L15). PK: `id`.
+
+| 컬럼 | 물리 타입 | NULL 허용 | 의미 | 원문 제약·기본값 |
+|---|---|---|---|---|
+| id | uuid | 아니오 | 행 UUID 식별자 | id uuid primary key default gen_random_uuid() |
+| app_id | text | 아니오 | 앱 코드 markdown/projects/insight 중 테이블 허용 범위 | app_id text not null check(app_id in('insight','projects')) |
+| kind | text | 아니오 | kind 도메인 값; 해당 원형 객체 계약 참조 | kind text not null check(kind in('release','rollback','reset')) |
+| status | text | 아니오 | 작업 상태(코드 정의서 참조) | status text not null default 'review' check(status in('review','applied','rejected','withdrawn')) |
+| package | jsonb | 예 | package 도메인 값; 해당 원형 객체 계약 참조 | package jsonb |
+| package_version | text | 예 | package_version 도메인 값; 해당 원형 객체 계약 참조 | package_version text |
+| checksum | text | 예 | checksum 도메인 값; 해당 원형 객체 계약 참조 | checksum text check(checksum ~ '^sha256:[0-9a-f]{64}$') |
+| base_version | text | 아니오 | base_version 도메인 값; 해당 원형 객체 계약 참조 | base_version text not null |
+| base_checksum | text | 아니오 | base_checksum 도메인 값; 해당 원형 객체 계약 참조 | base_checksum text not null |
+| changes | jsonb | 아니오 | changes 도메인 값; 해당 원형 객체 계약 참조 | changes jsonb not null default '[]' check(jsonb_typeof(changes)='array' and jsonb_array_length(changes)<=200) |
+| reason | text | 아니오 | reason 도메인 값; 해당 원형 객체 계약 참조 | reason text not null check(length(btrim(reason)) between 1 and 240) |
+| target_request | uuid | 예 | target_request 도메인 값; 해당 원형 객체 계약 참조 | target_request uuid references portal_metadata.change_requests(id) |
+| requested_by | uuid | 아니오 | requested_by 도메인 값; 해당 원형 객체 계약 참조 | requested_by uuid not null |
+| requested_at | timestamptz | 아니오 | requested_at 도메인 값; 해당 원형 객체 계약 참조 | requested_at timestamptz not null default now() |
+| decided_by | uuid | 예 | decided_by 도메인 값; 해당 원형 객체 계약 참조 | decided_by uuid |
+| decided_at | timestamptz | 예 | decided_at 도메인 값; 해당 원형 객체 계약 참조 | decided_at timestamptz |
+| decision_note | text | 아니오 | decision_note 도메인 값; 해당 원형 객체 계약 참조 | decision_note text not null default '' check(length(decision_note)<=240) |
+
+관계·테이블 제약:
+- `check((kind='reset')=(package is null))`
+- `check(package is null or (checksum is not null and package_version is not null))`
+- `check(status<>'applied' and status<>'rejected' or decided_by is not null and decided_by<>requested_by)`
+- `check(status='review' or decided_at is not null)`
+
+```sql
+create table portal_metadata.change_requests(
+ id uuid primary key default gen_random_uuid(),
+ app_id text not null check(app_id in('insight','projects')),
+ kind text not null check(kind in('release','rollback','reset')),
+ status text not null default 'review' check(status in('review','applied','rejected','withdrawn')),
+ package jsonb,package_version text,checksum text check(checksum ~ '^sha256:[0-9a-f]{64}$'),
+ base_version text not null,base_checksum text not null,
+ changes jsonb not null default '[]' check(jsonb_typeof(changes)='array' and jsonb_array_length(changes)<=200),
+ reason text not null check(length(btrim(reason)) between 1 and 240),
+ target_request uuid references portal_metadata.change_requests(id),
+ requested_by uuid not null,requested_at timestamptz not null default now(),
+ decided_by uuid,decided_at timestamptz,decision_note text not null default '' check(length(decision_note)<=240),
+ check((kind='reset')=(package is null)),
+ check(package is null or (checksum is not null and package_version is not null)),
+ check(status<>'applied' and status<>'rejected' or decided_by is not null and decided_by<>requested_by),
+ check(status='review' or decided_at is not null)
+);
+```
+
+명시 인덱스:
+```sql
+create unique index metadata_one_open_request on portal_metadata.change_requests(app_id) where status='review';
+create index metadata_requests_app_time on portal_metadata.change_requests(app_id,requested_at desc);
+```
+
+## TB-042 portal_metadata.active_packages
+
+portal_metadata.active_packages
+근거: [portal-metadata-governance.sql:35](../../../portal-metadata-governance.sql#L35). PK: `app_id`.
+
+| 컬럼 | 물리 타입 | NULL 허용 | 의미 | 원문 제약·기본값 |
+|---|---|---|---|---|
+| app_id | text | 아니오 | 앱 코드 markdown/projects/insight 중 테이블 허용 범위 | app_id text primary key check(app_id in('insight','projects')) |
+| request_id | uuid | 아니오 | request_id 도메인 값; 해당 원형 객체 계약 참조 | request_id uuid not null references portal_metadata.change_requests(id) |
+| package | jsonb | 예 | package 도메인 값; 해당 원형 객체 계약 참조 | package jsonb |
+| package_version | text | 예 | package_version 도메인 값; 해당 원형 객체 계약 참조 | package_version text |
+| checksum | text | 예 | checksum 도메인 값; 해당 원형 객체 계약 참조 | checksum text |
+| applied_by | uuid | 아니오 | applied_by 도메인 값; 해당 원형 객체 계약 참조 | applied_by uuid not null |
+| applied_at | timestamptz | 아니오 | applied_at 도메인 값; 해당 원형 객체 계약 참조 | applied_at timestamptz not null default now() |
+
+관계·테이블 제약:
+
+```sql
+create table portal_metadata.active_packages(
+ app_id text primary key check(app_id in('insight','projects')),
+ request_id uuid not null references portal_metadata.change_requests(id),
+ package jsonb,package_version text,checksum text,
+ applied_by uuid not null,applied_at timestamptz not null default now()
+);
+```
+
+## TB-043 portal_metadata.change_events
+
+portal_metadata.change_events
+근거: [portal-metadata-governance.sql:41](../../../portal-metadata-governance.sql#L41). PK: `id`.
+
+| 컬럼 | 물리 타입 | NULL 허용 | 의미 | 원문 제약·기본값 |
+|---|---|---|---|---|
+| id | bigint | 아니오 | 행 UUID 식별자 | id bigint generated always as identity primary key |
+| request_id | uuid | 아니오 | request_id 도메인 값; 해당 원형 객체 계약 참조 | request_id uuid not null references portal_metadata.change_requests(id) |
+| app_id | text | 아니오 | 앱 코드 markdown/projects/insight 중 테이블 허용 범위 | app_id text not null |
+| action | text | 아니오 | action 도메인 값; 해당 원형 객체 계약 참조 | action text not null check(action in('submit','withdraw','reject','approve','apply')) |
+| actor_id | uuid | 아니오 | 행위를 실행한 계정 UUID; 삭제 후 감사 보존에 유의 | actor_id uuid not null |
+| details | jsonb | 아니오 | details 도메인 값; 해당 원형 객체 계약 참조 | details jsonb not null default '{}' |
+| created_at | timestamptz | 아니오 | 생성 시각 | created_at timestamptz not null default now() |
+
+관계·테이블 제약:
+
+```sql
+create table portal_metadata.change_events(
+ id bigint generated always as identity primary key,
+ request_id uuid not null references portal_metadata.change_requests(id),app_id text not null,
+ action text not null check(action in('submit','withdraw','reject','approve','apply')),
+ actor_id uuid not null,details jsonb not null default '{}',created_at timestamptz not null default now()
+);
+```
+
+명시 인덱스:
+```sql
+create index metadata_events_request on portal_metadata.change_events(request_id,id);
 ```

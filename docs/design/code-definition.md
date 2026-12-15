@@ -56,6 +56,10 @@
 | 프로젝트 진행 표시 | 제안/착수 준비/진행 중/검수/완료/보류 | 목록의 pstatus 한글 값 자체를 저장. 목록·순서·색(tone)·사용 여부·기본값(표시 진행 중, 새 프로젝트 착수 준비)은 `metadata/projects.json` `codeSets.projectStatus` 정의(M4) |
 | 메타데이터 패키지 상태 | draft/review/released/retired | 초안/검토 중/배포됨/폐기(retired는 예약) |
 | 메타데이터 변경 구분 | release/rollback/reset | 배포/되돌림/기본으로 |
+| 메타데이터 변경 요청 상태(M6 서버) | review/applied/rejected/withdrawn | 승인 대기/적용/반려/철회. 결정은 한 번만 가능 |
+| 메타데이터 변경 이벤트(M6 서버) | submit/withdraw/reject/approve/apply | 요청/철회/반려/승인/적용. 감사 로그 action은 `metadata_<이벤트>` |
+| 메타데이터 권한(M6 서버) | meta.request/meta.approve | 변경 요청/변경 승인·적용. 권한 범위 `metadata` |
+| 메타데이터 패키지 출처 | default/override/organization | 기본 정의/로컬 사용자 배포/조직 승인 패키지 |
 | 일정 판정 | done/todo/bad/prog | 완료/예정/지연 또는 기한경과/진행. 완료 기준 `policies.completeRatio`(0.9995), 지연 기준 `policies.delayGapPoints`(10%p) |
 | WBS 태스크 | done/prog/todo | 진척·실제 시작으로 계산 |
 | WBS 지연 | overdue/lateStart/lateFinish/null | 종료 지연/착수 지연/지연 완료/없음 |

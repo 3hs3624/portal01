@@ -76,6 +76,16 @@ UI 비활성만으로 인가를 대신하지 않습니다. 계정별 데이터�
 
 로그 보관 설정은 기본180일/1~3650일, 활성 여부·마지막 실행을 관리합니다. 자동 정리는 KST 일자당 중복 실행을 제한하고 삭제 건수/기준을 감사 기록합니다. 실제 사용자 계정 삭제·메일 발송·운영 로그 정리는 문서 검증에 포함하지 않습니다. 근거: user_deletion/log_retention migrations, user_delete_handler.mjs, admin_deletion_sql.mjs.
 
+### 3. 2026-12-15 추가: 메타데이터 변경관리 권한(M6)
+
+이 절은 기준선 이후 추가한 변경입니다. `portal-metadata-governance.sql`은 권한 `meta.request`(메타데이터 변경 요청)와 `meta.approve`(메타데이터 변경 승인·적용)를 범위 `metadata`로 추가하고, 기본 `system_admin` 역할에만 부여합니다. 일반 사용자·member 역할에는 자동 부여하지 않습니다. 요청자는 자기 요청을 승인·반려할 수 없고(관리자 포함), 승인자는 요청자가 아니어야 하며 반려에는 의견이 필요합니다. 요청·결정·적용 단계는 `portal_private.audit_logs`에 `metadata_<이벤트>`로 남고, 비공개 `portal_metadata` 기록은 수정·삭제할 수 없습니다. 시스템관리 권한 목록은 이 범위를 `메타데이터 변경관리`로 표시합니다. 상세는 [공통 설계 M6](../../design/common.md)과 PTL-07 AT09~AT11을 따릅니다.
+
+| ID와 시나리오 | Given | When | Then |
+|---|---|---|---|
+| PTL-01-AT05 본인 승인 금지 | 관리자가 meta.request와 meta.approve를 모두 가진다 | 본인이 올린 메타데이터 요청을 승인한다 | 서버가 42501로 거부하고 적용 패키지를 바꾸지 않는다 |
+
+검증: `tests/metadata_governance_sql.mjs`.
+
 ## 근거와 연관 문서
 
 REA는 문서 분류와 형식만 참고합니다. Portal 업무 규칙은 자체 소스와 기존 설계에서 가져옵니다.

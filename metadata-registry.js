@@ -1,10 +1,12 @@
 'use strict';
-/* Portal metadata registry (metadata engine M2·M5).
-   The active package of an app is the released local override when one is valid, otherwise the packaged
-   default (metadata-defaults.js). Overrides are imported as drafts, released with a change record, rolled
-   back to an earlier release or reset to the default. Apps read the active package when they open. */
+/* Portal metadata registry (metadata engine M2·M5·M6).
+   Organization mode (M6): when the portal's Supabase has portal-metadata-governance.sql, the organization package
+   applied through request -> independent approval is authoritative for every user (or the packaged default after a
+   reset); local releases are disabled and the local draft only stages a change request.
+   Local mode (M5, no server or not signed in): the active package is the released local override when one is valid,
+   otherwise the packaged default (metadata-defaults.js). Apps read the active package when they open. */
 (function(root){
- const KEY='portal-metadata-packages-v1',HISTORY_LIMIT=30,SEMVER=/^(\d+)\.(\d+)\.(\d+)$/;
+ const KEY='portal-metadata-packages-v1',ORG_KEY='portal-metadata-org-v1',HISTORY_LIMIT=30,SEMVER=/^(\d+)\.(\d+)\.(\d+)$/;
  const STATUSES=['draft','review','released','retired'];
  const defaults=app=>(root.PortalMetadataDefaults||{})[app]||null;
  const clone=v=>JSON.parse(JSON.stringify(v));
@@ -31,7 +33,7 @@
    return errors;
   }
  };
- function registerValidator(app,fn){validators[app]=fn}
+ function registerValidator(app,fn){validators[app]=fn;valid.clear()}
  function validate(app,pkg){
   const base=defaults(app),errors=[];
   if(!base)return ['기본 패키지가 없는 앱입니다: '+app];
@@ -47,13 +49,22 @@
  }
  // Validation of the stored override is cached per stored content (not the unchecked checksum field); apps read definitions often.
  const valid=new Map();
- function active(app){
+ const isValid=(app,o)=>{const key=app+'|'+canonical(o);if(!valid.has(key))valid.set(key,!validate(app,o).length);return valid.get(key)};
+ // Organization cache: {configured,apps,packages:{app:{package,checksum,packageVersion,requestId,appliedAt,verified}},fetchedAt}.
+ function readOrg(){try{const v=JSON.parse(root.localStorage?.getItem(ORG_KEY)||'null');return v?.configured===true&&Array.isArray(v.apps)?v:null}catch{return null}}
+ const governed=app=>!!readOrg()?.apps.includes(app);
+ function orgEntry(app){const org=readOrg();return org?.apps.includes(app)?org.packages?.[app]||null:null}
+ // latest(app): the package the stored state says applies now. active(app): what this open document uses; once an
+ // organization sync runs, the document keeps the package it started with until reload so dependent UI stays consistent.
+ const pinned=new Map();
+ function active(app){return pinned.has(app)?pinned.get(app):latest(app)}
+ function latest(app){
   const base=defaults(app);if(!base)throw Error('메타데이터 패키지가 없습니다: '+app);
+  if(governed(app)){const e=orgEntry(app),p=e?.package;return p&&e.verified===true&&p.checksum===e.checksum&&isValid(app,p)?p:base}
   const o=read()[app]?.active;if(!o||o.status!=='released')return base;
-  const key=app+'|'+canonical(o);if(!valid.has(key))valid.set(key,!validate(app,o).length);
-  return valid.get(key)?o:base;
+  return isValid(app,o)?o:base;
  }
- const source=app=>active(app)===defaults(app)?'default':'override';
+ const source=app=>latest(app)===defaults(app)?'default':governed(app)?'organization':'override';
  function summarize(a,b){
   const changes=[],keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
   for(const k of keys){const x=a?.[k],y=b?.[k];if(canonical(x)===canonical(y))continue;
@@ -71,7 +82,7 @@
   const sum=await checksum(pkg.definitions);if(pkg.checksum&&pkg.checksum!==sum)throw Error('checksum이 내용과 다릅니다. 파일이 손상되었거나 손으로 바뀌었습니다.');
   const draft={...pkg,status:'draft',checksum:sum,importedAt:new Date().toISOString(),importedBy:actor()};
   const store=read();slot(store,app).draft=draft;write(store);
-  return {draft,changes:summarize(active(app).definitions,draft.definitions)};
+  return {draft,changes:summarize(latest(app).definitions,draft.definitions)};
  }
  function record(store,app,from,to,kind,reason){
   const s=slot(store,app),entry={changeId:'chg_'+root.crypto.randomUUID(),kind,app,fromVersion:from.packageVersion,toVersion:to.packageVersion,fromChecksum:from.checksum,toChecksum:to.checksum,changes:summarize(from.definitions,to.definitions),reason:String(reason||'').slice(0,240),actor:actor(),at:new Date().toISOString(),package:clone(to)};
@@ -79,29 +90,86 @@
  }
  // draft -> review: the draft is frozen for review; only a reviewed draft can be released.
  function submitReview(app){
-  const store=read(),s=slot(store,app);if(!s.draft)throw Error('검토할 초안이 없습니다.');if(s.draft.status!=='draft')throw Error('이미 검토 중입니다.');
+  localOnly(app);const store=read(),s=slot(store,app);if(!s.draft)throw Error('검토할 초안이 없습니다.');if(s.draft.status!=='draft')throw Error('이미 검토 중입니다.');
   const errors=validate(app,s.draft);if(errors.length)throw Error(errors.join(' / '));
   s.draft={...s.draft,status:'review',reviewRequestedAt:new Date().toISOString(),reviewRequestedBy:actor()};write(store);return s.draft;
  }
+ const localOnly=app=>{if(governed(app))throw Error('조직 승인 절차를 사용 중입니다. 승인 요청으로 변경하세요.')};
  function release(app,reason){
-  if(!String(reason||'').trim())throw Error('변경 사유를 입력하세요.');
+  localOnly(app);if(!String(reason||'').trim())throw Error('변경 사유를 입력하세요.');
   const store=read(),s=slot(store,app);if(!s.draft)throw Error('배포할 초안이 없습니다.');if(s.draft.status!=='review')throw Error('검토 요청한 초안만 배포할 수 있습니다.');
   const errors=validate(app,{...s.draft,status:'released'});if(errors.length)throw Error(errors.join(' / '));
-  const from=active(app),to={...s.draft,status:'released',releasedAt:new Date().toISOString(),releasedBy:actor()};
+  const from=latest(app),to={...s.draft,status:'released',releasedAt:new Date().toISOString(),releasedBy:actor()};
   const entry=record(store,app,from,to,'release',reason);s.active=to;s.draft=null;write(store);return entry;
  }
  function rollback(app,changeId,reason){
-  const store=read(),s=slot(store,app),target=(s.history||[]).find(x=>x.changeId===changeId);if(!target)throw Error('되돌릴 변경 기록이 없습니다.');
+  localOnly(app);const store=read(),s=slot(store,app),target=(s.history||[]).find(x=>x.changeId===changeId);if(!target)throw Error('되돌릴 변경 기록이 없습니다.');
   const pkg=target.kind==='reset'?defaults(app):target.package;const errors=validate(app,pkg);if(errors.length)throw Error(errors.join(' / '));
-  const from=active(app),to=pkg===defaults(app)?pkg:{...clone(pkg),status:'released'};
+  const from=latest(app),to=pkg===defaults(app)?pkg:{...clone(pkg),status:'released'};
   const entry=record(store,app,from,to,'rollback',reason||`${target.toVersion} 상태로 되돌림`);s.active=to===defaults(app)?null:to;write(store);return entry;
  }
  function reset(app,reason){
-  const store=read(),s=slot(store,app);if(!s.active)throw Error('이미 기본 정의를 쓰고 있습니다.');
-  const entry=record(store,app,active(app),defaults(app),'reset',reason||'기본 정의로 되돌림');s.active=null;write(store);return entry;
+  localOnly(app);const store=read(),s=slot(store,app);if(!s.active)throw Error('이미 기본 정의를 쓰고 있습니다.');
+  const entry=record(store,app,latest(app),defaults(app),'reset',reason||'기본 정의로 되돌림');s.active=null;write(store);return entry;
  }
  function discardDraft(app){const store=read();slot(store,app).draft=null;write(store)}
- function exportPackage(app,which='active'){const p=which==='draft'?read()[app]?.draft:active(app);if(!p)throw Error('내보낼 패키지가 없습니다.');const {importedAt,importedBy,reviewRequestedAt,reviewRequestedBy,...rest}=clone(p);return JSON.stringify(rest,null,1)}
- const state=app=>{const s=read()[app]||{};return {active:active(app),source:source(app),defaultPackage:defaults(app),draft:s.draft||null,history:s.history||[],errors:s.active?validate(app,s.active):[]}};
- root.PortalMetadata=Object.freeze({package:active,definitions:app=>active(app).definitions,source,validate,registerValidator,importDraft,submitReview,release,rollback,reset,discardDraft,exportPackage,state,checksum,summarize,apps:()=>Object.keys(root.PortalMetadataDefaults||{})});
+ function exportPackage(app,which='active'){const p=which==='draft'?read()[app]?.draft:latest(app);if(!p)throw Error('내보낼 패키지가 없습니다.');const {importedAt,importedBy,reviewRequestedAt,reviewRequestedBy,...rest}=clone(p);return JSON.stringify(rest,null,1)}
+ function state(app){
+  const s=read()[app]||{},org=governed(app),e=org?orgEntry(app):null,errors=[];
+  if(org&&e?.package){if(e.verified!==true)errors.push('조직 패키지 checksum이 내용과 다릅니다.');else errors.push(...validate(app,e.package))}
+  else if(!org&&s.active)errors.push(...validate(app,s.active));
+  const now=active(app),next=latest(app);
+  return {active:now,latest:next,reloadNeeded:now.checksum!==next.checksum,source:source(app),governed:org,organization:e,defaultPackage:defaults(app),draft:s.draft||null,history:org?[]:s.history||[],errors};
+ }
+
+ // ---- Organization change control (M6). The portal host exposes PortalMetadataAPI (metadata-cloud.js).
+ function cloud(){try{let h=root.parent;while(h&&h!==h.parent&&!h.PortalMetadataAPI)h=h.parent;return h?.PortalMetadataAPI||root.PortalMetadataAPI||null}catch{return root.PortalMetadataAPI||null}}
+ const appIds=()=>Object.keys(root.PortalMetadataDefaults||{});
+ // Fetch the organization packages, verify their checksums and cache them for the next synchronous reads.
+ async function sync(){
+  const api=cloud();if(!api)return {mode:governed('insight')||governed('projects')?'organization':'local',changed:[]};
+  const before=Object.fromEntries(appIds().map(a=>[a,latest(a)]));
+  try{
+   const data=await api.request('active',{}),packages={};
+   for(const [app,e] of Object.entries(data?.packages||{})){const p=e?.package||null;packages[app]={...e,verified:p?p.checksum===e.checksum&&await checksum(p.definitions)===p.checksum:true}}
+   root.localStorage.setItem(ORG_KEY,JSON.stringify({configured:true,apps:Array.isArray(data?.apps)?data.apps:[],packages,fetchedAt:new Date().toISOString()}));
+  }catch(e){
+   // The governance SQL is not installed: stay in local mode. Other failures keep the last organization cache.
+   if(e?.code==='PGRST202'||e?.code==='42883')root.localStorage.removeItem(ORG_KEY);else return {mode:readOrg()?'organization':'local',changed:[],error:e.message};
+  }
+  for(const a of appIds())if(governed(a)&&!pinned.has(a))pinned.set(a,before[a]);
+  const changed=appIds().filter(a=>latest(a).checksum!==before[a].checksum);
+  if(changed.length&&root.dispatchEvent&&typeof CustomEvent==='function')root.dispatchEvent(new CustomEvent('portal-metadata-changed',{detail:{apps:changed}}));
+  const stale=appIds().filter(a=>active(a).checksum!==latest(a).checksum);
+  if(stale.length&&root.document?.body&&!root.document.getElementById('portalMetadataNotice'))notice(stale);
+  return {mode:readOrg()?'organization':'local',changed};
+ }
+ // The app already read the previous definitions; offer a reload instead of switching them under open work.
+ function notice(apps){
+  const d=root.document,box=d.createElement('div'),text=d.createElement('span'),btn=d.createElement('button'),close=d.createElement('button');
+  box.id='portalMetadataNotice';box.setAttribute('role','status');box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;gap:8px;align-items:center;max-width:420px;padding:10px 12px;border-radius:10px;background:#1f2a44;color:#fff;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+  text.textContent='조직 메타데이터 패키지가 바뀌었습니다. 저장한 뒤 다시 열면 반영됩니다.';btn.type=close.type='button';btn.textContent='다시 열기';close.textContent='닫기';
+  btn.onclick=()=>root.location.reload();close.onclick=()=>box.remove();box.append(text,btn,close);d.body.append(box);
+ }
+ const need=()=>{const api=cloud();if(!api)throw Error('포털에 로그인해야 조직 승인 절차를 사용할 수 있습니다.');return api};
+ const orgState=()=>need().request('state',{});
+ // Submit the staged local draft (release), an earlier applied request (rollback) or the default (reset) for approval.
+ async function requestChange(app,{kind='release',reason,target}={}){
+  if(!String(reason||'').trim())throw Error('변경 사유를 입력하세요.');
+  const args={app,kind,reason:String(reason).trim().slice(0,240)};
+  if(kind==='release'){
+   const d=read()[app]?.draft;if(!d)throw Error('승인 요청할 초안이 없습니다. 패키지를 먼저 가져오세요.');
+   const errors=validate(app,d);if(errors.length)throw Error(errors.join(' / '));
+   if(await checksum(d.definitions)!==d.checksum)throw Error('초안 checksum이 내용과 다릅니다. 다시 가져오세요.');
+   const {importedAt,importedBy,reviewRequestedAt,reviewRequestedBy,status,...pkg}=clone(d);
+   args.package={...pkg,status:'released'};args.changes=summarize(latest(app).definitions,d.definitions).slice(0,200).map(x=>x.slice(0,200));
+  }else if(kind==='rollback')args.target=target;
+  else if(kind==='reset')args.changes=summarize(latest(app).definitions,defaults(app).definitions).slice(0,200);
+  const r=await need().request('submit',args);if(kind==='release')discardDraft(app);return r;
+ }
+ // approve | reject | withdraw. Approval applies the package for the whole organization; refresh the local cache.
+ async function decide(id,action,note=''){const r=await need().request(action,{id,note:String(note||'').slice(0,240)});if(action==='approve')await sync();return r}
+ root.PortalMetadata=Object.freeze({package:active,latest,definitions:app=>active(app).definitions,source,governed,validate,registerValidator,importDraft,submitReview,release,rollback,reset,discardDraft,exportPackage,state,checksum,summarize,sync,cloud,orgState,requestChange,decide,apps:()=>Object.keys(root.PortalMetadataDefaults||{})});
+ // Apps opened inside the signed-in portal refresh the organization packages once on load.
+ if(root.document&&cloud()){const go=()=>sync().catch(()=>{});root.document.readyState==='loading'?root.document.addEventListener('DOMContentLoaded',go,{once:true}):go()}
 })(typeof globalThis!=='undefined'?globalThis:this);
