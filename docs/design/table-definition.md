@@ -131,3 +131,12 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 새 테이블·컬럼은 없습니다. Insight 업무 지표(`metrics`)는 작업공간 묶음의 최상위 키라서 관계형 저장에서는 `portal_content_workspaces.envelope`(jsonb)에 들어가고, 차트 카드의 `metricId`는 `portal_bi_cards.configuration`(jsonb)에 들어갑니다. 시트의 `fieldIds`(M1)는 `portal_bi_sheets.properties`(jsonb)에 들어가며 `portal_bi_columns`는 바뀌지 않습니다. 기본 메타데이터 패키지는 DB가 아니라 정적 자산(`metadata-defaults.js`)입니다.
 
 메타데이터 패키지(M5)도 DB를 쓰지 않습니다. 브라우저 localStorage `portal-metadata-packages-v1`에 앱별 `{active, draft, history[최대 30]}`를 보관하며, 패키지는 `metadata/<app>.json`과 같은 `portal-metadata` v1 형식입니다.
+
+## 외부 복구본·자동 백업 저장 위치 (2026-12-15, E02 완성)
+
+E02는 서버 테이블·RPC·RLS를 추가하거나 바꾸지 않습니다. 세 앱 공통으로 다음 브라우저 저장소와 사용자 선택 폴더만 사용합니다(코드 정의서 `외부 복구본 파일 코드`·`외부 자동 백업 코드`).
+
+- localStorage `portal-recovery-status-<app>-<계정 태그16자|local>`: `exported`·`tested`·`policy`·`auto`·`autoFailure` 각 1건.
+- IndexedDB `portal-recovery-auto` v1, store `folders`(out-of-line key=위 상태 키): `{handle(FileSystemDirectoryHandle), name, at}`.
+- 사용자 선택 폴더: `portal-<app>-auto-recovery-YYYYMMDD-HHMMSSZ.json`(형식 `portal-recovery-package` v1). 보관 수를 넘으면 이 이름 패턴의 파일만 오래된 순으로 지웁니다.
+- 복원 적용은 기존 브라우저 백업 IndexedDB(최근 10개)와 앱별 작업공간 저장 경로를 그대로 사용합니다. 마이그레이션은 없습니다. 이전 상태 기록에 `policy`가 없으면 기본(꺼짐)으로 해석합니다.

@@ -10,7 +10,7 @@
  const fingerprint=PortalStorageModels.fingerprint;
  const base={app,generation:()=>app==='insight'?storageState.generation:generation,fingerprint};
  let A;
- if(app==='projects')A={...base,title:'Project Management',unit:'프로젝트',folderName:'Project-Management',currentLabel:'현재 작업 · 열린 대시보드 변경 포함',intro:'현재 프로젝트와 열린 대시보드의 변경을 함께 보관합니다. 저장소 선택만으로 기존 데이터를 바꾸지 않습니다.',note:'Supabase는 프로젝트·WBS 관계형 테이블과 비공개 첨부파일 저장소를 사용합니다. 로컬 폴더는 기존 JSON·엑셀 형식을 유지합니다. 저장소 반영 시 열린 대시보드를 함께 저장합니다. 전체 불러오기·합치기는 프로젝트 창을 닫고 실행하세요.',busy:()=>false,capture:()=>PortalWorkspaceAdapter.capture(),validate:w=>PortalWorkspaceAdapter.validate(w),prepare:()=>PortalWorkspaceAdapter.prepare(),needsPrepare:()=>PortalWorkspaceAdapter.isEmpty(),beforeWrite:()=>PortalWorkspaceAdapter.beforeWrite(),beforeApply:mode=>PortalWorkspaceAdapter.beforeApply(mode),compare:PortalStorageModels.projects,titles:w=>PortalStorageModels.projects.items(w).map(x=>x.title),
+ if(app==='projects')A={...base,title:'Project Management',unit:'프로젝트',folderName:'Project-Management',currentLabel:'현재 작업 · 열린 대시보드 변경 포함',intro:'현재 프로젝트와 열린 대시보드의 변경을 함께 보관합니다. 저장소 선택만으로 기존 데이터를 바꾸지 않습니다.',note:'Supabase는 프로젝트·WBS 관계형 테이블과 비공개 첨부파일 저장소를 사용합니다. 로컬 폴더는 기존 JSON·엑셀 형식을 유지합니다. 저장소 반영 시 열린 대시보드를 함께 저장합니다. 전체 불러오기·합치기는 프로젝트 창을 닫고 실행하세요.',busy:()=>false,capture:()=>PortalWorkspaceAdapter.capture(),validate:w=>PortalWorkspaceAdapter.validate(w),prepare:()=>PortalWorkspaceAdapter.prepare(),needsPrepare:()=>PortalWorkspaceAdapter.isEmpty(),beforeWrite:()=>PortalWorkspaceAdapter.beforeWrite(),beforeApply:mode=>PortalWorkspaceAdapter.beforeApply(mode),compare:PortalStorageModels.projects,titles:w=>PortalStorageModels.projects.items(w).map(x=>x.title),recovery:{format:'wbs-pm-cloud'},
   async restore(w,expected){if(expected!==undefined&&expected!==base.generation())throw Error('현재 프로젝트가 바뀌었습니다. 다시 비교해 주세요.');await PortalWorkspaceAdapter.restore(w)}
  };
  else{
@@ -21,7 +21,7 @@
      if(!draftCache||draftCache.signature!==signature){const record=createDashboardRecord(dashboardState.id||crypto.randomUUID(),dashboardState.name,dashboardState.description);draftCache={signature,record}}
      w.dashboards=w.dashboards.filter(d=>d.id!==draftCache.record.id).concat(structuredClone(draftCache.record));
     }return w},
-   validate:w=>validateWorkspaceBundle(w),compare:PortalStorageModels.insight,titles:w=>[...w.dashboards.map(d=>d.name),...w.sources.map(s=>s.name),...w.detached.map(s=>s.name)],
+   validate:w=>validateWorkspaceBundle(w),compare:PortalStorageModels.insight,titles:w=>[...w.dashboards.map(d=>d.name),...w.sources.map(s=>s.name),...w.detached.map(s=>s.name)],recovery:{format:'insight-bi-workspace'},
    async restore(w,expected){
     if(typeof dataDetailWindows!=='undefined'&&[...dataDetailWindows.keys()].some(win=>!win.closed))throw Error('데이터 상세 창의 변경을 저장하고 창을 닫은 뒤 불러오세요.');
     clearTimeout(storageState.timer);if(storageState.promise)await storageState.promise;

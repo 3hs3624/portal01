@@ -66,3 +66,4 @@ body #portal-app-sidebar{box-sizing:border-box;width:var(--portal-sidebar-width)
 .portal-sidebar-rail .portal-sidebar-control{width:34px;padding:0}
 #portal-sidebar-toggle .portal-sidebar-label{display:none}
 @media print{.portal-sidebar-rail,.portal-sidebar-control{display:none!important}}
+.portal-app-tools .recovery-warning{box-shadow:inset 0 -2px 0 #c0504d}

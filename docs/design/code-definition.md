@@ -271,7 +271,7 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 
 | 구분 | 값 | 설명 |
 |---|---|---|
-| 파일 format | `portal-recovery-package` | version 1. 현재 app은 `markdown`, workspaceFormat은 `md-editor-workspace`만 사용 |
+| 파일 format | `portal-recovery-package` | version 1. app/workspaceFormat: `markdown`/`md-editor-workspace`, `projects`/`wbs-pm-cloud`(2026-12-15), `insight`/`insight-bi-workspace`(2026-12-15) |
 | checksum | `sha256:<64 hex>` | `[version,app,workspaceFormat,account,createdAt,workspace]` JSON의 SHA-256, 무결성 전용 |
 | account | 64 hex 또는 null | `portal-recovery-account:v1:<PortalUserId>`의 SHA-256 |
 | 파일 한도 | `MAX_BYTES`=105906176bytes(101MiB) | 작업공간100MiB+envelope1MiB. `serialize`가 만들기 전에 같은 한도 확인 |
@@ -279,7 +279,22 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 | localStorage | `portal-recovery-status-<app>-<태그16자|local>` | `{exported:{at,file,count,folders,updated}, tested:{at,ok,file,createdAt,account,purpose,count,folders,updated 또는 code,message}}` |
 | 공개 인터페이스 | `PortalRecoveryPackage.build(workspace,{app,workspaceFormat,userId,summary,createdAt})`, `serialize(pkg,maxBytes)`, `verify(fileOrText,{app,workspaceFormat,userId,validate,maxBytes})`, `isPackage`, `accountTag`, `sha256`, `FORMAT`, `VERSION`, `MAX_BYTES` | `PortalStorageFlow.create(A)`의 선택 옵션 `A.recovery={format}`이 있을 때만 UI 표시 |
 
-로딩 순서: Write Studio `index.html`에서 `/portal01/recovery-package.js`를 `/portal01/storage-flow.js`보다 먼저 defer 로드합니다.
+로딩 순서: 세 앱 `index.html`(2026-12-15부터 PM·BI 포함)에서 `/portal01/recovery-package.js`를 `/portal01/storage-flow.js`보다 먼저 defer 로드합니다.
+
+### 외부 자동 백업 코드 (2026-12-15, E02 완성)
+
+| 구분 | 값 | 설명 |
+|---|---|---|
+| 설정 `policy` | `{enabled:false, interval:'daily'\|'weekly', keep:3\|7\|14\|30}` | 기본 꺼짐·매일·7개. `AUTO.intervals` daily=86400000ms, weekly=604800000ms |
+| 성공 `auto` | `{at,ok:true,file,folder,hash,account,removed,manual,count,folders,detail,updated[,unchanged]}` | hash는 앱 지문(SHA-256). unchanged=새 파일 없이 기존 파일 재검사 |
+| 실패 `autoFailure` | `{at,ok:false,code,message,folder}` | code: folder/permission/size/crypto/NotAllowedError 등. 성공 시 null |
+| 파일 이름 | `portal-<app>-auto-recovery-YYYYMMDD-HHMMSSZ.json` | `autoFileName`. 정리는 이 패턴만 대상(`autoPrune`) |
+| IndexedDB | `portal-recovery-auto` v1 / store `folders` / key `portal-recovery-status-<app>-<태그16자\|local>` | `{handle,name,at}` |
+| 탭 lock | `portal-recovery-auto:<app>` | `navigator.locks`가 없으면 lock 없이 실행 |
+| DOM | `section.studio-storage-recovery-auto[data-recovery-auto=off\|on\|failed]`, `#portal-cloud-open.recovery-warning`, `html[data-portal-recovery-warning]` | 상태 표시 |
+| 이벤트 | `portal:recovery-auto` (detail `{ok,message}`) | 실행·끄기 결과 |
+| 공개 인터페이스 | `PortalRecoveryPackage.AUTO`, `autoSettings`, `autoDue(settings,last,now)`, `autoNext`, `autoFileName(app,date)`, `autoPrune(names,app,keep)`; `PortalStorageFlow.create(A)` 반환값 `recoveryAuto()` | 주기 확인을 즉시 1회 실행(테스트·진단용) |
+| 어댑터 옵션 | `A.recovery={format, firstDelay?}` | firstDelay 기본 15000ms |
 
 ## 메타데이터 패키지와 업무 지표 코드 (2026-12-14, 메타데이터 엔진 M2·M3)
 

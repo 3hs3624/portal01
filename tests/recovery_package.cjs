@@ -41,4 +41,20 @@ async function rejects(text,code,extra={}){await assert.rejects(RP.verify(text,{
  assert.ok(Buffer.byteLength(bigText)>100*1024*1024);
  assert.strictEqual((await RP.verify(bigText,{...opts,validate:null})).workspace.documents[0].id,'big');
  console.log('PASS recovery package build/verify, account tag, checksum/version/app/size/payload rejection');
+ // External automatic backup policy: off by default, interval due, keep-count pruning limited to its own files.
+ assert.deepStrictEqual(RP.autoSettings(),{enabled:false,interval:'daily',keep:7});
+ assert.deepStrictEqual(RP.autoSettings({enabled:'yes',interval:'hourly',keep:999}),{enabled:false,interval:'daily',keep:7});
+ const now=Date.parse('2026-12-15T09:00:00Z'),on={enabled:true,interval:'daily',keep:3};
+ assert.strictEqual(RP.autoDue({enabled:false},null,now),false);
+ assert.strictEqual(RP.autoDue(on,null,now),true);
+ assert.strictEqual(RP.autoDue(on,{ok:true,at:'2026-12-14T10:00:00Z'},now),false);
+ assert.strictEqual(RP.autoDue(on,{ok:true,at:'2026-12-14T09:00:00Z'},now),true);
+ assert.strictEqual(RP.autoDue({...on,interval:'weekly'},{ok:true,at:'2026-12-10T09:00:00Z'},now),false);
+ assert.strictEqual(RP.autoDue(on,{ok:false,at:'2026-12-15T08:59:00Z'},now),true,'a failure never postpones the next attempt');
+ assert.strictEqual(RP.autoNext(on,{ok:true,at:'2026-12-14T10:00:00Z'}),'2026-12-15T10:00:00.000Z');
+ assert.strictEqual(RP.autoFileName('markdown',new Date('2026-12-15T09:08:07.123Z')),'portal-markdown-auto-recovery-20261215-090807Z.json');
+ const names=['notes.txt','portal-markdown-auto-recovery-20261210-000000Z.json','portal-markdown-auto-recovery-20261215-000000Z.json','portal-insight-auto-recovery-20261201-000000Z.json','portal-markdown-auto-recovery-20261212-000000Z.json','portal-markdown-auto-recovery-20261211-000000Z.json','portal-markdown-auto-recovery-bad.json','write-studio-recovery-2026.json'];
+ assert.deepStrictEqual(RP.autoPrune(names,'markdown',3),['portal-markdown-auto-recovery-20261210-000000Z.json']);
+ assert.deepStrictEqual(RP.autoPrune(names,'insight',3),[]);
+ console.log('PASS external automatic backup policy: default off, interval due/next, own-file-only pruning');
 })().catch(e=>{console.error(e);process.exit(1);});

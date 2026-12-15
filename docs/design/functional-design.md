@@ -266,7 +266,17 @@ KPI rows는 필터 후 행 수, fields는 열 수, sum/avg는 선택 measure 숫
 
 ### FN-C04a 외부 복구본 만들기·검사·복원 (2026-12-13, E02 시제품)
 
-만들기: capture/validate → `PortalRecoveryPackage.build`(계정 태그·summary·checksum) → 내려받기 → `exported` 기록. 검사: 파일 → `verify`(크기→JSON→형식→버전→앱→필드→checksum→계정→validate) → `tested` 기록(성공/실패 모두), 현재 작업 불변. 복원: 검사 통과 → `외부 복구본` 백업 항목 저장 → FN-C04의 backup 모드 비교 → 적용 시 양쪽 백업 후 로컬 복원. 검증 실패는 비교 화면으로 진입하지 않습니다. 기존 `백업 JSON 가져오기`도 복구본 형식이면 같은 검사를 거칩니다. 외부 자동 백업과 PM/BI 확장은 후속 범위입니다.
+만들기: capture/validate → `PortalRecoveryPackage.build`(계정 태그·summary·checksum) → 내려받기 → `exported` 기록. 검사: 파일 → `verify`(크기→JSON→형식→버전→앱→필드→checksum→계정→validate) → `tested` 기록(성공/실패 모두), 현재 작업 불변. 복원: 검사 통과 → `외부 복구본` 백업 항목 저장 → FN-C04의 backup 모드 비교 → 적용 시 양쪽 백업 후 로컬 복원. 검증 실패는 비교 화면으로 진입하지 않습니다. 기존 `백업 JSON 가져오기`도 복구본 형식이면 같은 검사를 거칩니다. 2026-12-15부터 PM(`wbs-pm-cloud`)·BI(`insight-bi-workspace`)도 같은 절차를 사용합니다. PM은 열린 프로젝트 창이 있으면 적용을 막습니다(FN-C04 beforeApply).
+
+### FN-C04b 외부 자동 백업 (2026-12-15, E02 완성)
+
+1. 설정: `PortalRecoveryPackage.autoSettings`로 정규화합니다(enabled=false·interval daily·keep 7 기본, 허용 외 값은 기본값).
+2. 폴더 선택: `showDirectoryPicker({mode:'readwrite'})` → `requestPermission` granted → IndexedDB `portal-recovery-auto/folders`에 `{handle,name,at}` 저장. 쓰기 없음.
+3. 켜기: 폴더가 없으면 `자동 백업 폴더를 먼저 선택해 주세요.`. 있으면 enabled=true 저장 후 즉시 수동 실행(첫 파일=동작 확인). 첫 실행이 실패하면 켜진 상태로 실패를 표시합니다.
+4. 주기 확인(autoTick): 앱 시작 15초 후, 30분 간격, 탭 표시 때 실행합니다. 꺼져 있으면 경고를 지우고 끝냅니다. 바쁘면 60초 뒤 다시 확인합니다. `autoDue`가 참일 때만 실행합니다(마지막 성공 + 주기 ≤ 지금, 성공 기록 없음=즉시).
+5. 실행(autoBackup): 탭 간 lock → 폴더·권한 확인(자동 실행은 query만, 수동은 request) → capture/validate → 지문 비교 후 변경 없음이면 기존 파일을 verify해 유지 → build/serialize → `createWritable` 쓰기(실패 시 abort) → 파일을 다시 읽어 `verify` → `entries()` 목록에서 `autoPrune` 대상만 `removeEntry` → `auto` 기록, `autoFailure` 해제, 경고 해제.
+6. 실패: `autoFailure{at,code,message,folder}` 기록, `recovery-warning` 표시, `portal:recovery-auto` 이벤트(detail.ok=false) 발생. 자동 실행은 예외를 삼키고 수동 실행은 상태 줄 오류로 표시합니다. 현재 작업·브라우저 백업은 바꾸지 않습니다.
+7. 끄기: enabled=false, 경고 해제. 폴더 연결과 기존 파일은 유지합니다.
 
 ### FN-B05 메타데이터 템플릿·추천·업무 지표 (2026-12-14, 메타데이터 엔진 M2·M3)
 
