@@ -244,26 +244,7 @@
 | select | boardExportFormat | 대시보드 저장 형식 | {"id": "boardExportFormat", "aria-label": "대시보드 저장 형식"} | png=PNG 이미지; pdf=PDF 문서 |
 | button | exportBoard | 대시보드 전체 저장 ↓ | {"id": "exportBoard"} |  |
 | select | interactionMode | interactionMode | {"id": "interactionMode"} | none=사용 안 함; cross=교차 필터; drill=드릴다운 |
-| button | storageLoadNow | 저장소에서 불러오기 | {"id": "storageLoadNow"} |  |
-| button | storageSaveNow | 지금 저장 | {"id": "storageSaveNow"} |  |
-| input | storageAutoSave | storageAutoSave | {"id": "storageAutoSave", "type": "checkbox"} |  |
-| input | storageAutoRestore | storageAutoRestore | {"id": "storageAutoRestore", "type": "checkbox"} |  |
-| button | newStorageProfile | ＋ 새 연결 | {"id": "newStorageProfile", "disabled": "true"} |  |
 | input | metadataFile | 메타데이터 패키지 파일 | {"type": "file", "id": "metadataFile", "accept": "application/json,.json", "aria-label": "메타데이터 패키지 파일"} |  |
-| dialog | storageProfileDialog | storageProfileDialog | {"id": "storageProfileDialog", "aria-labelledby": "storageProfileDialogTitle"} |  |
-| button | closeStorageProfile | 저장소 연결 닫기 | {"id": "closeStorageProfile", "type": "button", "aria-label": "저장소 연결 닫기"} |  |
-| input | storageProfileId | storageProfileId | {"type": "hidden", "id": "storageProfileId"} |  |
-| input | storageProfileName | 예: 업무용 OneDrive | {"id": "storageProfileName", "required": "true", "maxlength": "80", "placeholder": "예: 업무용 OneDrive"} |  |
-| select | storageProvider | storageProvider | {"id": "storageProvider"} | local=로컬 폴더; google=Google Drive; onedrive=MS OneDrive; sqlite=SQLite DB; odbc=외부 DB (ODBC) |
-| select | storageMode | storageMode | {"id": "storageMode"} | folder=PC 동기화 폴더; api=클라우드 API 토큰 |
-| input | storagePath | D:\BI-Storage | {"id": "storagePath", "placeholder": "D:\\BI-Storage"} |  |
-| input | storageFolder | root 또는 폴더 URL의 ID | {"id": "storageFolder", "placeholder": "root 또는 폴더 URL의 ID"} |  |
-| input | storageRemote | insight-bi-workspace.json | {"id": "storageRemote", "placeholder": "insight-bi-workspace.json"} |  |
-| select | storageDialect | storageDialect | {"id": "storageDialect"} | sqlserver=SQL Server; postgres=PostgreSQL; mysql=MySQL |
-| input | storageKey | storageKey | {"id": "storageKey", "maxlength": "120"} |  |
-| input | storageCredential | 서버 실행 중에만 사용 · 저장 파일에 미포함 | {"id": "storageCredential", "type": "password", "placeholder": "서버 실행 중에만 사용 · 저장 파일에 미포함"} |  |
-| button | cancelStorageProfile | 취소 | {"id": "cancelStorageProfile", "type": "button"} |  |
-| button | connectStorage | 연결 확인 및 저장 | {"id": "connectStorage", "type": "submit"} |  |
 | dialog | connectionsDialog | connectionsDialog | {"id": "connectionsDialog", "aria-labelledby": "connectionsHeading"} |  |
 | input | file | file | {"id": "file", "type": "file", "accept": ".xlsx,.xlsm,.csv,.tsv,.xls"} |  |
 | button | closeConnections | 데이터 연결 닫기 | {"id": "closeConnections", "aria-label": "데이터 연결 닫기"} |  |

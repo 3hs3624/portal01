@@ -1,7 +1,7 @@
 {
   "runtimeSources": {
     "admin.js": "309e748d13bb53894bd9ebd2a0a795b95f8d5bbdb2c11ea2421725db6bdd2f84",
-    "app-shell.js": "17bfe7254b603ac0b426ef43e39eed34abe9d79600c334a014f9640b2b4b2e97",
+    "app-shell.js": "134ff5857c6ff6130cc83a275e217beb448c3591105df454ac1936b97dfe2a9d",
     "app.js": "c783cc9f4ed38a52df5dad84154961c9e7030b39c5f260931172703a9a7bdfad",
     "apps/insight/analysis-controls.js": "c3491f7d41b2d571c57a6a99132fd205ca08d402c30c738c24f921544e179749",
     "apps/insight/app.js": "ac8c79033eda159de42dac9695ecded72b90ac4515bd59ae5386e52a710d77f9",
@@ -21,7 +21,7 @@
     "apps/insight/navigation-state.js": "a6595f288d93dd65615f5f328343ccbb9cf758a11a8722fa8a75e659d182c11c",
     "apps/insight/storage-worker.js": "e7c09444f36d3a2b133b69b69519ff3b36bd7e5e57f51571d087b86279242c74",
     "apps/insight/table-model.js": "a1e2b60f1a1d89942fe2bc2fff48684bcab50abd94003c51bde18026580051ee",
-    "apps/insight/workspace-storage.js": "d87e901419981bd077e1523c8ad7c1e689ae09144bccf72be0cdf2ceebeb73d7",
+    "apps/insight/workspace-storage.js": "b52df23723f0315a064643ff114cd82f6d321c0ba25dc57e229bcb88e4eb15df",
     "apps/markdown/app.js": "65c9dc431952205eb641b94a1cb42b9019837307637884f648ec07ca53876d55",
     "apps/markdown/axis-drag.js": "074d6f04e2ff33cf29b7bb8e5caff5254efd188d8f8db9d6a5895b05f27da675",
     "apps/markdown/block-recommendations.js": "e94f047513b804b514d201e3143255a7fc202ef1eb2d3bfd07efa8834e7427da",
@@ -79,7 +79,7 @@
     "storage-flow.js": "eaf68a829b804b1c3f31d3d7037cb3e538f46208c15336bf3b6a03b7990b80d6",
     "storage-models.js": "6788d2f6408c8d2fd1db9b3cc5babb2c7fa39aec8459888e3b3cb804e33bea2f",
     "storage-status.js": "2e099197a061081fb3aa477bdee5d3f9f1dc141169470d24f357cb77f62f4900",
-    "apps/projects/index.html": "c8fbb1f6f33c03e6df96283f68e8b29b51f7556681f7303343c9584223a01256"
+    "apps/projects/index.html": "bb7001e5ec869c81b5efebad34eed035cdb4dbff35dde61ac17a2bfc333a7d0f"
   },
   "tables": [
     {
