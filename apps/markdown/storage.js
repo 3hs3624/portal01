@@ -72,8 +72,7 @@ function renderStorage(){
  const s=ST.settings,p=activeStorage();if(!s)return;
  $('#storageAutoSave').checked=s.autoSave;$('#storageAutoRestore').checked=s.autoRestore;
  $('#storageAutoSave').disabled=true;$('#storageAutoSave').title='변경 사항은 자동으로 저장됩니다.';$('#storageAutoRestore').disabled=working;
- $('#activeStorageLabel').textContent=p?p.name:'브라우저 작업공간';$('#storageActiveName').textContent=p?p.name:'선택한 저장소 없음';
- $('#storageBrief').textContent=p?PROVIDERS[p.provider]+' · '+(p.needsCredential?'인증 재입력 필요':ST.ready?'문서 저장·복원 사용 중':'불러오기 또는 첫 저장 필요'):'저장소를 연결하면 다른 실행에서도 복원할 수 있어요.';
+ $('#storageActiveName').textContent=p?p.name:'선택한 저장소 없음';
  $('#storageDot').classList.toggle('connected',Boolean(p&&!p.needsCredential));
  $('#storageSaveNow').disabled=$('#storageLoadNow').disabled=!p||working;
  $('#saveWorkspace').disabled=working||APP.loading;$('#newStorageProfile').disabled=working;
@@ -104,7 +103,7 @@ async function initStorage(){
  catch(e){storageStatus('저장소 연결 실패 · '+e.message,true);throw e}
  finally{renderStorage()}
 }
-$('#openStorage').onclick=$('#storageShortcut').onclick=()=>$('#storageDialog').showModal();
+$('#openStorage').onclick=()=>$('#storageDialog').showModal();
 $('#newStorageProfile').onclick=()=>openProfile();$('#provider').onchange=$('#mode').onchange=profileFields;
 $('#profileDialog').addEventListener('close',()=>$('#credential').value='');
 $('#profileDialog').addEventListener('cancel',e=>{if(ST.busy)e.preventDefault()});

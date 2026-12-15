@@ -39,7 +39,6 @@
   }
   if(sidebar){
    sidebar.id='portal-app-sidebar';sidebar.querySelector('.side-bottom')?.remove();
-   const storage=create('div','portal-workspace-storage');const open=create('button','','저장소 관리 ↗');open.type='button';open.onclick=()=>window.PortalCloudUI.open();storage.append(create('small','','CONNECTED STORAGE'),create('strong','','작업공간 저장소'),create('p','','저장소를 선택하고 작업을 이어가세요.'),open);sidebar.append(storage);
   }
  }
  function init(){
@@ -74,7 +73,6 @@
   const cloud=document.createElement('button');cloud.type='button';cloud.className='portal-app-action';cloud.id='portal-cloud-open';cloud.title='저장소';cloud.setAttribute('aria-label','저장소');cloud.append(icon('cloud'));const cloudLabel=document.createElement('span');cloudLabel.textContent='저장소';cloud.append(cloudLabel);cloud.onclick=()=>window.PortalCloudUI.open();tools.append(cloud);window.PortalStorageStatus?.mount(tools);
   if(id==='markdown'){
    const legacy=document.querySelector('#openStorage');if(legacy)legacy.hidden=true;
-   document.addEventListener('click',event=>{if(event.target.closest('#storageShortcut')){event.preventDefault();event.stopImmediatePropagation();window.PortalCloudUI.open()}},true);
   }
   if(id==='insight'||id==='projects'){
    const settings=document.querySelector(id==='insight'?'#settings':'#tab-store');if(settings){const card=document.createElement('div');card.className='card portal-storage-entry';const title=document.createElement('h2');title.textContent='저장소';const text=document.createElement('p');text.textContent='브라우저 · Supabase · 로컬 폴더 · OneDrive · Google Drive';const content=document.createElement('div');content.className='portal-storage-entry-content';content.append(title,text);const open=document.createElement('button');open.type='button';open.className='portal-storage-select';open.textContent='저장소 선택';open.onclick=()=>window.PortalCloudUI.open();card.append(content,open);settings.prepend(card)}

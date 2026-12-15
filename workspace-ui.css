@@ -47,11 +47,6 @@ html:root[data-portal-app^=insight][data-theme=dark],html:root[data-portal-app^=
 [data-portal-app] .portal-workspace-nav button span{display:inline;font:inherit}
 [data-portal-app] .portal-workspace-nav button.active,[data-portal-app] .portal-workspace-nav button[aria-selected=true]{background:var(--soft);color:var(--accent);border-color:transparent}
 [data-portal-app] .portal-workspace-nav button:hover{background:var(--soft);color:var(--accent)}
-[data-portal-app] .portal-workspace-storage{margin-top:auto;padding:20px 7px 0;border-top:1px solid var(--line);color:var(--muted)}
-[data-portal-app] .portal-workspace-storage small{display:block;margin:0;font-size:9px;letter-spacing:1.5px}
-[data-portal-app] .portal-workspace-storage strong{display:block;margin:11px 0 0;font-size:12px;color:var(--ink)}
-[data-portal-app] .portal-workspace-storage p{font-size:11px;line-height:1.8;margin:8px 0 12px}
-[data-portal-app] .portal-workspace-storage button{padding:0;border:0;border-radius:0;background:transparent;color:var(--accent);font-size:11px}
 [data-portal-app] .portal-workspace>main,[data-portal-app=insight] .shell>main{flex:1;min-width:0;width:auto;max-width:none;margin:0;padding:24px 30px 24px}
 [data-portal-app] .portal-breadcrumb{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:11px;line-height:1.6;font-weight:400;letter-spacing:0;color:var(--muted)}
 [data-portal-app] .portal-breadcrumb span{color:var(--line-strong)}
@@ -97,10 +92,6 @@ html:root[data-portal-app^=insight][data-theme=dark],html:root[data-portal-app^=
  [data-portal-app] .portal-workspace-label{font-size:8px;letter-spacing:.7px}
  [data-portal-app] .portal-workspace-nav button{gap:7px;padding:9px 6px;font-size:10px}
  [data-portal-app] .portal-workspace-nav button svg{width:14px;height:14px}
- [data-portal-app] .portal-workspace-storage{padding:14px 3px 0}
- [data-portal-app] .portal-workspace-storage small{font-size:7px;letter-spacing:.5px}
- [data-portal-app] .portal-workspace-storage p{font-size:10px}
- [data-portal-app] .portal-workspace-storage strong{font-size:11px}
  [data-portal-app] .portal-workspace>main,[data-portal-app=insight] .shell>main{padding:18px 14px}
  [data-portal-app] .title-row h1{font-size:22px}
  [data-portal-app] .portal-breadcrumb{font-size:10px;margin-bottom:12px}

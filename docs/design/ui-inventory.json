@@ -387,16 +387,6 @@
           "label": "⌂ 내 문서"
         },
         {
-          "tag": "button",
-          "line": 6,
-          "attributes": {
-            "id": "storageShortcut"
-          },
-          "text": "저장소 관리 ↗",
-          "options": [],
-          "label": "저장소 관리 ↗"
-        },
-        {
           "tag": "input",
           "line": 7,
           "attributes": {

@@ -49,7 +49,6 @@
 | button | toggleFolders | 모두 펼치기 | {"id": "toggleFolders", "title": "모두 펼치기", "aria-label": "모두 펼치기"} |  |
 | select | treeSort | 정렬 | {"id": "treeSort"} | updated=최근 수정순; name=이름 오름차순; name-desc=이름 내림차순; created=생성순 |
 | button | treeRoot | ⌂ 내 문서 | {"id": "treeRoot", "title": "최상위 위치 선택"} |  |
-| button | storageShortcut | 저장소 관리 ↗ | {"id": "storageShortcut"} |  |
 | input | docTitle | 문서 제목 | {"id": "docTitle", "aria-label": "문서 제목", "maxlength": "200", "placeholder": "제목 없는 문서"} |  |
 | button | duplicateDoc | 복제 | {"id": "duplicateDoc", "title": "문서 복제"} |  |
 | button | deleteDoc | 삭제 | {"id": "deleteDoc", "title": "문서 삭제"} |  |
