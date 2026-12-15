@@ -214,6 +214,18 @@ SQLite·ODBC·외부 API·Drive 같은 연결 항목이 화면에 있더라도 �
 
 검증: `tests/insight_metadata.py`(M0~M3·M1·M5 화면 흐름), `tests/insight_metadata_engine.cjs`, `tests/metadata_registry.cjs`, `tests/storage_models.cjs`.
 
+### 2026-12-15 추가: M6 조직 승인 절차
+
+서버에 `portal-metadata-governance.sql`이 있으면 설정 카드의 패키지 변경은 조직 단위 요청 → 독립 승인 → 적용으로 바뀝니다. 로컬 배포는 막히고 승인된 조직 패키지가 모든 사용자에게 적용됩니다. 상세는 [공통 설계 M6](../../design/common.md)과 PTL-01 권한을 따릅니다.
+
+| ID와 시나리오 | Given | When | Then |
+|---|---|---|---|
+| PTL-07-AT09 승인 요청 | 요청 권한 사용자가 패키지를 가져왔다 | 사유를 입력하고 승인 요청한다 | 승인 대기 요청이 생기고 적용 패키지는 그대로다. 본인은 승인 버튼이 없다 |
+| PTL-07-AT10 승인·적용 | 다른 사용자가 승인 권한을 가진다 | 승인·적용한다 | 조직 패키지가 바뀌고 서버 이력에 요청자·승인자·의견이 남는다. 다른 사용자의 앱도 다시 열 때 적용된다 |
+| PTL-07-AT11 반려·충돌 | 승인 대기 요청이 있다 | 의견 없이 반려하거나, 요청 뒤 다른 변경이 적용된 상태에서 승인한다 | 반려 사유를 요구하거나 충돌로 거부하고 적용 패키지를 바꾸지 않는다 |
+
+검증: `tests/metadata_governance_sql.mjs`(서버 규칙), `tests/metadata_registry.cjs`(조직 모드), `tests/insight_metadata.py` M6(화면).
+
 ## 근거와 연관 문서
 
 REA는 문서 분류와 형식만 참고합니다. Portal 업무 규칙은 자체 소스와 기존 설계에서 가져옵니다.

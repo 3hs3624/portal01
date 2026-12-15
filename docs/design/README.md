@@ -19,7 +19,7 @@
 | [화면설계서](screen-design.md) | 화면 ID·레이아웃·입력·상태·조작·반응형 및 전체 컨트롤 |
 | [기능설계서](functional-design.md) | 업무 시나리오·계산·상태 전이·입출력·예외·권한·검수 |
 | [코드 정의서](code-definition.md) | 업무 코드·모듈·JSON/JS/RPC/HTTP/메시지 계약·실행 |
-| [테이블정의서](table-definition.md) | 40테이블·223컬럼·키/제약/인덱스·매핑·RLS·DDL 순서 |
+| [테이블정의서](table-definition.md) | 43테이블·254컬럼·키/제약/인덱스·매핑·RLS·DDL 순서 |
 | [재구현 인수인계](handoff.md) | 읽는 순서·실행·검증·현재/계획 경계와 생성 부록 |
 
 `python scripts/spec_catalog.py --check`로 생성 계약·원전 SHA 일치를 확인합니다.

@@ -1,6 +1,6 @@
 {
   "runtimeSources": {
-    "admin.js": "8f4f2f2eb2ee93d241b4b34c977e813765cf193d29f041f073b6f3812031f0c8",
+    "admin.js": "309e748d13bb53894bd9ebd2a0a795b95f8d5bbdb2c11ea2421725db6bdd2f84",
     "app-shell.js": "4770bc07c1fbf261ae1077fc9221851abb738df8e05891c6ac67971aebc11b64",
     "app.js": "c783cc9f4ed38a52df5dad84154961c9e7030b39c5f260931172703a9a7bdfad",
     "apps/insight/analysis-controls.js": "c3491f7d41b2d571c57a6a99132fd205ca08d402c30c738c24f921544e179749",
@@ -15,7 +15,7 @@
     "apps/insight/edit-session.js": "292633af16923b0b3674a112324348ce7886228c2538a4627819d871e7316e8f",
     "apps/insight/extensions.js": "1d5ce0050b640fe24d2421bea0f9a8111d90aaf36ef8fa70b71241ca322d41a0",
     "apps/insight/field-ids.js": "5301e8e0df2f9c9481795759fe286958da513338e163a5cd91a7c5c4e7f8f059",
-    "apps/insight/metadata-admin.js": "9099572ff443ec52e18f99653b55f7864d9076288cc228e17c43a31b761ecac7",
+    "apps/insight/metadata-admin.js": "d10bb313a493bbd298d8a674042d72587b7e493c4688b746204996027a13cf41",
     "apps/insight/metadata-engine.js": "bf9b4a1023906b143b43cdae5b73e198fc473e22c424ffa864e649dbacd8f43c",
     "apps/insight/metrics.js": "930ed1c19aa1e0de1dba3f5c70a9fffcf62f3d95192d72c20c4f09c79ae5dd03",
     "apps/insight/navigation-state.js": "a6595f288d93dd65615f5f328343ccbb9cf758a11a8722fa8a75e659d182c11c",
@@ -62,10 +62,11 @@
     "folder-storage.js": "cf2b0103219b94f7475847d7fd62af984019beb2c6ca42af459fe36d9297b69e",
     "item-sharing-adapters.js": "3174db6bdeb5015c09fadceb6fa7295d436a7cbf8aef9a48b455c2b828c9ae15",
     "item-sharing.js": "f80b98298a4a4f7f3178f9bd3a96557cfd0b8296de566bfd3089ff58004b1f9d",
-    "login.js": "f94969d33a6c1d0bc6525c9abd70549ed7a8db655e1200893e19e643815850a2",
+    "login.js": "288396fd724dc6c8fba2394ad93af7f40d0c2fef7a655844fe1b86b76adee0b9",
     "manual.js": "0bad7665fb4320bab273ed7cdb9ae85b486ff514d340cadb65bd079e2979b537",
+    "metadata-cloud.js": "a4b1b3a6afe17693fd4df8bf93dc956767dcee65c219e59d3014b80a9f362416",
     "metadata-defaults.js": "2a9c9cea4eff4b34478ce01eee05b772409481df5608f42d468f685ab221f259",
-    "metadata-registry.js": "44eb9f4bfbcfde5164fea3bf588edc8452755214ff3d1328cb17496917113e4e",
+    "metadata-registry.js": "87005b78a0b36fc975e0bb990d7fead1ec7be738091b9e03c4a19571de66bb67",
     "pages-guard.js": "08c48ea5080c1aa38b9fc2fbf4093b09bc4d309c4c0a99605e26a45fe10b8f25",
     "pages-runtime.js": "c70267d745463addf5b6e448def8a1d87a3083e582acc1ed9e9d257d905351cf",
     "project-cloud.js": "87169a403b2e8012eb4a46c699ce88b10156250b446e763a41d26c35bed19646",
@@ -78,7 +79,7 @@
     "storage-flow.js": "e42d9b65281ab2b23229cdf682c528f6f9751c586962e5efa3f444bcbe2dc828",
     "storage-models.js": "6788d2f6408c8d2fd1db9b3cc5babb2c7fa39aec8459888e3b3cb804e33bea2f",
     "storage-status.js": "2e099197a061081fb3aa477bdee5d3f9f1dc141169470d24f357cb77f62f4900",
-    "apps/projects/index.html": "37a19ee7e5cd1d7e206724d74a63b38dd177fe515f62aa6073b9db0fe68c0a4b"
+    "apps/projects/index.html": "75c235533ca992fc08b5ed7e319767d48d247abbe3f1f9addc1806e0effe54d4"
   },
   "tables": [
     {
@@ -2023,9 +2024,276 @@
         "revision"
       ],
       "ddl": "create table portal_sharing.shared_versions(\n item_id uuid not null references portal_sharing.shared_items(id) on delete cascade,revision uuid not null,workspace jsonb not null,actor_id uuid not null,saved_at timestamptz not null default now(),primary key(item_id,revision)\n);"
+    },
+    {
+      "name": "portal_metadata.change_requests",
+      "source": "portal-metadata-governance.sql",
+      "line": 15,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "definition": "id uuid primary key default gen_random_uuid()",
+          "nullable": false
+        },
+        {
+          "name": "app_id",
+          "type": "text",
+          "definition": "app_id text not null check(app_id in('insight','projects'))",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "definition": "kind text not null check(kind in('release','rollback','reset'))",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "definition": "status text not null default 'review' check(status in('review','applied','rejected','withdrawn'))",
+          "nullable": false
+        },
+        {
+          "name": "package",
+          "type": "jsonb",
+          "definition": "package jsonb",
+          "nullable": true
+        },
+        {
+          "name": "package_version",
+          "type": "text",
+          "definition": "package_version text",
+          "nullable": true
+        },
+        {
+          "name": "checksum",
+          "type": "text",
+          "definition": "checksum text check(checksum ~ '^sha256:[0-9a-f]{64}$')",
+          "nullable": true
+        },
+        {
+          "name": "base_version",
+          "type": "text",
+          "definition": "base_version text not null",
+          "nullable": false
+        },
+        {
+          "name": "base_checksum",
+          "type": "text",
+          "definition": "base_checksum text not null",
+          "nullable": false
+        },
+        {
+          "name": "changes",
+          "type": "jsonb",
+          "definition": "changes jsonb not null default '[]' check(jsonb_typeof(changes)='array' and jsonb_array_length(changes)<=200)",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "definition": "reason text not null check(length(btrim(reason)) between 1 and 240)",
+          "nullable": false
+        },
+        {
+          "name": "target_request",
+          "type": "uuid",
+          "definition": "target_request uuid references portal_metadata.change_requests(id)",
+          "nullable": true
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid",
+          "definition": "requested_by uuid not null",
+          "nullable": false
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamptz",
+          "definition": "requested_at timestamptz not null default now()",
+          "nullable": false
+        },
+        {
+          "name": "decided_by",
+          "type": "uuid",
+          "definition": "decided_by uuid",
+          "nullable": true
+        },
+        {
+          "name": "decided_at",
+          "type": "timestamptz",
+          "definition": "decided_at timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "decision_note",
+          "type": "text",
+          "definition": "decision_note text not null default '' check(length(decision_note)<=240)",
+          "nullable": false
+        }
+      ],
+      "constraints": [
+        "check((kind='reset')=(package is null))",
+        "check(package is null or (checksum is not null and package_version is not null))",
+        "check(status<>'applied' and status<>'rejected' or decided_by is not null and decided_by<>requested_by)",
+        "check(status='review' or decided_at is not null)"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "ddl": "create table portal_metadata.change_requests(\n id uuid primary key default gen_random_uuid(),\n app_id text not null check(app_id in('insight','projects')),\n kind text not null check(kind in('release','rollback','reset')),\n status text not null default 'review' check(status in('review','applied','rejected','withdrawn')),\n package jsonb,package_version text,checksum text check(checksum ~ '^sha256:[0-9a-f]{64}$'),\n base_version text not null,base_checksum text not null,\n changes jsonb not null default '[]' check(jsonb_typeof(changes)='array' and jsonb_array_length(changes)<=200),\n reason text not null check(length(btrim(reason)) between 1 and 240),\n target_request uuid references portal_metadata.change_requests(id),\n requested_by uuid not null,requested_at timestamptz not null default now(),\n decided_by uuid,decided_at timestamptz,decision_note text not null default '' check(length(decision_note)<=240),\n check((kind='reset')=(package is null)),\n check(package is null or (checksum is not null and package_version is not null)),\n check(status<>'applied' and status<>'rejected' or decided_by is not null and decided_by<>requested_by),\n check(status='review' or decided_at is not null)\n);"
+    },
+    {
+      "name": "portal_metadata.active_packages",
+      "source": "portal-metadata-governance.sql",
+      "line": 35,
+      "columns": [
+        {
+          "name": "app_id",
+          "type": "text",
+          "definition": "app_id text primary key check(app_id in('insight','projects'))",
+          "nullable": false
+        },
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "definition": "request_id uuid not null references portal_metadata.change_requests(id)",
+          "nullable": false
+        },
+        {
+          "name": "package",
+          "type": "jsonb",
+          "definition": "package jsonb",
+          "nullable": true
+        },
+        {
+          "name": "package_version",
+          "type": "text",
+          "definition": "package_version text",
+          "nullable": true
+        },
+        {
+          "name": "checksum",
+          "type": "text",
+          "definition": "checksum text",
+          "nullable": true
+        },
+        {
+          "name": "applied_by",
+          "type": "uuid",
+          "definition": "applied_by uuid not null",
+          "nullable": false
+        },
+        {
+          "name": "applied_at",
+          "type": "timestamptz",
+          "definition": "applied_at timestamptz not null default now()",
+          "nullable": false
+        }
+      ],
+      "constraints": [],
+      "primaryKey": [
+        "app_id"
+      ],
+      "ddl": "create table portal_metadata.active_packages(\n app_id text primary key check(app_id in('insight','projects')),\n request_id uuid not null references portal_metadata.change_requests(id),\n package jsonb,package_version text,checksum text,\n applied_by uuid not null,applied_at timestamptz not null default now()\n);"
+    },
+    {
+      "name": "portal_metadata.change_events",
+      "source": "portal-metadata-governance.sql",
+      "line": 41,
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "definition": "id bigint generated always as identity primary key",
+          "nullable": false
+        },
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "definition": "request_id uuid not null references portal_metadata.change_requests(id)",
+          "nullable": false
+        },
+        {
+          "name": "app_id",
+          "type": "text",
+          "definition": "app_id text not null",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "definition": "action text not null check(action in('submit','withdraw','reject','approve','apply'))",
+          "nullable": false
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "definition": "actor_id uuid not null",
+          "nullable": false
+        },
+        {
+          "name": "details",
+          "type": "jsonb",
+          "definition": "details jsonb not null default '{}'",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "definition": "created_at timestamptz not null default now()",
+          "nullable": false
+        }
+      ],
+      "constraints": [],
+      "primaryKey": [
+        "id"
+      ],
+      "ddl": "create table portal_metadata.change_events(\n id bigint generated always as identity primary key,\n request_id uuid not null references portal_metadata.change_requests(id),app_id text not null,\n action text not null check(action in('submit','withdraw','reject','approve','apply')),\n actor_id uuid not null,details jsonb not null default '{}',created_at timestamptz not null default now()\n);"
     }
   ],
   "functions": [
+    {
+      "name": "portal_metadata.action",
+      "parameters": "p_action text,p_args jsonb",
+      "returns": "jsonb",
+      "security": "DEFINER",
+      "source": "portal-metadata-governance.sql",
+      "line": 99
+    },
+    {
+      "name": "portal_metadata.guard_records",
+      "parameters": "",
+      "returns": "trigger",
+      "security": "INVOKER",
+      "source": "portal-metadata-governance.sql",
+      "line": 55
+    },
+    {
+      "name": "portal_metadata.record",
+      "parameters": "r portal_metadata.change_requests,p_action text,uid uuid,p_details jsonb default '{}'",
+      "returns": "void",
+      "security": "INVOKER",
+      "source": "portal-metadata-governance.sql",
+      "line": 93
+    },
+    {
+      "name": "portal_metadata.request_json",
+      "parameters": "r portal_metadata.change_requests,uid uuid,with_package boolean default false",
+      "returns": "jsonb",
+      "security": "INVOKER",
+      "source": "portal-metadata-governance.sql",
+      "line": 82
+    },
+    {
+      "name": "portal_metadata.validate_package",
+      "parameters": "p_app text,p jsonb",
+      "returns": "void",
+      "security": "INVOKER",
+      "source": "portal-metadata-governance.sql",
+      "line": 69
+    },
     {
       "name": "portal_private.cleanup_logs",
       "parameters": "p_force boolean default false,p_actor uuid default null",
@@ -2209,6 +2477,14 @@
       "security": "DEFINER",
       "source": "supabase/migrations/20261103062619_log_retention.sql",
       "line": 10
+    },
+    {
+      "name": "public.portal_metadata",
+      "parameters": "p_action text,p_args jsonb default '{}'",
+      "returns": "jsonb",
+      "security": "INVOKER",
+      "source": "portal-metadata-governance.sql",
+      "line": 186
     },
     {
       "name": "public.portal_pm_date",
@@ -2424,6 +2700,21 @@
       "table": "portal_sharing.shared_items",
       "sql": "create index shared_items_owner_updated on portal_sharing.shared_items(owner_id,updated_at desc);",
       "source": "portal-item-sharing.sql"
+    },
+    {
+      "table": "portal_metadata.change_requests",
+      "sql": "create unique index metadata_one_open_request on portal_metadata.change_requests(app_id) where status='review';",
+      "source": "portal-metadata-governance.sql"
+    },
+    {
+      "table": "portal_metadata.change_requests",
+      "sql": "create index metadata_requests_app_time on portal_metadata.change_requests(app_id,requested_at desc);",
+      "source": "portal-metadata-governance.sql"
+    },
+    {
+      "table": "portal_metadata.change_events",
+      "sql": "create index metadata_events_request on portal_metadata.change_events(request_id,id);",
+      "source": "portal-metadata-governance.sql"
     }
   ],
   "sources": {
@@ -2437,6 +2728,7 @@
     "portal-projects-relational.sql": "8b2e9e1eca385b9be46e9e649708761263e736f024162c72fe5bc5f654cd4ccf",
     "portal-projects-consistency.sql": "034cb482b6411d0dd2692a07500fe2f7738ddc17e99d2a7d26da3d6817ef41f9",
     "portal-content-relational.sql": "9719705ed04695bdb6c250095a86e1b4f88fa63b2815c3b8783242e49e62a6ba",
-    "portal-item-sharing.sql": "5f0743e0957b956a49be220f7cbf157e8d1cd08310f4e17d519ab58d280660f6"
+    "portal-item-sharing.sql": "5f0743e0957b956a49be220f7cbf157e8d1cd08310f4e17d519ab58d280660f6",
+    "portal-metadata-governance.sql": "7d47b610764b1e2fe197f6a610baaf72cedd2f9dbb2eb8644b472d3311c718d5"
   }
 }

@@ -119,9 +119,9 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 1. Supabase Auth/서비스 관리 스키마와 서버 환경·Origin·Redirect URL을 준비합니다. 계정 비밀/서비스 키는 클라이언트와 설계서에 넣지 않습니다.
 2. portal-workspaces.sql(신규는100MiB 포함), 필요한 기존 환경의100MiB patch는 관리자 권한 설정/관계형 전환 전에 적용합니다.
 3. portal-admin.sql→portal-admin-update.sql→user_invitations→user_deletion→log_retention 마이그레이션을 적용합니다. 초기 관리자는 별도 통제된 운영 절차로 지정합니다.
-4. portal-projects-relational.sql→portal-projects-consistency.sql→portal-content-relational.sql→portal-item-sharing.sql을 적용합니다.
+4. portal-projects-relational.sql→portal-projects-consistency.sql→portal-content-relational.sql→portal-item-sharing.sql→portal-metadata-governance.sql을 적용합니다.
 5. Edge Functions 3개, private bucket 설정, 로그 예약 작업을 배포·확인합니다. migration 파일이 root SQL과 같은 내용이면 둘 다 중복 실행하지 않습니다. CREATE가 비멱등인 파일을 기존 운영에 그대로 재실행하지 않습니다.
-6. DB 카탈로그와40개/223컬럼·PK/FK/CHECK/인덱스/RLS/GRANT/최종 함수 정의를 비교합니다. 익명·다른 계정·read-only·disabled·CAS 충돌·트랜잭션 롤백을 테스트합니다.
+6. DB 카탈로그와43개/254컬럼(2026-12-15 M6 포함)·PK/FK/CHECK/인덱스/RLS/GRANT/최종 함수 정의를 비교합니다. 익명·다른 계정·read-only·disabled·CAS 충돌·트랜잭션 롤백을 테스트합니다.
 7. 원형→관계형→원형 semantic equality, 배열 순서/ID/알려진 필드 NULL 수정/legacy 이전/asset hash/삭제 FK/백업 개수를 검수합니다.
 
 운영 데이터 migration은 재개발 산출물 제출과 별도 작업입니다. 이 문서는 빈 새 환경의 원전을 정리한 것이며 실제 운영 schema drift가 없다는 보증이 아닙니다. 자동 생성 부록의 SQL별 SHA-256으로 비교할 수 있습니다.
@@ -131,6 +131,18 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 새 테이블·컬럼은 없습니다. Insight 업무 지표(`metrics`)는 작업공간 묶음의 최상위 키라서 관계형 저장에서는 `portal_content_workspaces.envelope`(jsonb)에 들어가고, 차트 카드의 `metricId`는 `portal_bi_cards.configuration`(jsonb)에 들어갑니다. 시트의 `fieldIds`(M1)는 `portal_bi_sheets.properties`(jsonb)에 들어가며 `portal_bi_columns`는 바뀌지 않습니다. 기본 메타데이터 패키지는 DB가 아니라 정적 자산(`metadata-defaults.js`)입니다.
 
 메타데이터 패키지(M5)도 DB를 쓰지 않습니다. 브라우저 localStorage `portal-metadata-packages-v1`에 앱별 `{active, draft, history[최대 30]}`를 보관하며, 패키지는 `metadata/<app>.json`과 같은 `portal-metadata` v1 형식입니다.
+
+### 메타데이터 패키지 조직 승인 절차 테이블 (2026-12-15, M6)
+
+`portal-metadata-governance.sql`(= 마이그레이션 `20261215013000_metadata_governance.sql`)이 비공개 스키마 `portal_metadata`를 만듭니다. 브라우저 권한은 없고 공개 invoker RPC `public.portal_metadata` → `portal_metadata.action`(security definer)으로만 접근합니다. RLS를 켜고 정책은 두지 않습니다.
+
+| 테이블 | 주요 컬럼 | 제약·비고 |
+|---|---|---|
+| `change_requests` | id, app_id(insight/projects), kind(release/rollback/reset), status(review/applied/rejected/withdrawn), package·package_version·checksum, base_version·base_checksum(요청 시 적용 기준, 없으면 `default`), changes(문자열 배열 ≤200), reason(1~240), target_request, requested_by/at, decided_by/at, decision_note(≤240) | reset이면 package NULL, 적용·반려면 decided_by≠requested_by, 앱당 status=review 1건(부분 유일 인덱스). 사용자 FK 없음(기록 보존). 결정 후 변경·삭제 금지 트리거 |
+| `active_packages` | app_id PK, request_id FK, package(NULL=기본 정의)·package_version·checksum, applied_by/at | 승인 시 upsert |
+| `change_events` | id identity, request_id FK, app_id, action(submit/withdraw/reject/approve/apply), actor_id, details, created_at | 수정·삭제 금지 트리거(append-only) |
+
+권한 `meta.request`·`meta.approve`(scope `metadata`)를 `portal_private.permissions`에 추가하고 `system_admin` 역할에만 부여합니다. 각 단계는 `portal_private.audit_logs`에도 `metadata_<이벤트>`로 남습니다. 브라우저 사본은 사용자별 localStorage `portal-metadata-org-v1` = `{configured, apps[], packages{<app>:{package, checksum, packageVersion, requestId, appliedAt, verified}}, fetchedAt}`입니다.
 
 ## 외부 복구본·자동 백업 저장 위치 (2026-12-15, E02 완성)
 
