@@ -567,7 +567,7 @@
 | manual.js | go, open, results, shell, showArticle | 해당 소스의 생성 로직 참조 |
 | metadata-cloud.js | create, request, translate | 해당 소스의 생성 로직 참조 |
 | metadata-defaults.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
-| metadata-registry.js | active, checksum, cloud, decide, discardDraft, exportPackage, importDraft, notice, orgEntry, read, readOrg, record, registerValidator, release, requestChange, reset, rollback, state, submitReview, summarize, sync, validate, write | 해당 소스의 생성 로직 참조 |
+| metadata-registry.js | active, checksum, cloud, decide, discardDraft, exportPackage, importDraft, latest, notice, orgEntry, read, readOrg, record, registerValidator, release, requestChange, reset, rollback, state, submitReview, summarize, sync, validate, write | 해당 소스의 생성 로직 참조 |
 | pages-guard.js | detailHost | 해당 소스의 생성 로직 참조 |
 | pages-runtime.js | csv, table, transact | 해당 소스의 생성 로직 참조 |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate | 해당 소스의 생성 로직 참조 |

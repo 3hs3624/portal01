@@ -197,8 +197,10 @@ def check_metadata_org(b,base,tmp):
  expect(rows.nth(1).get_by_role('button',name='Project Management 패키지 가져오기')).to_have_count(0)
  req.get_by_role('button',name='projects 요청 반려').click();expect(f.locator('#metadataStatus')).to_contain_text('반려 사유')
  req.get_by_role('textbox').fill('영향 검토 완료');req.get_by_role('button',name='projects 요청 승인').click()
- expect(f.locator('#metadataStatus')).to_contain_text('조직 전체에 적용');expect(rows.nth(1)).to_contain_text('조직 승인 패키지');expect(rows.nth(1)).to_contain_text('1.1.0')
- assert fr.evaluate("PortalMetadata.definitions('projects').policies.delayGapPoints.value")==5
+ expect(f.locator('#metadataStatus')).to_contain_text('조직 전체에 적용');expect(rows.nth(1)).to_contain_text('조직 승인 패키지');expect(rows.nth(1)).to_contain_text('1.1.0');expect(rows.nth(1)).to_contain_text('다시 열면 반영')
+ assert fr.evaluate("PortalMetadata.latest('projects').definitions.policies.delayGapPoints.value")==5
+ # The open app keeps its startup definitions until reload (template pickers and builders stay consistent).
+ assert fr.evaluate("PortalMetadata.definitions('projects').policies.delayGapPoints.value")==10
  hist=f.locator('#metadataHistory tr');expect(hist).to_have_count(1);expect(hist.first).to_contain_text('배포 · 적용');expect(hist.first).to_contain_text('요청 요청자 · 승인 승인자');expect(hist.first).to_contain_text('현재 적용')
  expect(f.locator('#portalMetadataNotice')).to_contain_text('다시 열면 반영')
  # Reset and rollback are requests that the approver applies.
@@ -210,7 +212,10 @@ def check_metadata_org(b,base,tmp):
  page.evaluate("window.__metaUser='req'");fr.evaluate('loadMetadataOrg()');expect(hist.nth(1)).to_contain_text('배포 · 적용')
  answers.append('1.1.0 재적용');hist.nth(1).get_by_role('button',name='1.1.0 상태로 되돌리기 요청').click();expect(req).to_contain_text('되돌림 요청')
  page.evaluate("window.__metaUser='appr'");fr.evaluate('loadMetadataOrg()');req.get_by_role('button',name='projects 요청 승인').click()
- expect(rows.nth(1)).to_contain_text('조직 승인 패키지');expect(hist).to_have_count(3);assert fr.evaluate("PortalMetadata.definitions('projects').policies.delayGapPoints.value")==5
+ expect(rows.nth(1)).to_contain_text('조직 승인 패키지');expect(hist).to_have_count(3);assert fr.evaluate("PortalMetadata.latest('projects').definitions.policies.delayGapPoints.value")==5
+ # After reload the app starts on the approved organization package.
+ fr.evaluate('window.__beforeReload=1;location.reload()');fr=page.frames[1];fr.wait_for_function('()=>!window.__beforeReload&&window.PortalMetadata&&typeof loadMetadataOrg==="function"')
+ assert fr.evaluate("PortalMetadata.definitions('projects').policies.delayGapPoints.value")==5;assert fr.evaluate("PortalMetadata.source('projects')")=='organization'
  assert fr.evaluate("(()=>{try{PortalMetadata.release('projects','x');return 'released'}catch(e){return e.message}})()").startswith('조직 승인 절차')
  assert not errors,errors;c.close()
  print('PASS M6 organization metadata: request with reason, requester cannot approve, approver rejects with note or approves, organization-wide apply, reset/rollback requests, server history',flush=True)

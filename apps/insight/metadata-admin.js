@@ -51,8 +51,8 @@ function renderMetadataMode(){
  p.textContent=`조직 승인 절차 사용 중: 요청자가 패키지를 가져와 사유와 함께 승인 요청하면, 요청자가 아닌 승인자가 승인할 때 조직 전체에 적용됩니다. 내 권한: 변경 요청 ${org.canRequest?'있음':'없음'} · 승인·적용 ${org.canApprove?'있음':'없음'}`;
 }
 function renderMetadataDraft(app,s){
- const box=el('div','metadata-draft');box.dataset.metadataApp=app;const d=s.draft,changes=PortalMetadata.summarize(s.active.definitions,d.definitions),errors=PortalMetadata.validate(app,d),org=s.governed;
- box.append(el('h3','',`${metaName(app)} 초안 ${d.packageVersion} · ${org?'승인 요청 전':META_STATUS[d.status]||d.status}`),el('p','muted',`현재 ${s.active.packageVersion} → 초안 ${d.packageVersion} · 체크섬 ${metaShort(d.checksum)} · 가져온 시각 ${metaTime(d.importedAt)}`));
+ const box=el('div','metadata-draft');box.dataset.metadataApp=app;const d=s.draft,changes=PortalMetadata.summarize(s.latest.definitions,d.definitions),errors=PortalMetadata.validate(app,d),org=s.governed;
+ box.append(el('h3','',`${metaName(app)} 초안 ${d.packageVersion} · ${org?'승인 요청 전':META_STATUS[d.status]||d.status}`),el('p','muted',`현재 ${s.latest.packageVersion} → 초안 ${d.packageVersion} · 체크섬 ${metaShort(d.checksum)} · 가져온 시각 ${metaTime(d.importedAt)}`));
  const list=el('ul','metadata-changes');list.append(...(changes.length?changes:['현재 적용 패키지와 정의가 같습니다.']).slice(0,40).map(t=>el('li','',t)));box.append(list);
  if(errors.length)box.append(el('p','storage-error','검증 오류: '+errors.join(' / ')));
  const actions=el('div','actions'),reasonInput=()=>{const r=el('input');r.maxLength=240;r.placeholder='변경 사유 (필수, 예: 고객사 진행 상태 체계 반영)';r.setAttribute('aria-label',`${app} 변경 사유`);r.className='metadata-reason';return r};
@@ -85,13 +85,14 @@ function renderMetadataRequest(r){
 function renderMetadataAdmin(){
  const body=$('#metadataRows');if(!body||!window.PortalMetadata)return;const apps=PortalMetadata.apps(),drafts=$('#metadataDrafts'),requests=$('#metadataRequests'),org=metaAdmin.org,governedAll=metaGoverned();
  renderMetadataMode();const history=[];
- body.replaceChildren(...apps.map(app=>{const s=PortalMetadata.state(app),p=s.active,row=el('tr');row.dataset.metadataApp=app;history.push(...s.history);
+ body.replaceChildren(...apps.map(app=>{const s=PortalMetadata.state(app),p=s.latest,row=el('tr');row.dataset.metadataApp=app;history.push(...s.history);
   row.append(el('td','',metaName(app)),el('td','',p.title||p.packageId),el('td','',p.packageVersion),el('td','',s.source==='organization'?'조직 승인 패키지':s.source==='override'?'사용자 배포':s.governed?'기본 정의(조직)':'기본 정의'),el('td','metadata-sum',metaShort(p.checksum)));
   const actions=el('td','storage-row-actions'),canImport=!s.governed||org?.canRequest;
   actions.append(metaButton('내보내기',`${metaName(app)} 패키지 내보내기`,()=>{try{downloadMetadata(app)}catch(e){metaStatus(e.message,true)}}));
   if(canImport)actions.append(metaButton('가져오기',`${metaName(app)} 패키지 가져오기`,()=>{metaAdmin.importApp=app;$('#metadataFile').value='';$('#metadataFile').click()}));
   if(s.governed){if(org?.canRequest&&s.organization?.package)actions.append(metaButton('기본으로',`${metaName(app)} 기본 정의로 되돌리기`,()=>{const reason=metaReason('조직 패키지를 끄고 기본 정의로 되돌리는 사유를 입력하세요. 승인자가 승인하면 적용됩니다.');if(reason)metaServer(()=>PortalMetadata.requestChange(app,{kind:'reset',reason}),()=>'기본 정의로 되돌리는 승인 요청을 올렸습니다.')}))}
   else if(s.source==='override')actions.append(metaButton('기본으로',`${metaName(app)} 기본 정의로 되돌리기`,()=>{if(!window.confirm('사용자 배포 패키지를 끄고 기본 정의로 되돌릴까요? 변경 이력은 남습니다.'))return;metaRun(()=>PortalMetadata.reset(app),()=>'기본 정의로 되돌렸습니다. 각 앱을 다시 열면 반영됩니다.')}));
+  if(s.reloadNeeded)actions.append(el('span','muted','열려 있는 앱은 다시 열면 반영'));
   if(s.errors.length)actions.append(el('span','storage-error',(s.governed?'조직':'저장된')+' 패키지 오류로 기본 정의 사용'));
   row.append(actions);return row}));
  drafts.replaceChildren(...apps.flatMap(app=>{const s=PortalMetadata.state(app);return s.draft?[renderMetadataDraft(app,s)]:[]}));
@@ -112,7 +113,7 @@ function renderMetadataAdmin(){
  }
  history.sort((a,b)=>b.at.localeCompare(a.at));
  if(!history.length){const row=el('tr'),cell=el('td','muted','변경 이력이 없습니다. 패키지를 가져와 검토 요청·배포하면 기록됩니다.');cell.colSpan=7;row.append(cell);hist.replaceChildren(row)}
- else hist.replaceChildren(...history.slice(0,60).map(h=>{const row=el('tr'),current=PortalMetadata.package(h.app).checksum===h.toChecksum;row.dataset.changeId=h.changeId;
+ else hist.replaceChildren(...history.slice(0,60).map(h=>{const row=el('tr'),current=PortalMetadata.latest(h.app).checksum===h.toChecksum;row.dataset.changeId=h.changeId;
   row.append(el('td','',metaTime(h.at)),el('td','',metaName(h.app)),el('td','',META_KIND[h.kind]||h.kind),el('td','',`${h.fromVersion} → ${h.toVersion}`),el('td','metadata-change-list',h.changes.length?h.changes.slice(0,6).join(', ')+(h.changes.length>6?` 외 ${h.changes.length-6}건`:''):'정의 변경 없음'),el('td','',h.reason));
   const cell=el('td');if(current)cell.append(el('span','muted','현재 적용'));else cell.append(metaButton('이 상태로 되돌리기',`${h.toVersion} 상태로 되돌리기`,()=>{if(!window.confirm(`${metaName(h.app)}을(를) ${h.toVersion} 상태로 되돌릴까요?`))return;metaRun(()=>PortalMetadata.rollback(h.app,h.changeId),e=>`${e.toVersion} 상태로 되돌렸습니다. 각 앱을 다시 열면 반영됩니다.`)}));
   row.append(cell);return row}));

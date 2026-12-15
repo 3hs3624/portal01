@@ -46,11 +46,13 @@ M.registerValidator('insight',defs=>engine.validate(defs,CHARTS));
  // Organization package with a valid checksum is applied for every app read; local overrides are ignored.
  const orgPkg=pkg();orgPkg.packageVersion='1.4.0';orgPkg.definitions.policies.delayGapPoints.value=7;orgPkg.checksum=await M.checksum(orgPkg.definitions);orgPkg.status='released';
  reply={configured:true,apps:['insight','projects'],packages:{projects:{package:orgPkg,checksum:orgPkg.checksum,packageVersion:'1.4.0',requestId:'r1'}}};
- r=await M.sync();assert.deepEqual(r.changed,['projects']);assert.equal(M.source('projects'),'organization');assert.equal(M.definitions('projects').policies.delayGapPoints.value,7);assert.equal(M.state('projects').organization.requestId,'r1');
+ r=await M.sync();assert.deepEqual(r.changed,['projects']);assert.equal(M.source('projects'),'organization');assert.equal(M.latest('projects').definitions.policies.delayGapPoints.value,7);
+ // The open document keeps the package it started with (default) until reload, so template pickers and builders agree.
+ assert.equal(M.definitions('projects').policies.delayGapPoints.value,10);assert.equal(M.state('projects').reloadNeeded,true);assert.equal(M.state('projects').organization.requestId,'r1');
  // A package whose definitions do not match its checksum (tampered on the server) falls back to the default.
  const bad=JSON.parse(JSON.stringify(orgPkg));bad.definitions.policies.delayGapPoints.value=3;
  reply={configured:true,apps:['insight','projects'],packages:{projects:{package:bad,checksum:bad.checksum,packageVersion:'1.4.0',requestId:'r2'}}};
- await M.sync();assert.equal(M.source('projects'),'default');assert.match(M.state('projects').errors[0],/checksum/);
+ await M.sync();assert.equal(M.source('projects'),'default');assert.equal(M.latest('projects'),M.state('projects').defaultPackage);assert.match(M.state('projects').errors[0],/checksum/);
  // Submitting the local draft sends a clean package plus the change summary, then drops the draft.
  const next=pkg();next.packageVersion='1.5.0';next.definitions.policies.completeRatio.value=0.9;await M.importDraft('projects',next);
  await assert.rejects(M.requestChange('projects',{kind:'release',reason:' '}),/사유/);
