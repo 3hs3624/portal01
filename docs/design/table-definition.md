@@ -138,5 +138,5 @@ E02는 서버 테이블·RPC·RLS를 추가하거나 바꾸지 않습니다. 세
 
 - localStorage `portal-recovery-status-<app>-<계정 태그16자|local>`: `exported`·`tested`·`policy`·`auto`·`autoFailure` 각 1건.
 - IndexedDB `portal-recovery-auto` v1, store `folders`(out-of-line key=위 상태 키): `{handle(FileSystemDirectoryHandle), name, at}`.
-- 사용자 선택 폴더: `portal-<app>-auto-recovery-YYYYMMDD-HHMMSSZ.json`(형식 `portal-recovery-package` v1). 보관 수를 넘으면 이 이름 패턴의 파일만 오래된 순으로 지웁니다.
+- 사용자 선택 폴더: `portal-<app>-<계정12자|local>-auto-recovery-YYYYMMDD-HHMMSSZ.json`(형식 `portal-recovery-package` v1). 보관 수를 넘으면 이 이름 패턴의 파일만 오래된 순으로 지웁니다.
 - 복원 적용은 기존 브라우저 백업 IndexedDB(최근 10개)와 앱별 작업공간 저장 경로를 그대로 사용합니다. 마이그레이션은 없습니다. 이전 상태 기록에 `policy`가 없으면 기본(꺼짐)으로 해석합니다.

@@ -169,6 +169,6 @@ ExcelJS와 `workbook-preserve.js`/fflate를 사용합니다. 테스트는 파일
 
 ## 외부 복구본·자동 백업 (2026-12-15, E02 완성)
 
-저장소 → `백업·복구 목록`에 Write Studio와 같은 `외부 복구본 · 브라우저 밖 보관`·`외부 자동 백업 · 기본 꺼짐` 영역이 표시됩니다. 복구본 `workspace`는 `wbs-pm-cloud` 원형입니다. 프로젝트 파일, 메타(`.meta.json`), 버전 이력(`snapshots/`), 첨부 Excel 원본을 모두 담습니다. 파일 이름은 `project-management-recovery-<시각>.json`(자동 백업은 `portal-projects-auto-recovery-<시각>.json`)이고, 요약은 `프로젝트 n개 · 파일 m개`입니다. 복원 적용은 열린 프로젝트 창이 있으면 기존 규칙대로 막고, 창을 닫은 뒤 다시 적용하도록 안내합니다. 복구본 만들기와 자동 백업은 열린 대시보드의 저장 전 변경도 기존 capture 규칙대로 포함합니다.
+저장소 → `백업·복구 목록`에 Write Studio와 같은 `외부 복구본 · 브라우저 밖 보관`·`외부 자동 백업 · 기본 꺼짐` 영역이 표시됩니다. 복구본 `workspace`는 `wbs-pm-cloud` 원형입니다. 프로젝트 파일, 메타(`.meta.json`), 버전 이력(`snapshots/`), 첨부 Excel 원본을 모두 담습니다. 파일 이름은 `project-management-recovery-<시각>.json`(자동 백업은 `portal-projects-<계정12자>-auto-recovery-<시각>.json`)이고, 요약은 `프로젝트 n개 · 파일 m개`입니다. 복원 적용은 열린 프로젝트 창이 있으면 기존 규칙대로 막고, 창을 닫은 뒤 다시 적용하도록 안내합니다. 복구본 만들기와 자동 백업은 열린 대시보드의 저장 전 변경도 기존 capture 규칙대로 포함합니다.
 
 검증: `python tests/pm_bi_recovery.py`. 프로필 A에서 프로젝트 생성·이력·Excel 첨부 fixture로 파일을 만들고, 새 browser context B에 복원합니다. 모든 파일 경로·내용이 같은지, 새로고침 후 유지되는지, 다른 앱·변조 파일 거부 시 현재 작업이 바뀌지 않는지 확인합니다. 실제 대용량 WBS·실제 Excel 원본 크기별 시간은 미측정입니다.

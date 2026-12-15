@@ -94,7 +94,7 @@ get으로 서버 인가한 뒤 shared-item 안에 실제 앱을 로드합니다.
 위 2026-12-13 절의 "대상: Write Studio만", "외부 자동 백업은 제공하지 않습니다", "설치형 profile 복원은 미검증" 문장은 이 절로 갱신합니다. 원 문장은 기록으로 둡니다.
 
 - 대상: Write Studio(`md-editor-workspace`), Project Management(`wbs-pm-cloud`: 프로젝트·버전 이력·첨부 Excel 원본), Insight BI(`insight-bi-workspace`: 대시보드·연결 데이터, 연결 ID 유지). 검사·거부·복원 절차는 같습니다.
-- 외부 자동 백업(기본 꺼짐): 사용자가 폴더·주기(매일/매주)·보관 수(3/7/14/30, 기본 7)를 정하고 켭니다. 앱이 열려 있는 동안에만 실행하고, 쓴 파일을 다시 읽어 검사해야 성공으로 기록합니다. 내용이 같으면 새 파일을 만들지 않습니다. 보관 수를 넘으면 정책이 만든 `portal-<app>-auto-recovery-*.json`만 정리합니다. 권한 만료·쓰기 실패는 화면과 상단 버튼에 실패로 표시합니다. 창을 닫은 뒤의 백그라운드 백업은 하지 않으며 완료로 표시하지 않습니다.
+- 외부 자동 백업(기본 꺼짐): 사용자가 폴더·주기(매일/매주)·보관 수(3/7/14/30, 기본 7)를 정하고 켭니다. 앱이 열려 있는 동안에만 실행하고, 쓴 파일을 다시 읽어 검사해야 성공으로 기록합니다. 내용이 같으면 새 파일을 만들지 않습니다. 보관 수를 넘으면 정책이 만든 `portal-<app>-<계정12자|local>-auto-recovery-*.json`만 정리합니다. 권한 만료·쓰기 실패는 화면과 상단 버튼에 실패로 표시합니다. 창을 닫은 뒤의 백그라운드 백업은 하지 않으며 완료로 표시하지 않습니다.
 - 인수 시나리오: 새 browser context로 PM·BI 복원 semantic 비교(`tests/pm_bi_recovery.py`). 새 Electron profile로 WS·BI 복원 후 재실행 유지(`desktop/scripts/recovery-check.cjs`). 자동 백업 정책(`tests/recovery_auto_backup.py`, `tests/recovery_package.cjs`).
 - 대표 fixture 복구 시간: 파일 선택부터 적용까지 브라우저 0.2~0.3초, 설치형 약 0.5초(로컬 headless). 목표 5분 대비 충분하며 대용량별 실측은 남은 범위입니다.
 - 현행 상세: [공통 설계](../../design/common.md)의 `E02 완성` 절, [실행 기록](../../design/executions/2026-12-15-e02-complete.md).

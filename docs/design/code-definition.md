@@ -287,14 +287,14 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 |---|---|---|
 | 설정 `policy` | `{enabled:false, interval:'daily'\|'weekly', keep:3\|7\|14\|30}` | 기본 꺼짐·매일·7개. `AUTO.intervals` daily=86400000ms, weekly=604800000ms |
 | 성공 `auto` | `{at,ok:true,file,folder,hash,account,removed,manual,count,folders,detail,updated[,unchanged]}` | hash는 앱 지문(SHA-256). unchanged=새 파일 없이 기존 파일 재검사 |
-| 실패 `autoFailure` | `{at,ok:false,code,message,folder}` | code: folder/permission/size/crypto/NotAllowedError 등. 성공 시 null |
-| 파일 이름 | `portal-<app>-auto-recovery-YYYYMMDD-HHMMSSZ.json` | `autoFileName`. 정리는 이 패턴만 대상(`autoPrune`) |
+| 실패 `autoFailure` | `{at,ok:false,code,message,folder}` | code: folder/permission/source/size/crypto/NotAllowedError 등. 성공 시 null |
+| 파일 이름 | `portal-<app>-<계정12자|local>-auto-recovery-YYYYMMDD-HHMMSSZ.json` | `autoFileName`. 정리는 이 패턴만 대상(`autoPrune`) |
 | IndexedDB | `portal-recovery-auto` v1 / store `folders` / key `portal-recovery-status-<app>-<태그16자\|local>` | `{handle,name,at}` |
 | 탭 lock | `portal-recovery-auto:<app>` | `navigator.locks`가 없으면 lock 없이 실행 |
 | DOM | `section.studio-storage-recovery-auto[data-recovery-auto=off\|on\|failed]`, `#portal-cloud-open.recovery-warning`, `html[data-portal-recovery-warning]` | 상태 표시 |
 | 이벤트 | `portal:recovery-auto` (detail `{ok,message}`) | 실행·끄기 결과 |
-| 공개 인터페이스 | `PortalRecoveryPackage.AUTO`, `autoSettings`, `autoDue(settings,last,now)`, `autoNext`, `autoFileName(app,date)`, `autoPrune(names,app,keep)`; `PortalStorageFlow.create(A)` 반환값 `recoveryAuto()` | 주기 확인을 즉시 1회 실행(테스트·진단용) |
-| 어댑터 옵션 | `A.recovery={format, firstDelay?}` | firstDelay 기본 15000ms |
+| 공개 인터페이스 | `PortalRecoveryPackage.AUTO`, `autoSettings`, `autoDue(settings,last,now)`, `autoNext`, `autoFileName(app,date,accountTag)`, `autoPrune(names,app,keep,accountTag)`; `PortalStorageFlow.create(A)` 반환값 `recoveryAuto()` | 주기 확인을 즉시 1회 실행(테스트·진단용) |
+| 어댑터 옵션 | `A.recovery={format, firstDelay?, ready?}` | firstDelay 기본 15000ms. ready()가 false면 `source` 오류로 만들기·자동 백업 거부(PM: `!PortalWorkspaceAdapter.isEmpty()`) |
 
 ## 메타데이터 패키지와 업무 지표 코드 (2026-12-14, 메타데이터 엔진 M2·M3)
 

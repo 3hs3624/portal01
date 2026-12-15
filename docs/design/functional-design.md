@@ -274,7 +274,7 @@ KPI rows는 필터 후 행 수, fields는 열 수, sum/avg는 선택 measure 숫
 2. 폴더 선택: `showDirectoryPicker({mode:'readwrite'})` → `requestPermission` granted → IndexedDB `portal-recovery-auto/folders`에 `{handle,name,at}` 저장. 쓰기 없음.
 3. 켜기: 폴더가 없으면 `자동 백업 폴더를 먼저 선택해 주세요.`. 있으면 enabled=true 저장 후 즉시 수동 실행(첫 파일=동작 확인). 첫 실행이 실패하면 켜진 상태로 실패를 표시합니다.
 4. 주기 확인(autoTick): 앱 시작 15초 후, 30분 간격, 탭 표시 때 실행합니다. 꺼져 있으면 경고를 지우고 끝냅니다. 바쁘면 60초 뒤 다시 확인합니다. `autoDue`가 참일 때만 실행합니다(마지막 성공 + 주기 ≤ 지금, 성공 기록 없음=즉시).
-5. 실행(autoBackup): 탭 간 lock → 폴더·권한 확인(자동 실행은 query만, 수동은 request) → capture/validate → 지문 비교 후 변경 없음이면 기존 파일을 verify해 유지 → build/serialize → `createWritable` 쓰기(실패 시 abort) → 파일을 다시 읽어 `verify` → `entries()` 목록에서 `autoPrune` 대상만 `removeEntry` → `auto` 기록, `autoFailure` 해제, 경고 해제.
+5. 실행(autoBackup): 수동 실행은 진행 중인 실행 뒤에 대기 → 탭 간 lock → 폴더·권한 확인(자동 실행은 query만, 수동은 request) → 원본 확인(`recovery.ready`, PM 원본 불가 시 `source` 실패) → capture/validate → 지문 비교 후 변경 없음이면 기존 파일을 verify해 유지 → build/serialize → `createWritable` 쓰기(실패 시 abort) → 파일을 다시 읽어 `verify` → `entries()` 목록에서 같은 앱·같은 계정 구분의 `autoPrune` 대상만 `removeEntry` → `auto` 기록, `autoFailure` 해제, 경고 해제.
 6. 실패: `autoFailure{at,code,message,folder}` 기록, `recovery-warning` 표시, `portal:recovery-auto` 이벤트(detail.ok=false) 발생. 자동 실행은 예외를 삼키고 수동 실행은 상태 줄 오류로 표시합니다. 현재 작업·브라우저 백업은 바꾸지 않습니다.
 7. 끄기: enabled=false, 경고 해제. 폴더 연결과 기존 파일은 유지합니다.
 

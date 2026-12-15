@@ -222,6 +222,6 @@ Insight 패키지 의미 검증은 `InsightMetadataEngine.validate(정의, 차�
 
 ## 외부 복구본·자동 백업 (2026-12-15, E02 완성)
 
-저장소 → `백업·복구 목록`에 공통 `외부 복구본 · 브라우저 밖 보관`·`외부 자동 백업 · 기본 꺼짐` 영역이 표시됩니다. 복구본 `workspace`는 `insight-bi-workspace` 묶음입니다. 대시보드·연결 데이터·분리 데이터를 함께 담아 `dashboard.dataSource.id`와 데이터 ID 연결을 유지합니다. 파일 이름은 `insight-bi-recovery-<시각>.json`(자동 백업은 `portal-insight-auto-recovery-<시각>.json`), 요약은 `데이터 묶음 n개 · 대시보드 a개 · 데이터 b개`입니다. 복원 적용은 기존 규칙대로 데이터 상세 창이 열려 있으면 막습니다.
+저장소 → `백업·복구 목록`에 공통 `외부 복구본 · 브라우저 밖 보관`·`외부 자동 백업 · 기본 꺼짐` 영역이 표시됩니다. 복구본 `workspace`는 `insight-bi-workspace` 묶음입니다. 대시보드·연결 데이터·분리 데이터를 함께 담아 `dashboard.dataSource.id`와 데이터 ID 연결을 유지합니다. 파일 이름은 `insight-bi-recovery-<시각>.json`(자동 백업은 `portal-insight-<계정12자>-auto-recovery-<시각>.json`), 요약은 `데이터 묶음 n개 · 대시보드 a개 · 데이터 b개`입니다. 복원 적용은 기존 규칙대로 데이터 상세 창이 열려 있으면 막습니다.
 
 검증: `python tests/pm_bi_recovery.py`. 데이터 등록과 대시보드 저장 fixture를 새 browser context에 복원합니다. 대시보드 ID·이름·연결 데이터 ID·보드 구성과 데이터 행이 같은지, 새로고침 후 유지되는지, 다른 앱·변조 파일이 거부되는지 확인합니다. 설치형 새 profile 복원은 `desktop/scripts/recovery-check.cjs`로 확인합니다.

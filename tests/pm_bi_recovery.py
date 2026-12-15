@@ -76,6 +76,11 @@ def run(base):
             dialog = fb.locator('.studio-storage-dialog'); status = dialog.locator('.portal-cloud-status')
             fb.locator('#portal-cloud-open').click(); expect(dialog).to_be_visible(); dialog.get_by_role('button', name='백업·복구 목록', exact=True).click()
             before = frb.evaluate('PortalWorkspaceAdapter.capture()' if app == 'projects' else 'captureWorkspace()')
+            if app == 'projects':
+                # Source unavailable (e.g. folder permission lost): no empty file is made or reported as a backup.
+                frb.evaluate('()=>{window.__isEmpty=PortalWorkspaceAdapter.isEmpty;PortalWorkspaceAdapter.isEmpty=()=>true}')
+                dialog.get_by_role('button', name='복구본 파일 만들기', exact=True).click(); expect(status).to_contain_text('작업 원본을 읽을 수 없어')
+                frb.evaluate('()=>{PortalWorkspaceAdapter.isEmpty=window.__isEmpty}')
             other = 'insight' if app == 'projects' else 'projects'
             if other in texts:
                 with pb.expect_file_chooser() as chooser: dialog.get_by_role('button', name='복구본 검사 (적용 안 함)', exact=True).click()

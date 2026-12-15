@@ -40,10 +40,11 @@
  // Due when enabled and no verified automatic file exists within the interval; a failure does not postpone the next attempt.
  function autoDue(settings,last,now=Date.now()){const s=autoSettings(settings);if(!s.enabled)return false;const at=Date.parse(last&&last.ok&&last.at||'');return !Number.isFinite(at)||now-at>=AUTO.intervals[s.interval];}
  function autoNext(settings,last){const s=autoSettings(settings),at=Date.parse(last&&last.ok&&last.at||'');return s.enabled&&Number.isFinite(at)?new Date(at+AUTO.intervals[s.interval]).toISOString():null;}
- const autoPrefix=app=>'portal-'+String(app).replace(/[^a-z0-9-]/gi,'')+'-auto-recovery-';
- function autoFileName(app,date=new Date()){return autoPrefix(app)+date.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z').replace('T','-')+'.json';}
+ // The account namespace (first 12 hex of the one-way tag, or 'local') keeps two accounts sharing one folder from pruning each other's files.
+ const autoPrefix=(app,tag)=>'portal-'+String(app).replace(/[^a-z0-9-]/gi,'')+'-'+(/^[0-9a-f]{12,}$/.test(tag||'')?tag.slice(0,12):'local')+'-auto-recovery-';
+ function autoFileName(app,date=new Date(),tag=null){return autoPrefix(app,tag)+date.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z').replace('T','-')+'.json';}
  // Only files this policy created are ever pruned; anything else in the folder is left alone.
- function autoPrune(names,app,keep){const prefix=autoPrefix(app),own=names.filter(n=>n.startsWith(prefix)&&/^\d{8}-\d{6}Z\.json$/.test(n.slice(prefix.length))).sort().reverse();return own.slice(Math.max(1,autoSettings({keep}).keep));}
+ function autoPrune(names,app,keep,tag=null){const prefix=autoPrefix(app,tag),own=names.filter(n=>n.startsWith(prefix)&&/^\d{8}-\d{6}Z\.json$/.test(n.slice(prefix.length))).sort().reverse();return own.slice(Math.max(1,autoSettings({keep}).keep));}
  const api={FORMAT,VERSION,MAX_BYTES,build,serialize,verify,isPackage,accountTag,sha256,AUTO,autoSettings,autoDue,autoNext,autoFileName,autoPrune};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.PortalRecoveryPackage=api;
 })(typeof window!=='undefined'?window:globalThis);
