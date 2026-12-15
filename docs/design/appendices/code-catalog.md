@@ -77,7 +77,7 @@
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState |
 | apps/insight/storage-worker.js | 객체/IIFE/콜백; 원문 참조 |
 | apps/insight/table-model.js | 객체/IIFE/콜백; 원문 참조 |
-| apps/insight/workspace-storage.js | activeStorage, captureWorkspace, closeStorageProfile, editStorageProfile, hydrateStorageSource, initWorkspaceStorage, loadWorkspaceNow, openStorageProfile, renderStorageFields, renderStorageList, replaceDetachedStorage, restoreWorkspaceBundle, saveWorkspaceInWorker, saveWorkspaceNow, setStorageFormBusy, storageAPI, storageAction, storageChanged, storageSourceRecord, storageStatus, validateWorkspaceBundle |
+| apps/insight/workspace-storage.js | activeStorage, captureWorkspace, hydrateStorageSource, initWorkspaceStorage, loadWorkspaceNow, renderStorageList, replaceDetachedStorage, restoreWorkspaceBundle, saveWorkspaceInWorker, saveWorkspaceNow, storageAPI, storageAction, storageChanged, storageSourceRecord, storageStatus, validateWorkspaceBundle |
 | apps/markdown/app.js | applyEdit, captureWorkspace, changed, command, currentDoc, download, fileName, findMatches, findNext, importFiles, init, newRecord, onEditorInput, onError, openDraftDB, openFind, readDraft, renderDocList, renderEditor, renderMetadata, restoreWorkspace, safeAction, saveDraft, selectDocument, setFont, setView, toast, updateCursor, updateFindCount |
 | apps/markdown/axis-drag.js | bind, clear, draw, locate, parts, preview, rows, studioTableViewport, tick |
 | apps/markdown/block-recommendations.js | menu, read, recommend, record, recordBlockRecommendation |

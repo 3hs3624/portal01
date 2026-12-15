@@ -156,7 +156,7 @@
         "tests/item_sharing_ui.py",
         "tests/content_relational_sql.mjs"
       ],
-      "sha256": "7fad6e88f462464691652b90e498c18feadbf2f710c54b78c37538bf5ad908cb"
+      "sha256": "2e85ec0ae15b814b2b2028eedb305a369b959cd58170dc3b4d21b7ccf7c2610e"
     },
     {
       "folder": "02_명세",

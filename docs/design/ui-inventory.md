@@ -240,7 +240,7 @@
 
 ## apps/insight/index.html
 
-컨트롤 수: 112
+컨트롤 수: 93
 
 | 종류 | ID/이름 | 표시·접근성 이름 | 속성·선택지 |
 |---|---|---|---|
@@ -266,26 +266,7 @@
 | select | boardExportFormat | 대시보드 저장 형식 | ; PNG 이미지 [png] / PDF 문서 [pdf] |
 | button | exportBoard | 대시보드 전체 저장 ↓ |  |
 | select | interactionMode | interactionMode | ; 사용 안 함 [none] / 교차 필터 [cross] / 드릴다운 [drill] |
-| button | storageLoadNow | 저장소에서 불러오기 |  |
-| button | storageSaveNow | 지금 저장 |  |
-| input | storageAutoSave | storageAutoSave | type=checkbox |
-| input | storageAutoRestore | storageAutoRestore | type=checkbox |
-| button | newStorageProfile | ＋ 새 연결 | disabled=true |
 | input | metadataFile | 메타데이터 패키지 파일 | type=file, accept=application/json,.json |
-| dialog | storageProfileDialog | storageProfileDialog | aria-labelledby=storageProfileDialogTitle |
-| button | closeStorageProfile | 저장소 연결 닫기 | type=button |
-| input | storageProfileId | storageProfileId | type=hidden |
-| input | storageProfileName | 예: 업무용 OneDrive | required=true, maxlength=80 |
-| select | storageProvider | storageProvider | ; 로컬 폴더 [local] / Google Drive [google] / MS OneDrive [onedrive] / SQLite DB [sqlite] / 외부 DB (ODBC) [odbc] |
-| select | storageMode | storageMode | ; PC 동기화 폴더 [folder] / 클라우드 API 토큰 [api] |
-| input | storagePath | D:\BI-Storage |  |
-| input | storageFolder | root 또는 폴더 URL의 ID |  |
-| input | storageRemote | insight-bi-workspace.json |  |
-| select | storageDialect | storageDialect | ; SQL Server [sqlserver] / PostgreSQL [postgres] / MySQL [mysql] |
-| input | storageKey | storageKey | maxlength=120 |
-| input | storageCredential | 서버 실행 중에만 사용 · 저장 파일에 미포함 | type=password |
-| button | cancelStorageProfile | 취소 | type=button |
-| button | connectStorage | 연결 확인 및 저장 | type=submit |
 | dialog | connectionsDialog | connectionsDialog | aria-labelledby=connectionsHeading |
 | input | file | file | type=file, accept=.xlsx,.xlsm,.csv,.tsv,.xls |
 | button | closeConnections | 데이터 연결 닫기 |  |
@@ -516,7 +497,7 @@
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState | 해당 소스의 생성 로직 참조 |
 | apps/insight/storage-worker.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | apps/insight/table-model.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
-| apps/insight/workspace-storage.js | activeStorage, captureWorkspace, closeStorageProfile, editStorageProfile, hydrateStorageSource, initWorkspaceStorage, loadWorkspaceNow, openStorageProfile, renderStorageFields, renderStorageList, replaceDetachedStorage, restoreWorkspaceBundle, saveWorkspaceInWorker, saveWorkspaceNow, setStorageFormBusy, storageAPI, storageAction, storageChanged, storageSourceRecord, storageStatus, validateWorkspaceBundle | 해당 소스의 생성 로직 참조 |
+| apps/insight/workspace-storage.js | activeStorage, captureWorkspace, hydrateStorageSource, initWorkspaceStorage, loadWorkspaceNow, renderStorageList, replaceDetachedStorage, restoreWorkspaceBundle, saveWorkspaceInWorker, saveWorkspaceNow, storageAPI, storageAction, storageChanged, storageSourceRecord, storageStatus, validateWorkspaceBundle | 해당 소스의 생성 로직 참조 |
 | apps/markdown/app.js | applyEdit, captureWorkspace, changed, command, currentDoc, download, fileName, findMatches, findNext, importFiles, init, newRecord, onEditorInput, onError, openDraftDB, openFind, readDraft, renderDocList, renderEditor, renderMetadata, restoreWorkspace, safeAction, saveDraft, selectDocument, setFont, setView, toast, updateCursor, updateFindCount | 해당 소스의 생성 로직 참조 |
 | apps/markdown/axis-drag.js | bind, clear, draw, locate, parts, preview, rows, studioTableViewport, tick | 해당 소스의 생성 로직 참조 |
 | apps/markdown/block-recommendations.js | menu, read, recommend, record, recordBlockRecommendation | 해당 소스의 생성 로직 참조 |
@@ -577,4 +558,4 @@
 | apps/projects/index.html (inline) | applyTheme, checkStore, closeForm, deleteProject, download, fileExists, fillWindow, filtered, getTemplate, init, legacyBackup, listMetas, load, loadExcel, metaFor, newId, noticeHTML, openDashboard, openForm, openImport, openWindow, portalActivateCloudStore, readForm, readJSON, readProject, render, renderAll, renderImport, renderPstatOptions, renderStoreBox, rootOf, runImport, showBlocked, snapDir, snapFile, status, storeErr, submitForm, winFeatures, writeFile, writeMeta, writeProject | 해당 소스의 생성 로직 참조 |
 | apps/projects/index.html#dash-tpl (inline) | addLoaded, agg, applyCellEdit, applySaved, applyStaged, applyTheme, bindCal, bindCompare, bindGantt, bindGuide, bindProj, bindStatic, bindVersions, bindWBS, boot, buildDocument, buildImport, buildWorkbook, changed, closeConflict, closeLoad, closeSamplePop, closeSave, commitExt, compareSources, compute, confirmHTML, conflictForce, conflictReload, cv, diffStates, diffTable, doDelete, doSave, downloadHTML, downloadJSON, exitExt, exitPreview, exportXlsx, findNode, findTask, flatTasks, gapState, gotoTask, hostInfo, hostNotify, keepFocus, leafCalc, leavesOf, listSnapFolder, loadExcel, loadFolderList, loadPicked, lockBasic, makeCal, move, normalize, offerFile, openConflict, openLoad, openSamplePop, openSave, parentArr, parseWorkbook, preservedBytes, readFile, readSnapFile, recompute, regroup, renderAll, renderBanner, renderCal, renderCompare, renderDashboard, renderDiff, renderGantt, renderImport, renderLoad, renderLoc, renderPreview, renderProj, renderSample, renderSaveTargets, renderSavebox, renderStoreChip, renderVersions, renderWBS, restoreVersion, rollup, rowHTML, safeJSON, savedTask, scrollToBase, setDepth, setSub, setView, snapFileName, storeInfo, storeSave, storeSnapList, summarize, syncBasicFromHost, taskPanelHTML, tipHTML, toDateStr, toPct, toPkg, toast, visibleRows | 해당 소스의 생성 로직 참조 |
 
-정적 컨트롤 합계: 320 / 블록 명령: 102 / 모듈: 81
+정적 컨트롤 합계: 301 / 블록 명령: 102 / 모듈: 81

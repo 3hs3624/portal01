@@ -44,7 +44,8 @@ def run(base):
     print('PASS projects: vertical tabs/keyboard, registration, persisted data, WBS popup palette and navigation',flush=True)
    else:
     f.locator('[data-page=data]').click();f.locator('#data').wait_for(state='visible')
-    f.locator('[data-page=settings]').click();f.locator('#settings').wait_for(state='visible');assert f.locator('.portal-storage-entry').is_visible()
+    f.locator('[data-page=settings]').click();f.locator('#settings').wait_for(state='visible');assert f.locator('#metadataAdmin').is_visible() and f.locator('.portal-storage-entry,.storage-overview,.storage-list,#storageProfileDialog,#storageBadge').count()==0,'BI settings must not duplicate the header storage entry or status'
+    assert frame.evaluate("(async()=>{const r=await PagesStorage.handle('status');return r.settings.autoSave&&r.settings.autoRestore})()"),'Browser working copy must always auto-save and restore'
     f.locator('[data-page=dashboards]').click();f.locator('#dashboards').wait_for(state='visible')
     print('PASS insight: dashboard, data and settings navigation retain native behavior',flush=True)
    assert f.locator('#portal-app-sidebar').get_by_text('저장소 관리').count()==0 and f.locator('.portal-workspace-storage').count()==0,'Sidebar must not duplicate the header storage entry'
