@@ -36,6 +36,14 @@ jobs:
       - name: Windows and Mac smoke
         if: runner.os != 'Linux'
         run: npx electron scripts/smoke.cjs
+      - name: Linux new-profile recovery (E02, fixture data)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run recovery
+        env:
+          PORTAL01_NO_SANDBOX: '1'
+      - name: Windows and Mac new-profile recovery (E02, fixture data)
+        if: runner.os != 'Linux'
+        run: npm run recovery
       - name: Build unpacked preview (no publishing or signing)
         run: npm run pack -- --publish never
         env:
@@ -45,7 +53,9 @@ jobs:
         if: always()
         with:
           name: desktop-report-${{ matrix.os }}
-          path: desktop/smoke-report.json
+          path: |
+            desktop/smoke-report.json
+            desktop/recovery-report-*.json
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

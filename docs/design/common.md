@@ -143,7 +143,7 @@ GitHub Pages의 정적 포털이 동일 Origin의 앱 iframe을 열고 인증·�
 
 ## 외부 복구본 파일 계약 (2026-12-13, E02 시제품)
 
-`recovery-package.js`(전역 `PortalRecoveryPackage`, Node `require` 지원)는 브라우저 프로필 밖에 보관하는 복구본 파일 형식을 정의합니다. 현재는 Write Studio만 사용합니다. 상세 화면은 [Write Studio](write-studio.md#외부-복구본-파일-시제품-2026-12-13-e02)를 따릅니다.
+`recovery-package.js`(전역 `PortalRecoveryPackage`, Node `require` 지원)는 브라우저 프로필 밖에 보관하는 복구본 파일 형식을 정의합니다. 2026-12-15부터 세 앱(Write Studio·Project Management·Insight BI)이 사용합니다(아래 E02 완성 절). 상세 화면은 [Write Studio](write-studio.md#외부-복구본-파일-시제품-2026-12-13-e02)를 따릅니다.
 
 - 파일: `{format:'portal-recovery-package', version:1, app, workspaceFormat, createdAt, account, summary, payloadBytes, checksum:'sha256:<hex>', workspace}`. `workspace`는 기존 앱 원형 JSON 그대로입니다.
 - `checksum`은 `JSON.stringify([version, app, workspaceFormat, account, createdAt, workspace])`의 SHA-256입니다. 우발적 손상·편집을 탐지하는 무결성 값이며 서명이 아닙니다(의도적 위조 방지 아님).
@@ -195,3 +195,25 @@ Supabase에 `portal-metadata-governance.sql`(마이그레이션 `20261215013000_
 
 ISO/IEC 20000-1:2018 대응(참고): 요청·사유·변경 요약은 변경 요청 기록(8.5.1.1), 요청자와 다른 승인자의 결정·의견은 변경 승인(8.5.1.2), 적용 이벤트·적용 패키지 체크섬은 릴리스·배포 기록(8.5.3), 되돌림 요청은 원복 계획, 변경 불가 기록과 감사 로그는 기록 관리(7.5) 증적으로 씁니다. 긴급 변경 절차, 변경 자문(CAB) 여러 명 승인, 일정 예약 적용은 구현하지 않았습니다.
 
+
+
+## E02 완성: 세 앱 복구본과 외부 자동 백업 정책 (2026-12-15)
+
+**적용 앱.** `storage-adapters.js`가 Project Management에 `recovery:{format:'wbs-pm-cloud'}`, Insight BI에 `recovery:{format:'insight-bi-workspace'}`를 넘깁니다. 두 앱 `index.html`은 `/portal01/recovery-package.js`를 `/portal01/storage-flow.js`보다 먼저 defer 로드합니다. 화면·검증·거부 규칙은 Write Studio와 같습니다. 파일 이름은 `project-management-recovery-<시각>.json`, `insight-bi-recovery-<시각>.json`입니다. 요약 문구는 앱 요약을 그대로 씁니다. PM은 `프로젝트 n개 · 파일 m개`, BI는 `데이터 묶음 n개 · 대시보드 a개 · 데이터 b개`로 표시합니다.
+
+- PM 복구본의 `workspace`는 `wbs-pm-cloud` 원형입니다. 프로젝트 JSON, `.meta.json`, `snapshots/` 버전 이력, 첨부 Excel 원본(.xlsx, base64)을 모두 담습니다. 열린 프로젝트 창이 있으면 기존 규칙대로 복원 적용을 막습니다(`열린 프로젝트 창의 변경을 저장하고 창을 닫은 뒤…`).
+- BI 복구본은 대시보드, 연결 데이터, 분리 데이터를 한 묶음으로 담습니다. 대시보드 `dataSource.id`와 데이터 ID가 그대로 유지되어 복원 후에도 연결이 이어집니다.
+- `현재 작업 위치` 행은 선택 저장소와 자동 저장이 맞춰져 있으면 `<저장소> (자동 저장) · 이 브라우저에 임시 사본`으로 표시합니다. 그렇지 않으면 기존 문구 `이 브라우저 작업공간 (자동저장)`을 씁니다.
+
+**외부 자동 백업 정책(기본 꺼짐).** 백업·복구 목록의 `외부 자동 백업 · 기본 꺼짐` 영역에서 사용자가 폴더·주기·보관 수를 정하고 직접 켭니다.
+
+- 지원 조건: `showDirectoryPicker`와 보안 출처(HTTPS·localhost)가 있어야 합니다(PC용 Chrome·Edge). 지원하지 않는 브라우저에서는 영역에 미지원 안내만 표시합니다. 마지막 복구본 파일이 7일보다 오래됐으면 그 사실도 함께 표시합니다.
+- 설정: 주기 `매일`(24시간)·`매주`(7일), 기본 매일. 보관 수 3·7·14·30개, 기본 7개. 폴더 handle은 IndexedDB `portal-recovery-auto`의 `folders` store에 앱·계정 키로 보관합니다. 폴더를 선택해도 켜기 전에는 아무것도 쓰지 않습니다.
+- 실행 시점: 앱(탭)이 열려 있을 때만 확인합니다. 앱을 연 뒤 15초, 이후 30분마다, 탭이 다시 보일 때 확인합니다. 마지막 성공 이후 주기가 지났으면 실행합니다. 실패는 다음 시도를 미루지 않습니다. 창을 닫은 뒤의 백그라운드 실행은 하지 않습니다. 편집기가 바쁘거나 비교 화면이 열려 있으면 60초 뒤 다시 확인합니다. 같은 앱의 여러 탭은 `navigator.locks`(`portal-recovery-auto:<app>`)로 한 번만 실행합니다.
+- 쓰기와 검사: 현재 작업으로 복구본을 만들고 `portal-<app>-<계정12자|local>-auto-recovery-YYYYMMDD-HHMMSSZ.json`에 씁니다. 쓴 파일을 다시 읽어 `verify`를 통과해야 성공으로 기록합니다. 작업 내용(지문 SHA-256)이 지난 성공과 같고 그 파일이 여전히 검사를 통과하면 새 파일을 만들지 않고 `변경 없어 기존 파일 유지`로 기록합니다.
+- 정리: 성공 후 이 정책이 같은 앱·같은 계정으로 만든 이름 패턴의 파일만 최신순으로 보관 수를 넘는 것을 지웁니다. 파일 이름의 계정 구분(계정 태그 앞 12자, 로그인 없음은 `local`)으로 여러 계정이 같은 폴더를 써도 서로의 파일을 지우지 않습니다. 다른 파일과 다른 앱의 자동 백업 파일은 건드리지 않습니다(PR 리뷰 반영).
+- 원본 확인: 어댑터가 `recovery.ready()`를 주면 실행 전에 확인합니다. PM은 프로젝트 저장소 연결·권한이 없을 때 빈 작업공간을 돌려주므로, 이때 자동 백업과 `복구본 파일 만들기`는 `source` 실패(`작업 원본을 읽을 수 없어 복구본을 만들지 않았습니다…`)로 처리하고 빈 파일을 성공으로 기록하지 않습니다(PR 리뷰 반영).
+- 수동 실행은 진행 중인 자동 실행이 끝나기를 기다린 뒤 실행합니다(건너뛰지 않음).
+- 실패 표시: 폴더 미선택(`folder`), 권한 만료(`permission`, 자동 실행에서는 권한을 요청하지 않음), 쓰기·검사 오류를 `autoFailure`로 기록합니다. 영역은 `data-recovery-auto=failed`로, 상단 저장소 버튼은 `recovery-warning` 표시와 `외부 자동 백업 실패 · <사유>` 제목으로 알립니다. 사용자가 `폴더 접근 허용 후 지금 백업`을 누르면 권한을 다시 요청합니다. 끄기는 경고를 지우고 이미 만든 파일은 남깁니다.
+- 상태 기록: 기존 `portal-recovery-status-<app>-<태그16자|local>`에 `policy`(설정), `auto`(마지막 성공), `autoFailure`(마지막 실패)를 추가합니다. 서버 API·DB·권한 변경은 없습니다.
+- 설치형: 같은 웹 자산을 쓰므로 복구본 만들기·검사·복원이 동작합니다. 새 Electron profile 복원은 `desktop/scripts/recovery-check.cjs`로 검증합니다. 설치형은 권한 요청을 기본 거부하므로 폴더 자동 백업은 동작하지 않을 수 있으며 미검증입니다([desktop](desktop.md)).

@@ -126,13 +126,13 @@
 | pages-guard.js | detailHost |
 | pages-runtime.js | csv, table, transact |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate |
-| recovery-package.js | accountTag, build, fail, isPackage, serialize, sha256, subtle, verify |
+| recovery-package.js | accountTag, autoDue, autoFileName, autoNext, autoPrune, autoSettings, build, fail, isPackage, serialize, sha256, subtle, verify |
 | shared-item.js | fail, itemTitle |
 | sharing-cloud.js | create |
 | sharing-frame.js | 객체/IIFE/콜백; 원문 참조 |
 | sidebar-resize.js | apply, finish, notify, position, restore, save |
 | storage-adapters.js | 객체/IIFE/콜백; 원문 참조 |
-| storage-flow.js | api, apply, autoPanel, autoPull, autoSync, backupPair, backupView, backups, baseline, begin, bootstrap, busyEditor, capture, checkRecovery, clearBaseline, comparison, consequence, counts, db, download, downloadBackup, exportRecovery, field, freshTarget, guide, guideBox, hashOf, header, importLegacy, loadRecoveryStatus, main, markPending, onWorkingSaved, open, paused, putBackups, recoveryKey, recoveryPicker, recoverySection, refresh, render, renderRows, restore, restoreRecovery, review, run, saveRecoveryStatus, say, scheduleAuto, setBaseline, showBackups, summaryCard, syncCard, syncTarget, synced |
+| storage-flow.js | api, apply, autoBackup, autoBackupNow, autoDB, autoFolder, autoPanel, autoPull, autoSection, autoSync, autoTick, autoWarn, backupPair, backupView, backups, baseline, begin, bootstrap, busyEditor, capture, checkRecovery, chooseAutoFolder, clearBaseline, comparison, consequence, counts, db, download, downloadBackup, exportRecovery, field, freshTarget, guide, guideBox, hashOf, header, importLegacy, loadAutoFolder, loadRecoveryStatus, main, markPending, onWorkingSaved, open, paused, putBackups, recoveryKey, recoveryPicker, recoverySection, refresh, render, renderRows, restore, restoreRecovery, review, run, savePolicy, saveRecoveryStatus, say, scheduleAuto, setBaseline, showBackups, sourceReady, summaryCard, syncCard, syncTarget, synced |
 | storage-models.js | compare, encode, insightItems, projectItems, projectKey, semanticFile, summary |
 | storage-status.js | paint |
 | apps/projects/index.html (inline) | applyTheme, checkStore, closeForm, countStores, deleteProject, deleteStore, download, fileExists, fillWindow, filtered, getTemplate, init, legacyBackup, listMetas, load, loadExcel, metaFor, newId, noticeHTML, openConnect, openDashboard, openForm, openImport, openWindow, portalActivateCloudStore, readForm, readJSON, readProject, reconnect, relinkStore, render, renderAll, renderImport, renderPstatOptions, renderStoreBox, renderStoreTab, rootOf, runImport, selectStore, setTab, showBlocked, snapDir, snapFile, status, storeErr, submitForm, unlinkStore, winFeatures, writeFile, writeMeta, writeProject |

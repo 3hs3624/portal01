@@ -73,4 +73,14 @@ HostBridge 분리, 네이티브 파일/SQLite 작업공간, 계정별 보안 키
 
 ## 외부 복구본 파일 (2026-12-13, E02 시제품)
 
-설치형도 같은 Write Studio 웹 자산을 사용하므로 저장소의 `외부 복구본 · 브라우저 밖 보관` 영역이 표시됩니다. 다만 설치형 profile 간 복원, 네이티브 파일 저장 대화상자, `crypto.subtle` 가용성은 이번 작업에서 실행하지 않아 미검증입니다. 설치형 HostBridge·SQLite 기반 백업은 E04/E08 범위입니다.
+설치형도 같은 Write Studio 웹 자산을 사용하므로 저장소의 `외부 복구본 · 브라우저 밖 보관` 영역이 표시됩니다. 다만 설치형 profile 간 복원, 네이티브 파일 저장 대화상자, `crypto.subtle` 가용성은 이번 작업에서 실행하지 않아 미검증입니다. profile 복원과 `crypto.subtle`은 2026-12-15 아래 절에서 검증했습니다. 설치형 HostBridge·SQLite 기반 백업은 E04/E08 범위입니다.
+
+## 새 설치형 profile 복원 검증 (2026-12-15, E02 완성)
+
+- `desktop/scripts/recovery-check.cjs`(시험 전용, 패키지 미포함): 스테이징된 `recovery-package.js`로 fixture 작업공간(`tests/fixtures/recovery_workspaces.json`, Write Studio·Insight BI)의 복구본을 만듭니다. 그다음 빈 임시 `userData` profile 하나로 Electron을 두 번 실행합니다.
+  - `restore` 단계(`scripts/recovery-smoke.cjs`): 앱 iframe에서 실제 저장소 대화상자의 `복구본에서 복원` 입력으로 변조 파일 거부(현재 작업 불변)와 정상 파일 검사→비교→적용을 수행합니다. 그 뒤 ID·문서·폴더·대시보드·데이터 연결을 semantic 비교합니다.
+  - `reopen` 단계: 같은 profile로 앱을 다시 실행해 복원한 작업이 남아 있는지 확인합니다.
+  - 결과는 `desktop/recovery-report-<phase>.json`(gitignore)에 남깁니다. 시험이 끝나면 임시 profile을 지웁니다.
+- 실행: `npm run stage && npm run recovery`(Linux CI는 `xvfb-run -a`와 `PORTAL01_NO_SANDBOX=1`). `.github/workflows/desktop-preview.yml`의 4 OS 매트릭스에 Linux·Windows/Mac 단계를 추가했습니다. 보고서는 기존 artifact에 함께 올립니다.
+- 시험은 로그인 셸의 실제 인증을 쓰지 않습니다. 브라우저 fixture와 같은 부모 플래그(`__portalAuthenticated`, fixture 계정 ID)만 설정합니다. PM은 프로젝트 팝업 창 흐름 때문에 브라우저 시험(`tests/pm_bi_recovery.py`)으로만 검증합니다.
+- 설치형은 `setPermissionRequestHandler`로 권한 요청을 기본 거부하고 네이티브 폴더 대화상자 흐름을 검증하지 않았습니다. 따라서 외부 자동 백업(폴더 쓰기)의 설치형 동작은 미검증입니다. 설치형 전용 백업(HostBridge·SQLite)은 E04/E08 범위입니다.

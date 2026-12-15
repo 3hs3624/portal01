@@ -10,7 +10,8 @@
     "stage": "node scripts/stage.cjs",
     "pack": "npm run stage && electron-builder --dir",
     "dist": "npm run stage && electron-builder",
-    "archive": "node scripts/archive.cjs"
+    "archive": "node scripts/archive.cjs",
+    "recovery": "node scripts/recovery-check.cjs"
   },
   "devDependencies": {
     "electron": "^43.0.0",

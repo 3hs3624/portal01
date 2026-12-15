@@ -5,3 +5,4 @@
 .portal-save-status{max-width:min(470px,38vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px!important;color:var(--muted)!important}.portal-save-status[data-error=true]{color:#e47777!important}@media(max-width:850px){.portal-save-status{max-width:32vw}}
 
 .portal-app-tools .portal-save-status{display:block!important;text-align:left}
+.studio-storage-recovery-auto{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line,#d8d5cc)}.studio-storage-recovery-auto h4{font-size:13px;margin:4px 0 8px}.studio-storage-recovery-auto[data-recovery-auto=failed] .studio-storage-card{border-color:#c0504d}.studio-storage-recovery-auto .studio-storage-field{display:inline-flex;gap:6px;align-items:center}

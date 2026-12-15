@@ -143,3 +143,12 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 | `change_events` | id identity, request_id FK, app_id, action(submit/withdraw/reject/approve/apply), actor_id, details, created_at | 수정·삭제 금지 트리거(append-only) |
 
 권한 `meta.request`·`meta.approve`(scope `metadata`)를 `portal_private.permissions`에 추가하고 `system_admin` 역할에만 부여합니다. 각 단계는 `portal_private.audit_logs`에도 `metadata_<이벤트>`로 남습니다. 브라우저 사본은 사용자별 localStorage `portal-metadata-org-v1` = `{configured, apps[], packages{<app>:{package, checksum, packageVersion, requestId, appliedAt, verified}}, fetchedAt}`입니다.
+
+## 외부 복구본·자동 백업 저장 위치 (2026-12-15, E02 완성)
+
+E02는 서버 테이블·RPC·RLS를 추가하거나 바꾸지 않습니다. 세 앱 공통으로 다음 브라우저 저장소와 사용자 선택 폴더만 사용합니다(코드 정의서 `외부 복구본 파일 코드`·`외부 자동 백업 코드`).
+
+- localStorage `portal-recovery-status-<app>-<계정 태그16자|local>`: `exported`·`tested`·`policy`·`auto`·`autoFailure` 각 1건.
+- IndexedDB `portal-recovery-auto` v1, store `folders`(out-of-line key=위 상태 키): `{handle(FileSystemDirectoryHandle), name, at}`.
+- 사용자 선택 폴더: `portal-<app>-<계정12자|local>-auto-recovery-YYYYMMDD-HHMMSSZ.json`(형식 `portal-recovery-package` v1). 보관 수를 넘으면 이 이름 패턴의 파일만 오래된 순으로 지웁니다.
+- 복원 적용은 기존 브라우저 백업 IndexedDB(최근 10개)와 앱별 작업공간 저장 경로를 그대로 사용합니다. 마이그레이션은 없습니다. 이전 상태 기록에 `policy`가 없으면 기본(꺼짐)으로 해석합니다.
