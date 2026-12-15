@@ -46,7 +46,8 @@ def run(base):
     f.locator('[data-page=settings]').click();f.locator('#settings').wait_for(state='visible');assert f.locator('.portal-storage-entry').is_visible()
     f.locator('[data-page=dashboards]').click();f.locator('#dashboards').wait_for(state='visible')
     print('PASS insight: dashboard, data and settings navigation retain native behavior',flush=True)
-   f.locator('.portal-workspace-storage button').click();f.locator('.portal-cloud-dialog').wait_for(state='visible');f.locator('.portal-cloud-close').click()
+   assert f.locator('#portal-app-sidebar').get_by_text('저장소 관리').count()==0 and f.locator('.portal-workspace-storage').count()==0,'Sidebar must not duplicate the header storage entry'
+   f.locator('#portal-cloud-open').click();f.locator('.portal-cloud-dialog').wait_for(state='visible');f.locator('.portal-cloud-close').click()
    f.locator('#portal-app-theme').click();assert frame.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()')==('#8fb4ff' if app=='projects' else '#7cd9b2')
 
    if app=='insight':

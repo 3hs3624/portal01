@@ -115,7 +115,7 @@
         "tests/item_sharing_ui.py",
         "tests/item_sharing_sql.mjs"
       ],
-      "sha256": "272976c58dc1a27701d4b324682d9dc1dd49e49b9dd25566bda10b86e888f594"
+      "sha256": "4a1ada2868bfc8680eee68f035d78a6c134783e77385f64da0b1283af75c176d"
     },
     {
       "folder": "02_명세",
@@ -129,7 +129,7 @@
         "tests/database_usability.py",
         "tests/document_view_options.py"
       ],
-      "sha256": "a65ba7d934a258e1b81ecab03b527b02f9e2a807dcdc6ac3b3c2bca6ab914fa7"
+      "sha256": "522ca35e11877f61621b771f34b6f96cee00a16a4d2b5a3967d35930c687a0be"
     },
     {
       "folder": "02_명세",
