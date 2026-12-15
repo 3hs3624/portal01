@@ -122,7 +122,7 @@
 | manual.js | go, open, results, shell, showArticle |
 | metadata-cloud.js | create, request, translate |
 | metadata-defaults.js | 객체/IIFE/콜백; 원문 참조 |
-| metadata-registry.js | active, checksum, cloud, decide, discardDraft, exportPackage, importDraft, notice, orgEntry, read, readOrg, record, registerValidator, release, requestChange, reset, rollback, state, submitReview, summarize, sync, validate, write |
+| metadata-registry.js | active, checksum, cloud, decide, discardDraft, exportPackage, importDraft, latest, notice, orgEntry, read, readOrg, record, registerValidator, release, requestChange, reset, rollback, state, submitReview, summarize, sync, validate, write |
 | pages-guard.js | detailHost |
 | pages-runtime.js | csv, table, transact |
 | project-cloud.js | asset, base64, bytes, check, create, error, hash, load, pack, path, rpc, templates, unpack, user, validate |
