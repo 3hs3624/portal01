@@ -12,9 +12,9 @@
 | 앱 내 UI | 세 웹 앱의 동일 정적 자산 | UI 세부 사양은 앱별 설계서를 따릅니다. 공유 창 체크박스·패널 폭 등 공통 변경도 같은 소스로 반영. |
 | 개인 데이터 | OS 앱 데이터 아래 `Portal01-Preview` 별도 프로필 | Chrome/Edge 등의 기존 데이터가 자동으로 나타나지 않습니다. |
 | 앱 주소 | `portal01://workspace/portal01/` | /portal01 절대 경로를 대응. 허용 루트 밖 경로·심볼릭 링크 이탈·잘못된 Origin은 404/차단. |
-| 외부 탐색 | 허용된 앱 주소 외 최상위 이동 차단 | 임의 외부 주소를 네이티브 권한으로 열지 않습니다. |
-| 새 창 | 현재 Insight 데이터 상세 경로만 제한 허용 | 일반 새 창/Project WBS 팝업을 포함한 전체 창 흐름은 추가 전환·검증 대상입니다. |
-| 권한 요청 | 기본 거부 | 웹 File System Access와 실제 OS 폴더·파일 권한은 아직 전체 지원을 보장하지 않습니다. |
+| 외부 탐색 | 허용된 앱 주소 외 최상위 이동 차단 | 앱 창 안에서 외부 주소로 이동하지 않습니다. 새 창으로 여는 `http`·`https` 링크(사용자·비밀번호 포함 주소 제외)만 OS 기본 브라우저로 넘깁니다(2026-12-20 E04). |
+| 새 창 | 앱이 직접 채우는 빈 창(`about:blank`/빈 주소, 창 이름 `_blank`·빈 이름·`wbs_<ID>`)과 Insight 데이터 상세 경로만 허용(2026-12-20 E04) | 앱 도구 `별도 창`, Write Studio 페이지 `새 탭`, PM WBS 대시보드 창이 열립니다. 새 창도 같은 sandbox·탐색·새 창 정책을 받습니다. 다른 앱 주소·다른 이름·`file:`·`mailto:` 등은 거부(웹은 팝업 차단 안내 표시). |
+| 권한 요청 | 앱 출처(`portal01://workspace`)의 `fileSystem`·`clipboard-sanitized-write`만 허용, 나머지 거부(2026-12-20 E04) | OS 폴더 대화상자에서 사람이 고른 폴더에만 쓰기 권한이 생깁니다. 폴더 자동 백업·저장소 폴더 연결이 동작하며 재실행 후에도 저장된 폴더 권한을 다시 묻지 않습니다. 카메라·위치·알림·클립보드 읽기 등은 계속 거부. |
 | 종료/재실행 | 플랫폼 기본 창 수명주기 | Mac은 창을 닫아도 앱이 유지될 수 있고, 활성화 시 창을 다시 엽니다. |
 
 ## 2. 보안·데이터 경계
@@ -29,8 +29,8 @@ renderer는 Node 통합을 끄고 sandbox/contextIsolation/webSecurity를 켭니
 
 설치형 소스는 [desktop-preview/desktop](https://github.com/3hs3624/portal01/tree/desktop-preview/desktop)에 있습니다. 웹 브랜치에 desktop 디렉터리가 없는 경우에도 이 설계서를 유지합니다.
 
-- `src/main.cjs`: 앱 프로토콜, BrowserWindow, 탐색·새 창·권한 정책.
-- `src/policy.cjs`: Origin·경로·실제 파일 검사.
+- `src/main.cjs`: 앱 프로토콜, BrowserWindow, 모든 web contents에 같은 탐색·새 창 정책 적용(`web-contents-created`), 세션 권한 처리기.
+- `src/policy.cjs`: Origin·경로·실제 파일 검사, 새 창 판정(`windowOpenDecision`)·권한 판정(`permissionAllowed`).
 - `scripts/stage.cjs`: 공개 런타임 HTML/CSS/JS/JSON 및 앱 폴더만 스테이징. SQL·작업 폴더·테스트·Git 정보 제외.
 - `package.json`/lock: 고정된 의존성 해석과 Windows NSIS, Mac DMG/ZIP, Linux AppImage/deb 대상 구성.
 - `npm run pack`: 현재 OS의 압축 해제된 앱. `dist`: 해당 설치 패키지 생성 명령. 설정 존재와 실제 정식 패키지 릴리스 완료를 구분.
@@ -42,7 +42,7 @@ renderer는 Node 통합을 끄고 sandbox/contextIsolation/webSecurity를 켭니
 
 정책 테스트는 Origin·경로 이탈·심볼릭 링크를 검사합니다. 스모크는 실제 Electron 로그인 셸, 세 앱 HTML 제공, 프로필 저장소, 렌더러 보안 설정, 공통 목차 리사이저의 네이티브 마우스 드래그·폭 저장을 확인합니다. Linux CI의 `--no-sandbox` 예외는 격리된 테스트 실행에만 사용하며 제품 기본 실행 정책과 구분합니다.
 
-웹의 공유/편집/엑셀 테스트가 통과했다고 전체 실제 단말의 인증·한글 IME·인쇄·WBS 팝업·파일 잠금·조건부 서식 왕복·강제 종료 복구·업데이트 검증을 완료한 것으로 기록하지 않습니다. 각 신규 검증 결과를 변경 이력에 명시해야 합니다.
+웹의 공유/편집/엑셀 테스트가 통과했다고 전체 실제 단말의 인증·한글 IME·인쇄·WBS 창 실업무·파일 잠금·조건부 서식 왕복·강제 종료 복구·업데이트 검증을 완료한 것으로 기록하지 않습니다. 각 신규 검증 결과를 변경 이력에 명시해야 합니다.
 
 2026-12-20 E01-2 부분 수행: [`desktop/e01-2/`](../../desktop/e01-2/README.md) 하네스로 Linux 설치형을 실제 실행해 로그인 흐름(시험용 서버), 작성·저장·완전 종료 후 재열기, 표, 한글 프로젝트명, Insight 상세 창, 목록 엑셀 다운로드를 확인했다. 현재 정책에서는 WBS 대시보드·앱 별도 창이 열리지 않고 폴더 선택 뒤 `fileSystem` 권한이 거부되며, 저장 전 창 닫기는 확인 대화상자 없이 무시된다. Windows·Mac 실기기, 실제 Supabase(CORS), OS 한국어 입력기는 검증 범위에 포함하지 않았다. 결과: [실행 기록](executions/2026-12-20-e01-2.md).
 
@@ -85,5 +85,24 @@ HostBridge 분리, 네이티브 파일/SQLite 작업공간, 계정별 보안 키
   - 결과는 `desktop/recovery-report-<phase>.json`(gitignore)에 남깁니다. 시험이 끝나면 임시 profile을 지웁니다.
 - 실행: `npm run stage && npm run recovery`(Linux CI는 `xvfb-run -a`와 `PORTAL01_NO_SANDBOX=1`). `.github/workflows/desktop-preview.yml`의 4 OS 매트릭스에 Linux·Windows/Mac 단계를 추가했습니다. 보고서는 기존 artifact에 함께 올립니다.
 - 시험은 로그인 셸의 실제 인증을 쓰지 않습니다. 브라우저 fixture와 같은 부모 플래그(`__portalAuthenticated`, fixture 계정 ID)만 설정합니다. PM은 프로젝트 팝업 창 흐름 때문에 브라우저 시험(`tests/pm_bi_recovery.py`)으로만 검증합니다.
-- 설치형은 `setPermissionRequestHandler`로 권한 요청을 기본 거부합니다. 2026-12-15 검증에서 Linux Electron 43(xvfb·xdotool로 GTK 폴더 대화상자 조작)으로 실측한 결과, 폴더를 고르면 `fileSystem` 쓰기 권한 요청이 거부되어 폴더가 저장되지 않았고 화면에는 사실과 다른 `폴더 선택을 취소했습니다.`가 표시됐습니다(권한을 허용하도록 바꾼 시험 실행에서는 선택→켜기→첫 파일 쓰기·검사가 동작). 정책을 유지하고, 설치형(`portal01:` 출처)에서는 외부 자동 백업 영역을 미지원(`data-recovery-auto=unsupported`)으로 표시해 폴더 선택·켜기 버튼을 두지 않습니다. `recovery-smoke.cjs` restore 단계가 4 OS에서 이 표시를 확인합니다. 설치형에서는 `복구본 파일 만들기`로 직접 보관합니다. 설치형 전용 백업(HostBridge·SQLite)은 E04/E08 범위입니다.
+- (2026-12-20 E04에서 아래 정책을 바꿨습니다. 현재 동작은 아래 `설치형 창·폴더 권한` 절을 따릅니다.) 설치형은 `setPermissionRequestHandler`로 권한 요청을 기본 거부했습니다. 2026-12-15 검증에서 Linux Electron 43(xvfb·xdotool로 GTK 폴더 대화상자 조작)으로 실측한 결과, 폴더를 고르면 `fileSystem` 쓰기 권한 요청이 거부되어 폴더가 저장되지 않았고 화면에는 사실과 다른 `폴더 선택을 취소했습니다.`가 표시됐습니다(권한을 허용하도록 바꾼 시험 실행에서는 선택→켜기→첫 파일 쓰기·검사가 동작). 정책을 유지하고, 설치형(`portal01:` 출처)에서는 외부 자동 백업 영역을 미지원(`data-recovery-auto=unsupported`)으로 표시해 폴더 선택·켜기 버튼을 두지 않습니다. `recovery-smoke.cjs` restore 단계가 4 OS에서 이 표시를 확인합니다. 설치형에서는 `복구본 파일 만들기`로 직접 보관합니다. 설치형 전용 백업(HostBridge·SQLite)은 E04/E08 범위입니다.
 - 같은 권한 정책 때문에 저장소의 로컬·OneDrive·Google Drive 폴더 연결도 설치형에서는 같은 방식으로 거부될 것으로 보이며(E02 범위 밖, 미검증), 설치형 HostBridge 단계에서 다룹니다.
+
+## 설치형 창·폴더 권한 (2026-12-20, E04 1차)
+
+근거: E01-2 점검과 E02 검증에서 설치형은 `window.open('')`/`about:blank` 창과 모든 권한 요청을 거부해 PM WBS 대시보드·앱 도구 `별도 창`·Write Studio `새 탭`이 열리지 않고, 폴더 자동 백업·저장소 폴더 연결이 막혔습니다.
+
+- 새 창 판정(`policy.cjs` `windowOpenDecision`)
+  - `blank`: 주소가 비었거나 `about:blank`이고 창 이름이 빈 이름·`_blank`·`wbs_<영문·숫자·_·- 1~80자>`일 때 허용. 앱이 그 창을 직접 채웁니다(별도 창은 `location.replace`로 `?appWindow=<앱>` 셸 주소, 새 탭은 페이지 주소, WBS는 `document.write`로 대시보드). 창 크기는 페이지의 창 기능 문자열을 따르고 최소 640×480.
+  - `detail`: Insight `apps/insight/data-detail.html`만 허용(기존 그대로, 1200×850).
+  - `external`: `http`·`https`(사용자·비밀번호 없는 주소)는 `shell.openExternal`로 OS 기본 브라우저에 넘기고 앱 창은 만들지 않습니다.
+  - 그 밖(다른 앱 주소, 다른 창 이름, `file:`·`mailto:`·`javascript:` 등)은 거부. 웹 코드는 기존 팝업 차단 안내를 표시합니다.
+- 모든 web contents(주 창·새 창·상세 창)에 같은 정책을 `app.on('web-contents-created')`에서 적용합니다. 새 창도 Node 통합 끔·sandbox·contextIsolation·webSecurity가 켜지고, 최상위 이동은 앱 주소로만 가능하며, 새 창에서 다시 여는 창도 같은 판정을 받습니다.
+- 권한 판정(`permissionAllowed`): 요청 출처가 앱 주소일 때 `fileSystem`(File System Access 폴더·파일 읽기/쓰기)과 `clipboard-sanitized-write`(텍스트 복사)만 허용합니다. 요청 처리기와 확인 처리기(`setPermissionCheckHandler`) 모두 같은 판정을 써서, 앱을 다시 실행해도 저장해 둔 폴더 핸들의 권한 확인이 `granted`가 됩니다. 폴더 핸들은 사람이 OS 대화상자에서 고른 폴더에서만 생깁니다. Chromium의 민감 경로 차단은 그대로입니다.
+- 웹 코드: `storage-flow.js`의 설치형 미지원 분기(`desktopShell`)를 없앴습니다. 설치형도 `외부 자동 백업 · 기본 꺼짐` 영역에 폴더 선택·켜기 버튼을 표시합니다. 폴더 연결 미지원 문구는 `PC용 Chrome·Edge 또는 설치형`으로 바꿨습니다.
+- 검증(시험 전용 스크립트, 패키지 미포함, fixture 계정·데이터)
+  - `npm test`: 새 창·권한 판정 단위 시험.
+  - `scripts/window-smoke.cjs`(4 OS CI): PM 프로젝트 등록 → WBS 창 열림·대시보드 채움·sandbox, 같은 프로젝트 재열기 시 창 재사용, WBS 창에서 다른 창 거부, 셸 `별도 창` 버튼 → `?appWindow=projects#projects` 새 창(opener 없음), https 링크 OS 브라우저 전달(시험에서는 기록만), `mailto:`·다른 앱 주소·다른 창 이름 거부. 결과 `window-report.json`.
+  - `scripts/folder-smoke.cjs`(Linux CI, xvfb·xdotool로 GTK 폴더 대화상자 조작): Write Studio 저장소 → 백업·복구 목록 → `백업 폴더 선택` → OS 대화상자에서 임시 폴더 선택 → `자동 백업 켜기` → 그 폴더에 복구본 파일 1개가 생기고 쓰기 후 검사 통과.
+  - `scripts/recovery-smoke.cjs` restore 단계는 이제 미지원 표시 대신 `data-recovery-auto=off`와 `백업 폴더 선택` 버튼을 확인합니다.
+- 남은 범위: Windows·Mac의 실제 OS 폴더 대화상자 조작(자동화 불가, 실기기 확인 필요), 실제 계정 로그인 후 WBS 업무 흐름(Excel 왕복·저장), HostBridge·앱별 WebContentsView 격리, SQLite(E08)는 이번 범위가 아닙니다.

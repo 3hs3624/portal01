@@ -22,8 +22,8 @@ npm start
 - `/portal01/` 경로를 `portal01://workspace/portal01/`에 대응시킵니다. `file://` 로드나 webSecurity 해제를 사용하지 않습니다.
 - 개인 데이터는 별도 `Portal01-Preview` 프로필에 저장됩니다. Chrome/Edge 브라우저의 기존 저장 데이터와 공유되지 않습니다.
 - 현재 프로토타입의 작업 데이터는 Electron의 브라우저 저장소를 사용합니다. SQLite·native HostBridge·OS 보안 키링은 다음 단계입니다. 실제 조직 데이터를 넣기 전 이 전환과 인증·CORS 검증을 마쳐야 합니다.
-- 네이티브 파일·클라우드 쓰기 기능을 새로 열지 않습니다. File System Access API, 엑셀 왕복, 인증 후 화면, Project 팝업, Insight 상세 창은 추가 실기기 검증 대상입니다.
-- Node 통합 끄기, sandbox·contextIsolation·webSecurity 켜기를 유지합니다. 임의 외부 최상위 탐색·일반 새 창·권한 요청은 기본 차단합니다. Insight 상세 페이지의 기존 opener 흐름만 제한적으로 허용합니다.
+- renderer에 임의 파일·셸 API를 열지 않습니다. 웹 File System Access는 OS 대화상자에서 고른 폴더에만 허용합니다. 엑셀 왕복, 실제 인증 후 화면, Windows·Mac 실제 폴더 대화상자는 추가 실기기 검증 대상입니다.
+- Node 통합 끄기, sandbox·contextIsolation·webSecurity 켜기를 유지합니다. 임의 외부 최상위 탐색은 차단합니다. 새 창은 앱이 직접 채우는 빈 창(별도 창·새 탭·WBS 대시보드 `wbs_<ID>`)과 Insight 상세 페이지만 허용하고, `http(s)` 링크는 OS 기본 브라우저로 넘깁니다. 권한은 앱 출처의 폴더 접근(`fileSystem`, OS 대화상자에서 고른 폴더)과 클립보드 쓰기만 허용하고 나머지는 거부합니다(2026-12-20 E04, `docs/design/desktop.md`).
 - 앱별 WebContentsView 격리와 parent/opener 호출의 HostBridge 전환은 아직 구현하지 않았습니다. 현재 단계는 기존 iframe 셸의 호환성 검증입니다.
 
 ## 빌드와 검증

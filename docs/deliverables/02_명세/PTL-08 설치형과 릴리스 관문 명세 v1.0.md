@@ -58,9 +58,9 @@ UI 비활성만으로 인가를 대신하지 않습니다. 계정별 데이터�
 | 앱 내 UI | 세 웹 앱의 동일 정적 자산 | UI 세부 사양은 앱별 설계서를 따릅니다. 공유 창 체크박스·패널 폭 등 공통 변경도 같은 소스로 반영. |
 | 개인 데이터 | OS 앱 데이터 아래 `Portal01-Preview` 별도 프로필 | Chrome/Edge 등의 기존 데이터가 자동으로 나타나지 않습니다. |
 | 앱 주소 | `portal01://workspace/portal01/` | /portal01 절대 경로를 대응. 허용 루트 밖 경로·심볼릭 링크 이탈·잘못된 Origin은 404/차단. |
-| 외부 탐색 | 허용된 앱 주소 외 최상위 이동 차단 | 임의 외부 주소를 네이티브 권한으로 열지 않습니다. |
-| 새 창 | 현재 Insight 데이터 상세 경로만 제한 허용 | 일반 새 창/Project WBS 팝업을 포함한 전체 창 흐름은 추가 전환·검증 대상입니다. |
-| 권한 요청 | 기본 거부 | 웹 File System Access와 실제 OS 폴더·파일 권한은 아직 전체 지원을 보장하지 않습니다. |
+| 외부 탐색 | 허용된 앱 주소 외 최상위 이동 차단 | 앱 창 안에서 외부 주소로 이동하지 않습니다. 새 창으로 여는 `http`·`https` 링크만 OS 기본 브라우저로 넘깁니다(2026-12-20 E04). |
+| 새 창 | 앱이 직접 채우는 빈 창(창 이름 빈 이름·`_blank`·`wbs_<ID>`)과 Insight 데이터 상세 경로만 허용(2026-12-20 E04) | 앱 도구 `별도 창`, Write Studio `새 탭`, PM WBS 대시보드 창이 열리며 같은 sandbox·탐색·새 창 정책을 받습니다. 그 밖의 창은 거부합니다. |
+| 권한 요청 | 앱 출처의 `fileSystem`·`clipboard-sanitized-write`만 허용, 나머지 거부(2026-12-20 E04) | OS 폴더 대화상자에서 고른 폴더에만 쓰기 권한이 생겨 폴더 자동 백업·저장소 폴더 연결이 동작합니다. Windows·Mac 실제 대화상자는 실기기 확인 대상입니다. |
 | 종료/재실행 | 플랫폼 기본 창 수명주기 | Mac은 창을 닫아도 앱이 유지될 수 있고, 활성화 시 창을 다시 엽니다. |
 
 ### 2. 보안·데이터 경계
@@ -75,7 +75,8 @@ renderer는 Node 통합을 끄고 sandbox/contextIsolation/webSecurity를 켭니
 
 설치형 소스는 [desktop-preview/desktop](https://github.com/3hs3624/portal01/tree/desktop-preview/desktop)에 있습니다. 웹 브랜치에 desktop 디렉터리가 없는 경우에도 이 설계서를 유지합니다.
 
-- `src/main.cjs`: 앱 프로토콜, BrowserWindow, 탐색·새 창·권한 정책.
+- `src/main.cjs`: 앱 프로토콜, BrowserWindow, 모든 web contents에 같은 탐색·새 창 정책, 세션 권한 처리기.
+- `src/policy.cjs`의 `windowOpenDecision`·`permissionAllowed`: 새 창·권한 판정(단위 시험 `npm test`, 창 시험 `scripts/window-smoke.cjs`, 폴더 시험 `scripts/folder-smoke.cjs`).
 - `src/policy.cjs`: Origin·경로·실제 파일 검사.
 - `scripts/stage.cjs`: 공개 런타임 HTML/CSS/JS/JSON 및 앱 폴더만 스테이징. SQL·작업 폴더·테스트·Git 정보 제외.
 - `package.json`/lock: 고정된 의존성 해석과 Windows NSIS, Mac DMG/ZIP, Linux AppImage/deb 대상 구성.

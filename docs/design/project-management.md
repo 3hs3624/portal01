@@ -133,7 +133,7 @@ ExcelJS와 `workbook-preserve.js`/fflate를 사용합니다. 테스트는 파일
 - 공통 저장/복구: `tests/shared_storage_flow.py`, `storage_models.cjs`, `folder_storage_conflicts.cjs`.
 - 공유/패널: `tests/item_sharing_ui.py`, `item_sharing_sql.mjs`, `sidebar_layout.py`.
 
-웹은 브라우저 팝업·폴더 권한 및 PC 동기화 앱에 의존합니다. 설치형은 아직 호환성 프로토타입이며 WBS 새 창·파일 접근의 전체 실기기 지원을 완료한 것으로 취급하지 않습니다. 세부 현재 범위는 설치형 설계를 따릅니다.
+웹은 브라우저 팝업·폴더 권한 및 PC 동기화 앱에 의존합니다. 설치형은 아직 호환성 프로토타입입니다. 2026-12-20 E04부터 설치형에서도 WBS 대시보드 창(`wbs_<프로젝트 ID>` 빈 창에 대시보드를 써 넣는 방식)이 열리고, 같은 프로젝트를 다시 누르면 열린 창으로 이동합니다(fixture로 검증). 실제 계정·실기기 전체 업무 검증은 완료로 취급하지 않습니다. 세부 현재 범위는 설치형 설계를 따릅니다.
 
 ## 저장·엑셀 검사·지연 근거 개선 (2026-11-08)
 

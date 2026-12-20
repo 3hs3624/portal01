@@ -42,9 +42,9 @@ app.whenReady().then(async()=>{
     const byText=t=>[...dialog.querySelectorAll('button')].find(b=>b.textContent===t&&!b.disabled);
     (await wait(()=>byText('백업·복구 목록'))).click();
     const restoreInput=(await wait(()=>byText('복구본에서 복원'))).nextElementSibling;
-    // The desktop preview denies folder write permission, so folder auto backup must be shown as unsupported, not as a usable picker.
+    // E04: the desktop app allows folder write access to a folder picked in the OS dialog, so folder auto backup is offered (off by default).
     const autoSec=await wait(()=>dialog.querySelector('.studio-storage-recovery-auto'));
-    if(autoSec.dataset.recoveryAuto!=='unsupported'||[...autoSec.querySelectorAll('button')].length||!autoSec.textContent.includes('설치형 미리보기'))throw Error('desktop auto backup is not marked unsupported: '+autoSec.dataset.recoveryAuto);
+    if(autoSec.dataset.recoveryAuto!=='off'||![...autoSec.querySelectorAll('button')].some(b=>b.textContent==='백업 폴더 선택'))throw Error('desktop auto backup is not offered: '+autoSec.dataset.recoveryAuto);
     const choose=(name,body)=>{const dt=new DataTransfer();dt.items.add(new File([body],name,{type:'application/json'}));restoreInput.files=dt.files;restoreInput.dispatchEvent(new Event('change'));};
     const status=()=>dialog.querySelector('.portal-cloud-status')?.textContent||'';
     // A tampered file is refused before anything changes.
@@ -60,9 +60,9 @@ app.whenReady().then(async()=>{
    })()`);
    if(!result.restored)throw Error(appId+' '+phase+' failed: '+JSON.stringify(result));
    report.apps[appId]=result;
-   console.log('PASS desktop '+phase+' '+appId+(result.ms!=null?' in '+result.ms+'ms':'')+(phase==='restore'?' (fresh profile, tampered file refused, folder auto backup shown as unsupported)':' (restored work kept after app restart)'));
+   console.log('PASS desktop '+phase+' '+appId+(result.ms!=null?' in '+result.ms+'ms':'')+(phase==='restore'?' (fresh profile, tampered file refused, folder auto backup offered)':' (restored work kept after app restart)'));
   }
-  await fs.writeFile(path.resolve(__dirname,'../recovery-report-'+phase+'.json'),JSON.stringify({...report,scope:'Fixture account and data in a fresh Electron userData profile; real login, native file dialogs and automatic folder backup are not covered.'},null,2));
+  await fs.writeFile(path.resolve(__dirname,'../recovery-report-'+phase+'.json'),JSON.stringify({...report,scope:'Fixture account and data in a fresh Electron userData profile; real login and native file dialogs are not covered (folder auto backup: scripts/folder-smoke.cjs).'},null,2));
   clearTimeout(timeout);app.exit(0);
  }catch(error){console.error(error);clearTimeout(timeout);app.exit(1);}
 }).catch(error=>{console.error(error);clearTimeout(timeout);app.exit(1);});

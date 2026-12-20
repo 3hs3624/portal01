@@ -36,6 +36,17 @@ jobs:
       - name: Windows and Mac smoke
         if: runner.os != 'Linux'
         run: npx electron scripts/smoke.cjs
+      - name: Linux window policy (E04, fixture data)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npx electron --no-sandbox scripts/window-smoke.cjs
+      - name: Windows and Mac window policy (E04, fixture data)
+        if: runner.os != 'Linux'
+        run: npx electron scripts/window-smoke.cjs
+      - name: Linux folder auto backup through the OS dialog (E04, fixture data)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xdotool
+          xvfb-run -a npx electron --no-sandbox scripts/folder-smoke.cjs
       - name: Linux new-profile recovery (E02, fixture data)
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run recovery
@@ -56,6 +67,7 @@ jobs:
           path: |
             desktop/smoke-report.json
             desktop/recovery-report-*.json
+            desktop/window-report.json
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:

@@ -20,7 +20,7 @@
  window.PortalFolderStorage={
   supported:()=>typeof showDirectoryPicker==='function'&&window.isSecureContext,
   async info(provider){const connection=folderType(provider)?await record('connection:'+provider):{name:'이 브라우저',type:'browser'};if(!connection)return {connected:false};const data=await read(provider);return {...data,connected:true,name:connection.name,folder:connection.handle?.name}},
-  async connect(provider,name){if(!folderType(provider))throw Error('폴더 유형을 선택하세요.');if(!name.trim()||name.length>80)throw Error('저장소 이름은 1~80자로 입력하세요.');if(!this.supported())throw Error('폴더 연결은 PC용 Chrome 또는 Edge에서 지원됩니다. 브라우저 또는 Supabase 저장소를 사용해 주세요.');
+  async connect(provider,name){if(!folderType(provider))throw Error('폴더 유형을 선택하세요.');if(!name.trim()||name.length>80)throw Error('저장소 이름은 1~80자로 입력하세요.');if(!this.supported())throw Error('폴더 연결은 PC용 Chrome·Edge 또는 설치형에서 지원됩니다. 브라우저 또는 Supabase 저장소를 사용해 주세요.');
    // Invoke picker before any await to preserve the user activation.
    const handle=await showDirectoryPicker({mode:'readwrite',id:'3hs-'+app});
    if(await handle.requestPermission({mode:'readwrite'})!=='granted')throw Error('폴더 접근이 승인되지 않았습니다.');

@@ -133,7 +133,7 @@ current는 project/settings/phases/holidays/milestones/sample/excelTemplate. tas
 | WS | app.js/editor-core.js/block-ui.js/block-widgets.js/database-*.js/table-*.js/file-sync.js | 문서/블록/표/DB/이력/파일 정합성 |
 | PM | apps/projects/index.html (inline + dash-tpl), workbook-preserve.js | 목록/폴더 API/WBS/OOXML 원형 보존 |
 | BI | app.js/dashboards.js/board-studio.js/data-catalog.js/table-model.js/data-editor-bridge.js | 데이터/집계/보드/상세 창/모델 |
-| 네이티브 | desktop/src/main.cjs/policy.cjs | 프로토콜·BrowserWindow·경로/새 창/권한 정책 |
+| 네이티브 | desktop/src/main.cjs/policy.cjs | 프로토콜·BrowserWindow·경로/새 창(`windowOpenDecision`: blank·detail·external·deny)/권한(`permissionAllowed`: fileSystem·clipboard-sanitized-write) 정책 |
 
 앱 가드가 앱 상태를 읽기 전에 실행되어야 하며 sharing-frame 뒤에 storage-status를 로드합니다. 앱 코어/각 helper→저장 adapter→공통 cloud-ui→shell→bridge→공유 adapter 순서를 기존 HTML에 맞춥니다. PM 내장 스크립트와 document.write된 팝업은 부모 CSP의 SHA-256 허용 목록에 포함해야 합니다. 라이브러리 버전은 vendored 파일 및 desktop lockfile이 원전입니다.
 
@@ -300,7 +300,7 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 | 파일 이름 | `portal-<app>-<계정12자|local>-auto-recovery-YYYYMMDD-HHMMSSZ.json` | `autoFileName`. 정리는 이 패턴만 대상(`autoPrune`) |
 | IndexedDB | `portal-recovery-auto` v1 / store `folders` / key `portal-recovery-status-<app>-<태그16자\|local>` | `{handle,name,at}` |
 | 탭 lock | `portal-recovery-auto:<app>` | `navigator.locks`가 없으면 lock 없이 실행 |
-| DOM | `section.studio-storage-recovery-auto[data-recovery-auto=off\|on\|failed\|unsupported]`, `#portal-cloud-open.recovery-warning`, `html[data-portal-recovery-warning]` | 상태 표시 |
+| DOM | `section.studio-storage-recovery-auto[data-recovery-auto=off\|on\|failed\|unsupported]`(unsupported는 폴더 API 없는 브라우저만, 설치형은 2026-12-20부터 지원), `#portal-cloud-open.recovery-warning`, `html[data-portal-recovery-warning]` | 상태 표시 |
 | 이벤트 | `portal:recovery-auto` (detail `{ok,message}`) | 실행·끄기 결과 |
 | 공개 인터페이스 | `PortalRecoveryPackage.AUTO`, `autoSettings`, `autoDue(settings,last,now)`, `autoNext`, `autoFileName(app,date,accountTag)`, `autoPrune(names,app,keep,accountTag)`; `PortalStorageFlow.create(A)` 반환값 `recoveryAuto()` | 주기 확인을 즉시 1회 실행(테스트·진단용) |
 | 어댑터 옵션 | `A.recovery={format, firstDelay?, ready?}` | firstDelay 기본 15000ms. ready()가 false면 `source` 오류로 만들기·자동 백업 거부(PM: `!PortalWorkspaceAdapter.isEmpty()`) |
