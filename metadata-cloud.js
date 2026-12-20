@@ -18,7 +18,19 @@
   [/Approval permission required/,'메타데이터 승인 권한(meta.approve)이 없습니다.'],
   [/Request permission required/,'메타데이터 변경 요청 권한(meta.request)이 없습니다.'],
   [/Metadata permission required/,'메타데이터 변경 요청·승인 권한이 없습니다. 시스템관리에서 역할을 확인하세요.'],
-  [/Account disabled/,'중지된 계정입니다.']
+  [/Account disabled/,'중지된 계정입니다.'],
+  [/already approved this request/,'이미 승인한 요청입니다. 다른 CAB 승인자의 결정을 기다립니다.'],
+  [/scheduled change is pending/,'이 앱에 적용 예약된 변경이 있습니다. 예약 시각에 적용된 뒤 또는 예약을 취소한 뒤 다시 요청하세요.'],
+  [/Emergency permission required/,'긴급 변경 요청 권한(meta.emergency)이 없습니다.'],
+  [/Emergency changes apply immediately/,'긴급 변경은 승인 즉시 적용되므로 적용 예정 시각을 지정할 수 없습니다.'],
+  [/Invalid schedule time/,'적용 예정 시각은 지금부터 5분 뒤 ~ 180일 이내로 지정하세요.'],
+  [/Requester cannot review own/,'본인이 요청한 긴급 변경은 사후 검토할 수 없습니다. 다른 승인자가 검토해야 합니다.'],
+  [/Post-implementation review not required/,'사후 검토가 필요한 긴급 변경이 아니거나 이미 검토되었습니다.'],
+  [/Review note required/,'검토 의견(사유)을 입력하세요.'],
+  [/Only a scheduled change/,'적용 예약된 변경만 예약 취소할 수 있습니다.'],
+  [/Policy permission required/,'메타데이터 승인 정책 관리 권한(meta.policy)이 없습니다.'],
+  [/Not enough approvers/,'요청자를 제외한 승인자 수보다 많은 승인 수는 지정할 수 없습니다. 시스템관리에서 승인 권한자를 먼저 늘리세요.'],
+  [/Invalid approval count/,'필요 승인 수는 1~5 사이로 지정하세요.']
  ];
  function translate(error){
   const raw=error?.message||'';const hit=MESSAGES.find(([re])=>re.test(raw));

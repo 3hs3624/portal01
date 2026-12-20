@@ -1,6 +1,6 @@
 # 테이블 컬럼 상세 부록
 
-소스 정의 테이블 43개. SQL에서 재생성한 물리 정의이며 운영 DB 실측 결과가 아닙니다.
+소스 정의 테이블 45개. SQL에서 재생성한 물리 정의이며 운영 DB 실측 결과가 아닙니다.
 
 NULL 표시는 PK의 암묵 NOT NULL을 반영합니다. UNIQUE/FK/CHECK/DEFAULT/IDENTITY는 원문 정의를 함께 제공합니다. `auth.users` 및 Supabase Storage 내부 테이블은 외부 관리 객체이며 별도 재생성하지 않습니다.
 
@@ -1035,6 +1035,14 @@ portal_metadata.change_requests
 | decided_by | uuid | 예 | decided_by 도메인 값; 해당 원형 객체 계약 참조 | decided_by uuid |
 | decided_at | timestamptz | 예 | decided_at 도메인 값; 해당 원형 객체 계약 참조 | decided_at timestamptz |
 | decision_note | text | 아니오 | decision_note 도메인 값; 해당 원형 객체 계약 참조 | decision_note text not null default '' check(length(decision_note)<=240) |
+| urgency | text | 아니오 | urgency 도메인 값; 해당 원형 객체 계약 참조 | urgency text not null default 'normal' (추가: portal-metadata-change-control.sql:18) |
+| required_approvals | int | 아니오 | required_approvals 도메인 값; 해당 원형 객체 계약 참조 | required_approvals int not null default 1 (추가: portal-metadata-change-control.sql:18) |
+| apply_at | timestamptz | 예 | apply_at 도메인 값; 해당 원형 객체 계약 참조 | apply_at timestamptz (추가: portal-metadata-change-control.sql:18) |
+| applied_at | timestamptz | 예 | applied_at 도메인 값; 해당 원형 객체 계약 참조 | applied_at timestamptz (추가: portal-metadata-change-control.sql:18) |
+| outcome_note | text | 아니오 | outcome_note 도메인 값; 해당 원형 객체 계약 참조 | outcome_note text not null default '' (추가: portal-metadata-change-control.sql:18) |
+| post_review_by | uuid | 예 | post_review_by 도메인 값; 해당 원형 객체 계약 참조 | post_review_by uuid (추가: portal-metadata-change-control.sql:18) |
+| post_review_at | timestamptz | 예 | post_review_at 도메인 값; 해당 원형 객체 계약 참조 | post_review_at timestamptz (추가: portal-metadata-change-control.sql:18) |
+| post_review_note | text | 아니오 | post_review_note 도메인 값; 해당 원형 객체 계약 참조 | post_review_note text not null default '' (추가: portal-metadata-change-control.sql:18) |
 
 관계·테이블 제약:
 - `check((kind='reset')=(package is null))`
@@ -1066,6 +1074,8 @@ create table portal_metadata.change_requests(
 ```sql
 create unique index metadata_one_open_request on portal_metadata.change_requests(app_id) where status='review';
 create index metadata_requests_app_time on portal_metadata.change_requests(app_id,requested_at desc);
+create unique index if not exists metadata_one_scheduled_request on portal_metadata.change_requests(app_id) where status='scheduled';
+create index if not exists metadata_requests_due on portal_metadata.change_requests(apply_at) where status='scheduled';
 ```
 
 ## TB-042 portal_metadata.active_packages
@@ -1123,4 +1133,49 @@ create table portal_metadata.change_events(
 명시 인덱스:
 ```sql
 create index metadata_events_request on portal_metadata.change_events(request_id,id);
+```
+
+## TB-044 portal_metadata.approvals
+
+메타데이터 변경 요청별 CAB 승인 투표(M7)
+근거: [portal-metadata-change-control.sql:39](../../../portal-metadata-change-control.sql#L39). PK: `request_id, approver`.
+
+| 컬럼 | 물리 타입 | NULL 허용 | 의미 | 원문 제약·기본값 |
+|---|---|---|---|---|
+| request_id | uuid | 아니오 | request_id 도메인 값; 해당 원형 객체 계약 참조 | request_id uuid not null references portal_metadata.change_requests(id) |
+| approver | uuid | 아니오 | approver 도메인 값; 해당 원형 객체 계약 참조 | approver uuid not null |
+| note | text | 아니오 | note 도메인 값; 해당 원형 객체 계약 참조 | note text not null default '' check(length(note)<=240) |
+| approved_at | timestamptz | 아니오 | approved_at 도메인 값; 해당 원형 객체 계약 참조 | approved_at timestamptz not null default now() |
+
+관계·테이블 제약:
+- `primary key(request_id,approver)`
+
+```sql
+create table if not exists portal_metadata.approvals(
+ request_id uuid not null references portal_metadata.change_requests(id),approver uuid not null,
+ note text not null default '' check(length(note)<=240),approved_at timestamptz not null default now(),
+ primary key(request_id,approver)
+);
+```
+
+## TB-045 portal_metadata.policies
+
+앱별 메타데이터 일반 변경 필요 승인 수(M7)
+근거: [portal-metadata-change-control.sql:45](../../../portal-metadata-change-control.sql#L45). PK: `app_id`.
+
+| 컬럼 | 물리 타입 | NULL 허용 | 의미 | 원문 제약·기본값 |
+|---|---|---|---|---|
+| app_id | text | 아니오 | 앱 코드 markdown/projects/insight 중 테이블 허용 범위 | app_id text primary key check(app_id in('insight','projects')) |
+| required_approvals | int | 아니오 | required_approvals 도메인 값; 해당 원형 객체 계약 참조 | required_approvals int not null default 1 check(required_approvals between 1 and 5) |
+| updated_by | uuid | 아니오 | updated_by 도메인 값; 해당 원형 객체 계약 참조 | updated_by uuid not null |
+| updated_at | timestamptz | 아니오 | 최종 수정 시각; 타입이 text인 도메인 필드는 문자열 보존 | updated_at timestamptz not null default now() |
+
+관계·테이블 제약:
+
+```sql
+create table if not exists portal_metadata.policies(
+ app_id text primary key check(app_id in('insight','projects')),
+ required_approvals int not null default 1 check(required_approvals between 1 and 5),
+ updated_by uuid not null,updated_at timestamptz not null default now()
+);
 ```

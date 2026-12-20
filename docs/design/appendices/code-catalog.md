@@ -6,10 +6,13 @@
 
 | 함수 | 인자(기본값 포함) | 반환 | 실행 권한 모델 | 최종 정의 근거 |
 |---|---|---|---|---|
-| portal_metadata.action | p_action text,p_args jsonb | jsonb | DEFINER | [portal-metadata-governance.sql:99](../../../portal-metadata-governance.sql#L99) |
-| portal_metadata.guard_records |  | trigger | INVOKER | [portal-metadata-governance.sql:55](../../../portal-metadata-governance.sql#L55) |
+| portal_metadata.action | p_action text,p_args jsonb | jsonb | DEFINER | [portal-metadata-change-control.sql:137](../../../portal-metadata-change-control.sql#L137) |
+| portal_metadata.apply_due | p_actor uuid | void | INVOKER | [portal-metadata-change-control.sql:123](../../../portal-metadata-change-control.sql#L123) |
+| portal_metadata.apply_request | p_id uuid,p_actor uuid,p_trigger text | portal_metadata.change_requests | INVOKER | [portal-metadata-change-control.sql:98](../../../portal-metadata-change-control.sql#L98) |
+| portal_metadata.display_name | p uuid | text | INVOKER | [portal-metadata-change-control.sql:76](../../../portal-metadata-change-control.sql#L76) |
+| portal_metadata.guard_records |  | trigger | INVOKER | [portal-metadata-change-control.sql:58](../../../portal-metadata-change-control.sql#L58) |
 | portal_metadata.record | r portal_metadata.change_requests,p_action text,uid uuid,p_details jsonb default '{}' | void | INVOKER | [portal-metadata-governance.sql:93](../../../portal-metadata-governance.sql#L93) |
-| portal_metadata.request_json | r portal_metadata.change_requests,uid uuid,with_package boolean default false | jsonb | INVOKER | [portal-metadata-governance.sql:82](../../../portal-metadata-governance.sql#L82) |
+| portal_metadata.request_json | r portal_metadata.change_requests,uid uuid,with_package boolean default false | jsonb | INVOKER | [portal-metadata-change-control.sql:81](../../../portal-metadata-change-control.sql#L81) |
 | portal_metadata.validate_package | p_app text,p jsonb | void | INVOKER | [portal-metadata-governance.sql:69](../../../portal-metadata-governance.sql#L69) |
 | portal_private.cleanup_logs | p_force boolean default false,p_actor uuid default null | jsonb | DEFINER | [supabase/migrations/20261103062619_log_retention.sql:24](../../../supabase/migrations/20261103062619_log_retention.sql#L24) |
 | portal_private.has_permission | p_user uuid,p_permission text | boolean | DEFINER | [portal-admin.sql:62](../../../portal-admin.sql#L62) |
@@ -71,7 +74,7 @@
 | apps/insight/edit-session.js | beginDashboardSession, dashboardHasEdits, discardDashboardDraft, editSessionKey, editSessionSnapshot, finishDashboardExit, guardDashboardExit, persistDashboardDraft, restoreEditSnapshot |
 | apps/insight/extensions.js | around, create |
 | apps/insight/field-ids.js | applyRelinkMapping, columnOfField, ensureAllFieldIds, ensureFieldIds, ensureRecordFieldIds, fieldIdOf, migrateLegacyDashboardLinks, relinkMappingValues, relinkTarget, remapDashboardColumns, remapMetricsForSheet, renderRelinkMapping, sheetProfile |
-| apps/insight/metadata-admin.js | downloadMetadata, importMetadataFile, loadMetadataOrg, metaButton, metaReason, metaRun, metaServer, metaStatus, renderMetadataAdmin, renderMetadataDraft, renderMetadataMode, renderMetadataRequest |
+| apps/insight/metadata-admin.js | downloadMetadata, importMetadataFile, loadMetadataOrg, metaApprovalLine, metaButton, metaProgress, metaReason, metaRequestOptions, metaRun, metaServer, metaStatus, metaSubmitted, metaUrgencyChoice, renderMetadataAdmin, renderMetadataDraft, renderMetadataMode, renderMetadataPolicy, renderMetadataPostReview, renderMetadataRequest |
 | apps/insight/metadata-engine.js | buildTemplate, card, cards, column, context, define, interpolate, recommend, template, test, validate, value, variable |
 | apps/insight/metrics.js | activeMetricId, applyMetricToCard, deleteMetricDefinition, initMetrics, metricColumnType, metricFormula, metricUsage, metricsForCurrent, openMetricDialog, propagateMetric, readMetrics, renderMetricList, renderMetricPicker, safeMetric, saveMetricDefinition, selectMetric, submitMetricDialog, withMetricSchema, writeMetrics |
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState |

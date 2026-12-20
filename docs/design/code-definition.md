@@ -59,6 +59,11 @@
 | 메타데이터 변경 요청 상태(M6 서버) | review/applied/rejected/withdrawn | 승인 대기/적용/반려/철회. 결정은 한 번만 가능 |
 | 메타데이터 변경 이벤트(M6 서버) | submit/withdraw/reject/approve/apply | 요청/철회/반려/승인/적용. 감사 로그 action은 `metadata_<이벤트>` |
 | 메타데이터 권한(M6 서버) | meta.request/meta.approve | 변경 요청/변경 승인·적용. 권한 범위 `metadata` |
+| 메타데이터 변경 요청 상태(M7 추가) | scheduled/failed | 적용 예약(승인 완료, 예약 시각 대기)/적용 실패(예약 시각에 기준 불일치·검증 실패). 예약 취소는 withdrawn |
+| 메타데이터 변경 이벤트(M7 추가) | schedule/cancel/fail/post_review | 예약 확정/예약 취소/예약 적용 실패/긴급 변경 사후 검토. 감사 로그 `metadata_<이벤트>`, 정책 변경은 `metadata_policy` |
+| 메타데이터 변경 유형(M7) | normal/emergency | 일반(CAB 필요 승인 수, 예약 가능)/긴급(승인 1명 후 즉시 적용, 사후 검토 필요) |
+| 메타데이터 권한(M7 추가) | meta.emergency/meta.policy | 긴급 변경 요청/승인 정책(CAB 필요 승인 수) 관리. 범위 `metadata`, system_admin에만 기본 부여 |
+| 메타데이터 필요 승인 수(M7) | 1~5 | 앱별 일반 변경 독립 승인 수. 기본 1, 2 이상은 승인 권한자 수−1 이하 |
 | 메타데이터 패키지 출처 | default/override/organization | 기본 정의/로컬 사용자 배포/조직 승인 패키지 |
 | 일정 판정 | done/todo/bad/prog | 완료/예정/지연 또는 기한경과/진행. 완료 기준 `policies.completeRatio`(0.9995), 지연 기준 `policies.delayGapPoints`(10%p) |
 | WBS 태스크 | done/prog/todo | 진척·실제 시작으로 계산 |

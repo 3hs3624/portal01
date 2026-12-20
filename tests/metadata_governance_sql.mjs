@@ -7,6 +7,8 @@ const db=new PGlite();
 await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to authenticated;`);
 await db.exec(readFileSync('portal-admin.sql','utf8'));
 await db.exec(readFileSync('portal-metadata-governance.sql','utf8'));
+// --with-change-control: the M6 flow must behave the same after the M7 extension (portal-metadata-change-control.sql).
+if(process.argv.includes('--with-change-control'))await db.exec(readFileSync('portal-metadata-change-control.sql','utf8'));
 assert.equal(readFileSync('portal-metadata-governance.sql','utf8'),readFileSync('supabase/migrations/20261215013000_metadata_governance.sql','utf8'),'migration copy equals the root SQL');
 const U={admin:'10000000-0000-4000-8000-000000000001',req:'10000000-0000-4000-8000-000000000002',appr:'10000000-0000-4000-8000-000000000003',member:'10000000-0000-4000-8000-000000000004',off:'10000000-0000-4000-8000-000000000005'};
 for(const [name,id] of Object.entries(U))await db.query("insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,$2,now(),jsonb_build_object('full_name',$3::text))",[id,name+'@example.test',name]);
