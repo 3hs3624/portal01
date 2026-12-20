@@ -37,6 +37,7 @@
 
 - 웹 배포 대상: `storage-flow.js`·`folder-storage.js` 문구와 설치형 분기 제거(웹 브라우저 동작은 동일). PR CI·병합·gh-pages 배포 결과는 아래 후속 행에 추가합니다.
 - 설치형 4 OS: `desktop-preview.yml`은 `desktop-preview` 브랜치 push 또는 수동 실행에서 돕니다.
+- 2026-12-20 결과: PR #19 CI(설계 문서, 품질 관문 6묶음·release-ready) 통과, `desktop-preview.yml` 수동 실행(Ubuntu·Windows·Mac arm64·Mac Intel)에서 창 시험·Linux 폴더 시험·복원 시험·패키징 통과(최종 run 50617867777, 0b2b911). 병합 7ab4d03, gh-pages fast-forward 후 품질 관문 run 50619892297의 deploy 성공. 배포 화면 직접 접속은 이 작업 환경 네트워크 제한으로 미확인.
 
 ## 남은 범위와 복구 경로
 
