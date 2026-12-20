@@ -1,5 +1,5 @@
 'use strict';
-/* Portal metadata registry (metadata engine M2·M5·M6).
+/* Portal metadata registry (metadata engine M2·M5·M6·M7).
    Organization mode (M6): when the portal's Supabase has portal-metadata-governance.sql, the organization package
    applied through request -> independent approval is authoritative for every user (or the packaged default after a
    reset); local releases are disabled and the local draft only stages a change request.
@@ -154,9 +154,13 @@
  const need=()=>{const api=cloud();if(!api)throw Error('포털에 로그인해야 조직 승인 절차를 사용할 수 있습니다.');return api};
  const orgState=()=>need().request('state',{});
  // Submit the staged local draft (release), an earlier applied request (rollback) or the default (reset) for approval.
- async function requestChange(app,{kind='release',reason,target}={}){
+ async function requestChange(app,{kind='release',reason,target,urgency='normal',applyAt=''}={}){
   if(!String(reason||'').trim())throw Error('변경 사유를 입력하세요.');
   const args={app,kind,reason:String(reason).trim().slice(0,240)};
+  // M7: urgency 'emergency' needs one independent approval and applies at once (post-implementation review follows);
+  // applyAt (ISO time) schedules a normal request to apply after its final CAB approval.
+  if(urgency==='emergency')args.urgency='emergency';
+  if(applyAt){if(urgency==='emergency')throw Error('긴급 변경은 승인 즉시 적용되므로 적용 예정 시각을 지정할 수 없습니다.');const t=new Date(applyAt);if(Number.isNaN(t.getTime()))throw Error('적용 예정 시각을 확인하세요.');args.applyAt=t.toISOString()}
   if(kind==='release'){
    const d=read()[app]?.draft;if(!d)throw Error('승인 요청할 초안이 없습니다. 패키지를 먼저 가져오세요.');
    const errors=validate(app,d);if(errors.length)throw Error(errors.join(' / '));
@@ -167,9 +171,12 @@
   else if(kind==='reset')args.changes=summarize(latest(app).definitions,defaults(app).definitions).slice(0,200);
   const r=await need().request('submit',args);if(kind==='release')discardDraft(app);return r;
  }
- // approve | reject | withdraw. Approval applies the package for the whole organization; refresh the local cache.
- async function decide(id,action,note=''){const r=await need().request(action,{id,note:String(note||'').slice(0,240)});if(action==='approve')await sync();return r}
- root.PortalMetadata=Object.freeze({package:active,latest,definitions:app=>active(app).definitions,source,governed,validate,registerValidator,importDraft,submitReview,release,rollback,reset,discardDraft,exportPackage,state,checksum,summarize,sync,cloud,orgState,requestChange,decide,apps:()=>Object.keys(root.PortalMetadataDefaults||{})});
+ // approve | reject | withdraw | cancel (a scheduled change) | post_review (an applied emergency change).
+ // An approval applies the package only when it is the last required CAB vote of an unscheduled request.
+ async function decide(id,action,note=''){const r=await need().request(action,{id,note:String(note||'').slice(0,240)});if(action==='approve'&&r?.status==='applied')await sync();return r}
+ // CAB policy (meta.policy): required independent approvals (1~5) for normal requests of an app.
+ const setPolicy=(app,requiredApprovals)=>need().request('policy',{app,requiredApprovals:Number(requiredApprovals)});
+ root.PortalMetadata=Object.freeze({package:active,latest,definitions:app=>active(app).definitions,source,governed,validate,registerValidator,importDraft,submitReview,release,rollback,reset,discardDraft,exportPackage,state,checksum,summarize,sync,cloud,orgState,requestChange,decide,setPolicy,apps:()=>Object.keys(root.PortalMetadataDefaults||{})});
  // Apps opened inside the signed-in portal refresh the organization packages once on load.
  if(root.document&&cloud()){const go=()=>sync().catch(()=>{});root.document.readyState==='loading'?root.document.addEventListener('DOMContentLoaded',go,{once:true}):go()}
 })(typeof globalThis!=='undefined'?globalThis:this);

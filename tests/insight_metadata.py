@@ -220,6 +220,81 @@ def check_metadata_org(b,base,tmp):
  assert not errors,errors;c.close()
  print('PASS M6 organization metadata: request with reason, requester cannot approve, approver rejects with note or approves, organization-wide apply, reset/rollback requests, server history',flush=True)
 
+# M7: CAB count, scheduled apply and emergency change with post-implementation review, against an in-memory stand-in
+# for the M7 portal_metadata RPC (the SQL itself is tested in metadata_change_control_sql.mjs).
+M7_HOST='''<meta charset="utf-8"><script>window.__portalAuthenticated=true;window.PortalUserId="insight-metadata-m7";window.__metaUser="admin";
+(()=>{const db=window.__metaDb={active:{},requests:[],policies:{insight:1,projects:1}},names={admin:"관리자",req:"요청자",a1:"승인1",a2:"승인2"};
+const perms={admin:{canRequest:true,canApprove:true,canEmergency:true,canPolicy:true},req:{canRequest:true,canApprove:false,canEmergency:false,canPolicy:false},a1:{canRequest:false,canApprove:true,canEmergency:false,canPolicy:false},a2:{canRequest:false,canApprove:true,canEmergency:false,canPolicy:false}};
+const fail=m=>{throw Object.assign(Error(m),{code:"42501"})},now=()=>new Date().toISOString();
+const view=(r,uid,full)=>({...r,requestedBy:names[r.by],requestedByMe:r.by===uid,decidedBy:r.decider?names[r.decider]:null,approvals:r.votes.map(v=>({by:names[v.uid],me:v.uid===uid,at:v.at,note:v.note})),approvedByMe:r.votes.some(v=>v.uid===uid),
+ postReviewRequired:r.urgency==="emergency"&&r.status==="applied"&&!r.post,postReview:r.post?{by:names[r.post.uid],at:r.post.at,note:r.post.note}:null,...(full?{}:{package:undefined})});
+const apply=r=>{r.status="applied";r.appliedAt=now();db.active[r.app]={package:r.package,checksum:r.checksum,packageVersion:r.packageVersion,requestId:r.id,appliedAt:r.appliedAt}};
+window.PortalMetadataAPI={async request(action,args){const uid=window.__metaUser,p=perms[uid];
+ for(const r of db.requests)if(r.status==="scheduled"&&new Date(r.applyAt)<=new Date())apply(r);
+ if(action==="active")return {configured:true,apps:["insight","projects"],packages:JSON.parse(JSON.stringify(db.active))};
+ if(action==="state")return {configured:true,changeControl:2,...p,approverCount:3,policies:{...db.policies},active:Object.fromEntries(Object.entries(db.active).map(([a,x])=>[a,{packageVersion:x.packageVersion,checksum:x.checksum,requestId:x.requestId}])),
+  open:db.requests.filter(r=>["review","scheduled"].includes(r.status)).map(r=>view(r,uid,true)),postReview:db.requests.filter(r=>r.urgency==="emergency"&&r.status==="applied"&&!r.post).map(r=>view(r,uid)),
+  history:db.requests.filter(r=>!["review","scheduled"].includes(r.status)).reverse().map(r=>view(r,uid))};
+ if(action==="policy"){if(!p.canPolicy)fail("정책 권한 없음");db.policies[args.app]=args.requiredApprovals;return {app:args.app,requiredApprovals:args.requiredApprovals}}
+ if(action==="submit"){if(!p.canRequest)fail("요청 권한 없음");if(args.urgency==="emergency"&&!p.canEmergency)fail("긴급 권한 없음");const cur=db.active[args.app];let pkg=args.package||null,kind=args.kind;if(kind==="rollback"){pkg=db.requests.find(r=>r.id===args.target).package;if(!pkg)kind="reset"}
+  const urgency=args.urgency||"normal",r={id:"m7-"+(db.requests.length+1),app:args.app,kind,urgency,requiredApprovals:urgency==="emergency"?1:db.policies[args.app],applyAt:args.applyAt||null,status:"review",package:pkg,packageVersion:pkg?.packageVersion,checksum:pkg?.checksum,baseVersion:cur?.package?cur.packageVersion:"default",changes:args.changes||[],reason:args.reason,by:uid,requestedAt:now(),decisionNote:"",outcomeNote:"",votes:[]};db.requests.push(r);return view(r,uid)}
+ const r=db.requests.find(x=>x.id===args.id);
+ if(action==="cancel"){r.status="withdrawn";r.outcomeNote=args.note;return view(r,uid)}
+ if(!p.canApprove)fail("승인 권한 없음");if(r.by===uid)fail("본인 요청");
+ if(action==="post_review"){r.post={uid,at:now(),note:args.note};return view(r,uid)}
+ if(action==="reject"){r.status="rejected";r.decider=uid;r.decidedAt=now();r.decisionNote=args.note;return view(r,uid)}
+ r.votes.push({uid,at:now(),note:args.note||""});
+ if(r.votes.length>=r.requiredApprovals){r.decider=uid;r.decidedAt=now();r.decisionNote=args.note||"";if(r.applyAt&&new Date(r.applyAt)>new Date())r.status="scheduled";else apply(r)}
+ return view(r,uid)}};})();
+</script><iframe src="/portal01/apps/insight/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'''
+
+def check_metadata_m7(b,base,tmp):
+ import json,os
+ c=b.new_context(viewport={'width':1400,'height':1000});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ answers=[];page.on('dialog',lambda d:d.accept(answers.pop(0)) if d.type=='prompt' else d.accept())
+ c.route('**/insight-m7-host',lambda r:r.fulfill(content_type='text/html',body=M7_HOST))
+ page.goto(base+'/insight-m7-host');f=page.frame_locator('iframe');f.locator('#board .board-card').first.wait_for(state='attached');fr=page.frames[1]
+ fr.wait_for_function('()=>window.PortalMetadata&&typeof loadMetadataOrg==="function"')
+ f.locator('nav button[data-page=settings]').click();mode=f.locator('#metadataMode');status=f.locator('#metadataStatus')
+ def as_user(u):page.evaluate(f"window.__metaUser='{u}'");fr.evaluate('loadMetadataOrg()')
+ # Policy: the admin (meta.policy) sets a CAB of two approvers for Project Management; the max follows the approvers.
+ expect(mode).to_contain_text('긴급 변경 있음 · 승인 정책 있음');policy=f.locator('#metadataPolicy');expect(policy).to_contain_text('승인 권한자 3명 중 최대 2명')
+ row=policy.locator('[data-metadata-app=projects]');assert row.get_by_role('combobox').locator('option[value="3"]').is_disabled()
+ row.get_by_role('combobox').select_option('2');row.get_by_role('button',name='Project Management 필요 승인 수 저장').click()
+ expect(status).to_contain_text('필요 승인을 2명으로');expect(mode).to_contain_text('Project Management 2명')
+ # The requester (no meta.emergency) schedules a normal change one day ahead.
+ as_user('req');expect(policy).to_be_empty();expect(mode).to_contain_text('긴급 변경 없음')
+ pkg=json.loads(fr.evaluate("PortalMetadata.exportPackage('projects')"));pkg.pop('checksum');pkg['packageVersion']='1.2.0';pkg['definitions']['policies']['delayGapPoints']['value']=6
+ path=os.path.join(tmp,'m7.json');open(path,'w',encoding='utf-8').write(json.dumps(pkg,ensure_ascii=False))
+ f.get_by_role('button',name='Project Management 패키지 가져오기').click();f.locator('#metadataFile').set_input_files(path)
+ draft=f.locator('#metadataDrafts .metadata-draft');urg=draft.get_by_role('combobox',name='projects 변경 유형')
+ expect(urg.locator('option')).to_have_count(1);expect(urg).to_contain_text('일반 변경 · 승인 2명')
+ when=fr.evaluate("(()=>{const d=new Date(Date.now()+864e5);d.setSeconds(0,0);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`})()")
+ draft.get_by_label('projects 적용 예정 시각').fill(when);draft.get_by_label('projects 변경 사유').fill('월말 마감 후 지연 기준 6%p')
+ draft.get_by_role('button',name='projects 초안 승인 요청').click();expect(status).to_contain_text('승인자 2명이 승인하면');expect(status).to_contain_text('에 조직 전체에 적용')
+ req=f.locator('#metadataRequests .metadata-request');expect(req).to_contain_text('승인 대기 (0/2)');expect(req).to_contain_text('적용 예정')
+ # CAB: the first approver records a vote; the second completes it and the change waits for its time.
+ as_user('a1');req.get_by_role('button',name='projects 요청 승인').click();expect(status).to_contain_text('승인했습니다(1/2)')
+ expect(req).to_contain_text('승인 대기 (1/2)');expect(req).to_contain_text('다른 승인자 1명의 승인을 기다립니다');expect(req.get_by_role('button',name='projects 요청 반려')).to_have_count(0)
+ as_user('a2');btn=req.get_by_role('button',name='projects 요청 승인');expect(btn).to_have_text('승인·예약');btn.click();expect(status).to_contain_text('에 적용됩니다')
+ expect(req).to_contain_text('적용 예약');expect(req.get_by_role('button',name='projects 예약 취소')).to_have_count(1);assert fr.evaluate("PortalMetadata.source('projects')")=='default'
+ req.get_by_role('button',name='projects 예약 취소').click();expect(status).to_contain_text('예약 취소 사유')
+ # When the time comes, the first call applies it.
+ page.evaluate("window.__metaDb.requests[0].applyAt=new Date(Date.now()-6e4).toISOString()");fr.evaluate('loadMetadataOrg()')
+ rows=f.locator('#metadataRows tr');expect(rows.nth(1)).to_contain_text('1.2.0');expect(req).to_have_count(0)
+ hist=f.locator('#metadataHistory tr');expect(hist.first).to_contain_text('배포 · 적용');expect(hist.first).to_contain_text('승인 승인1·승인2');expect(hist.first).to_contain_text('예약')
+ # Emergency: the admin requests a reset as an emergency; one approver applies it at once; another reviews afterwards.
+ as_user('admin');answers.append('운영 장애로 즉시 원복');rows.nth(1).get_by_role('button',name='Project Management 기본 정의로 되돌리기').click()
+ expect(status).to_contain_text('긴급 변경 요청을 올렸습니다');expect(req).to_contain_text('긴급 기본으로 요청 · 승인 대기 (0/1)');expect(req).to_contain_text('본인 요청은 승인할 수 없습니다')
+ as_user('a1');btn=req.get_by_role('button',name='projects 요청 승인');expect(btn).to_have_text('승인·적용');btn.click();expect(status).to_contain_text('사후 검토가 필요합니다')
+ post=f.locator('#metadataRequests [data-status=post-review]');expect(post).to_contain_text('사후 검토 필요');expect(rows.nth(1)).to_contain_text('기본 정의(조직)')
+ as_user('admin');expect(post).to_contain_text('다른 승인자가 사후 검토합니다');expect(post.get_by_role('button')).to_have_count(0)
+ as_user('a2');post.get_by_role('button',name='projects 긴급 변경 사후 검토').click();expect(status).to_contain_text('사후 검토 의견을 입력')
+ post.get_by_role('textbox').fill('장애 원인 확인, 변경 기록 등록');post.get_by_role('button',name='projects 긴급 변경 사후 검토').click()
+ expect(status).to_contain_text('사후 검토를 기록');expect(post).to_have_count(0);expect(hist.first).to_contain_text('긴급 기본으로 · 적용 · 사후 검토 완료');expect(hist.first).to_contain_text('사후 검토 승인2')
+ assert not errors,errors;c.close()
+ print('PASS M7 change control: CAB policy and votes, scheduled apply, emergency change with post-implementation review',flush=True)
+
 def run(base):
  with sync_playwright() as p:
   b=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -232,7 +307,7 @@ def run(base):
   left=fr.evaluate("id=>readDashboards().flatMap(d=>d.board.filter(c=>c.measure==='매출'&&c.aggregate==='avg'&&!c.metricId&&c.type).length?[d.name]:[])",id);assert sorted(left)==['지표 A','지표 B'],left
   check_field_ids(f,fr)
   import tempfile
-  with tempfile.TemporaryDirectory() as tmp:check_metadata_admin(f,fr,tmp);check_metadata_org(b,base,tmp)
+  with tempfile.TemporaryDirectory() as tmp:check_metadata_admin(f,fr,tmp);check_metadata_org(b,base,tmp);check_metadata_m7(b,base,tmp)
   print('PASS M3 metric saved from Chart Studio, reused on two dashboards, edit updates both, delete keeps values and unlinks',flush=True)
   assert not errors,errors;c.close();b.close()
 

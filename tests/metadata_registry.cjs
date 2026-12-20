@@ -7,6 +7,7 @@ require('../metadata-defaults.js');require('../metadata-registry.js');
 const M=globalThis.PortalMetadata,engine=require('../apps/insight/metadata-engine.js');
 const CHARTS=['bar','horizontal','line','area','donut','scatter','heatmap','treemap','histogram','boxplot','waterfall','funnel','table'];
 M.registerValidator('insight',defs=>engine.validate(defs,CHARTS));
+const cloud0=require('../metadata-cloud.js');
 (async()=>{
  for(const app of M.apps()){const p=M.package(app);assert.equal(p.checksum,await M.checksum(p.definitions),'checksum parity '+app);assert.deepEqual(M.validate(app,p),[],app);assert.equal(M.source(app),'default')}
  const pkg=()=>{const p=JSON.parse(M.exportPackage('projects'));delete p.checksum;return p};
@@ -60,11 +61,22 @@ M.registerValidator('insight',defs=>engine.validate(defs,CHARTS));
  const [action,args]=calls.at(-1);assert.equal(action,'submit');assert.equal(args.reason,'완료 기준 조정');assert.equal(args.package.status,'released');assert.equal(args.package.importedAt,undefined);assert.equal(args.package.checksum,await M.checksum(next.definitions));assert.ok(args.changes.includes('policies.completeRatio 변경'));
  assert.equal(M.state('projects').draft,null);await assert.rejects(M.requestChange('projects',{kind:'release',reason:'x'}),/초안이 없습니다/);
  await M.requestChange('projects',{kind:'rollback',target:'r1',reason:'되돌림'});assert.deepEqual(calls.at(-1)[1],{app:'projects',kind:'rollback',reason:'되돌림',target:'r1'});
- await M.decide('r9','approve','ok');assert.deepEqual(calls.at(-2),['approve',{id:'r9',note:'ok'}]);assert.equal(calls.at(-1)[0],'active','approval refreshes the organization cache');
+ // M7: a CAB vote that does not yet reach the count (or schedules the change) does not refresh; the applying vote does.
+ await M.decide('r9','approve','1차');assert.deepEqual(calls.at(-1),['approve',{id:'r9',note:'1차'}],'a pending CAB vote leaves the cache');
+ const prevReply=reply;reply=(action,args)=>action==='approve'?{id:args.id,status:'applied'}:typeof prevReply==='function'?prevReply(action,args):prevReply;
+ await M.decide('r9','approve','ok');assert.deepEqual(calls.at(-2),['approve',{id:'r9',note:'ok'}]);assert.equal(calls.at(-1)[0],'active','the applying approval refreshes the organization cache');reply=prevReply;
+ // M7: emergency and scheduled requests; emergency cannot carry a schedule; policy and post-review calls.
+ await M.requestChange('projects',{kind:'reset',reason:'긴급 원복',urgency:'emergency'});assert.equal(calls.at(-1)[1].urgency,'emergency');assert.equal(calls.at(-1)[1].applyAt,undefined);
+ await assert.rejects(M.requestChange('projects',{kind:'reset',reason:'x',urgency:'emergency',applyAt:'2027-01-01T09:00'}),/긴급 변경/);
+ await assert.rejects(M.requestChange('projects',{kind:'reset',reason:'x',applyAt:'not a time'}),/예정 시각/);
+ await M.requestChange('projects',{kind:'reset',reason:'월말 적용',applyAt:'2027-01-01T09:00:00Z'});assert.equal(calls.at(-1)[1].applyAt,'2027-01-01T09:00:00.000Z');assert.equal(calls.at(-1)[1].urgency,undefined);
+ await M.setPolicy('projects','3');assert.deepEqual(calls.at(-1),['policy',{app:'projects',requiredApprovals:3}]);
+ await M.decide('r9','post_review','확인');assert.deepEqual(calls.at(-1),['post_review',{id:'r9',note:'확인'}]);
+ assert.match(cloud0.translate({message:'A scheduled change is pending for this app',code:'PT409'}).message,/예약된 변경/);
  // Network failures keep the last organization cache; a missing server function returns to local mode.
  reply=()=>{throw Object.assign(Error('offline'),{code:'NETWORK'})};r=await M.sync();assert.equal(r.mode,'organization');assert.equal(r.error,'offline');
  reply=()=>{throw Object.assign(Error('missing'),{code:'PGRST202'})};r=await M.sync();assert.equal(r.mode,'local');assert.equal(M.governed('projects'),false);
- const cloud=require('../metadata-cloud.js');assert.match(cloud.translate({message:'Requester cannot approve own request',code:'42501'}).message,/본인이 요청한/);assert.match(cloud.translate({code:'PGRST202',message:'x'}).message,/설치되지/);
+ const cloud=cloud0;assert.match(cloud.translate({message:'Requester cannot approve own request',code:'42501'}).message,/본인이 요청한/);assert.match(cloud.translate({code:'PGRST202',message:'x'}).message,/설치되지/);
  const fake={auth:{getUser:async()=>({data:{user:{id:'u1'}}})},rpc:async(name,params)=>name==='portal_metadata'&&params.p_action==='active'?{data:{ok:1}}:{error:{message:'The applied package changed after the request; submit again',code:'PT409'}}};
  const api=cloud.create(fake,()=>true);assert.deepEqual(await api.request('active'),{ok:1});await assert.rejects(api.request('approve',{id:'x'}),/먼저 적용/);
  await assert.rejects(cloud.create(fake,()=>false).request('active'),/로그인/);
