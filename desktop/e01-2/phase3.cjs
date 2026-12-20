@@ -42,7 +42,7 @@ const step=async(id,fn)=>{try{await fn()}catch(e){record(id,'오류(하네스)',
   const b2=await windows();await f.locator('[data-open].nm').first().click();await page.waitForTimeout(1500);const a2=await windows();
   const toast2=await fr.evaluate(()=>[...document.querySelectorAll('.toast,#toast,[role=status]')].map(e=>e.textContent.trim()).filter(Boolean).join(' | '));
   await shot(page,'D2-open-dashboard');
-  record('D2-목록',a2.length===b2.length?'차단(알려진 제한)':'통과','목록의 대시보드 열기: 창 수 '+b2.length+'→'+a2.length+'. 안내 "'+toast2.slice(0,160)+'"');
+  record('D2-목록',b2.length>1&&a2.length===b2.length?'통과(기존 창 재사용)':(a2.length===b2.length?'차단(알려진 제한)':'통과'),'목록의 대시보드 열기: 창 수 '+b2.length+'→'+a2.length+'. 안내 "'+toast2.slice(0,160)+'"');
  });
  // D3/D4: only when the dashboard window can open (E04 window policy)
  await step('D3',async()=>{

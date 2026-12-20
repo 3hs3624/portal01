@@ -17,6 +17,7 @@ Linux, Node.js, Xvfb, xdotool, ImageMagick(`import`), Playwright(전역 설치�
 ```sh
 cd desktop
 npm ci && npm run stage
+node node_modules/electron/install.js   # node_modules/electron/dist가 없을 때만(설치 스크립트가 생략된 경우)
 sh e01-2/run-all.sh        # 프로필·시험 폴더를 지우고 phase1→phase4 실행
 ```
 
