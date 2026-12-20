@@ -1,2 +1,0 @@
-PASS recovery package build/verify, account tag, checksum/version/app/size/payload rejection
-PASS external automatic backup policy: default off, interval due/next, own-file and own-account-only pruning

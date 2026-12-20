@@ -1,1 +1,0 @@
-PASS Insight extension chain is independent of registration order and rejects duplicate, missing and invalid wrappers

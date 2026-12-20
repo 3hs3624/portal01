@@ -1,3 +1,0 @@
-PASS M5 released override package applies to PM on reopen
-PASS M4 default package keeps pre-M4 status codes, defaults and schedule thresholds
-PASS M4 changed package retires a code, adds a code and lowers the delay gap without code changes

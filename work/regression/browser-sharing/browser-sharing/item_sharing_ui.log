@@ -1,6 +1,0 @@
-PASS owner sharing dialog and view grant
-PASS readonly shared native editor
-PASS owner can manage sharing after private original is removed
-PASS registered-user selection, view/edit grants, native isolated shared editor, shared save, personal data isolation and owner revocation
-PASS projects: list sharing, item-only scope, readonly native view, edit grant and shared save
-PASS insight: list sharing, item-only scope, readonly native view, edit grant and shared save

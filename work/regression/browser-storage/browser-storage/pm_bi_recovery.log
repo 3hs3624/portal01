@@ -1,2 +1,0 @@
-PASS projects recovery file restored into a fresh profile in 0.2s; semantic equal after reload; other-app/tampered files rejected without changing work
-PASS insight recovery file restored into a fresh profile in 0.2s; semantic equal after reload; other-app/tampered files rejected without changing work

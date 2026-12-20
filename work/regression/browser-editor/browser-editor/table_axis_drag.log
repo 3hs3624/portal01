@@ -1,3 +1,0 @@
-PASS normal table column/row handle drag, undo, edge resize and reload width persistence
-PASS normal header locks reject source/target movement and release after unpin
-PASS database column/row handle drag, per-field edge width and restored order/widths

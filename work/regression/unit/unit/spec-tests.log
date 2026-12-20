@@ -1,7 +1,0 @@
-/home/user/portal01/scripts/spec_catalog.py:50: DeprecationWarning: 'maxsplit' is passed as positional argument
-  cm=re.match(r'("?\w+"?)\s+(.+)',part);name=cm[1].strip('"');rest=cm[2];typ=re.split(r'\s+(?:not\s+null|null|primary\s+key|unique|references|default|check|generated)\b',rest,1,flags=re.I)[0];cols.append({'name':name,'type':typ,'definition':part})
-.....
-----------------------------------------------------------------------
-Ran 5 tests in 0.043s
-
-OK

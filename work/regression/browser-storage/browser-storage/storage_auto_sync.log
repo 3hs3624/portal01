@@ -1,1 +1,0 @@
-PASS selected storage: remembered storage loads on open, open loads+merges, stale tab pulls instead of overwriting, automatic first save, auto save, skip unchanged, retry, pull remote-only changes on return, pause on two-sided change, resume after merge, off

@@ -1,8 +1,0 @@
-PASS markdown: pointer resize, persistence, keyboard, collapse/reopen, Escape rollback and default reset
-PASS ON THIS PAGE: left-edge drag, editor relayout, persistence, left sidebar independence, keyboard, focus/narrow hiding and double-click reset
-PASS markdown: equal widths at 8 viewports, top-right placement, exact portal icon, collapse/reopen, keyboard and persistence
-PASS projects: pointer resize, persistence, keyboard, collapse/reopen, Escape rollback and default reset
-PASS projects: equal widths at 8 viewports, top-right placement, exact portal icon, collapse/reopen, keyboard and persistence
-PASS insight: pointer resize, persistence, keyboard, collapse/reopen, Escape rollback and default reset
-PASS insight: equal widths at 8 viewports, top-right placement, exact portal icon, collapse/reopen, keyboard and persistence
-PASS portal: resize aligns main content, persistence, collapse, reset and mobile layout

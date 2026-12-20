@@ -1,3 +1,0 @@
-PASS Insight BI saves first changes automatically in a new browser
-PASS BI linked-workspace merge, current/payload conflict detection and shared backups
-PASS Project Management includes open drafts, persists a native version, and blocks replacement while windows are open

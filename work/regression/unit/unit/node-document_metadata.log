@@ -1,3 +1,0 @@
-PASS metadata validation, legacy documents, workspace round-trip, independent tag/content merge and explicit tag conflict choices
-PASS page comment validation, workspace preservation and merge with independent content edits
-PASS document editor settings participate in remote reconciliation and conflict detection
