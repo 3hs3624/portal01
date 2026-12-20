@@ -119,9 +119,9 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 1. Supabase Auth/서비스 관리 스키마와 서버 환경·Origin·Redirect URL을 준비합니다. 계정 비밀/서비스 키는 클라이언트와 설계서에 넣지 않습니다.
 2. portal-workspaces.sql(신규는100MiB 포함), 필요한 기존 환경의100MiB patch는 관리자 권한 설정/관계형 전환 전에 적용합니다.
 3. portal-admin.sql→portal-admin-update.sql→user_invitations→user_deletion→log_retention 마이그레이션을 적용합니다. 초기 관리자는 별도 통제된 운영 절차로 지정합니다.
-4. portal-projects-relational.sql→portal-projects-consistency.sql→portal-content-relational.sql→portal-item-sharing.sql→portal-metadata-governance.sql을 적용합니다.
+4. portal-projects-relational.sql→portal-projects-consistency.sql→portal-content-relational.sql→portal-item-sharing.sql→portal-metadata-governance.sql→portal-metadata-change-control.sql을 적용합니다.
 5. Edge Functions 3개, private bucket 설정, 로그 예약 작업을 배포·확인합니다. migration 파일이 root SQL과 같은 내용이면 둘 다 중복 실행하지 않습니다. CREATE가 비멱등인 파일을 기존 운영에 그대로 재실행하지 않습니다.
-6. DB 카탈로그와43개/254컬럼(2026-12-15 M6 포함)·PK/FK/CHECK/인덱스/RLS/GRANT/최종 함수 정의를 비교합니다. 익명·다른 계정·read-only·disabled·CAS 충돌·트랜잭션 롤백을 테스트합니다.
+6. DB 카탈로그와 45개/270컬럼(2026-12-20 M7 포함)·PK/FK/CHECK/인덱스/RLS/GRANT/최종 함수 정의를 비교합니다. 익명·다른 계정·read-only·disabled·CAS 충돌·트랜잭션 롤백을 테스트합니다.
 7. 원형→관계형→원형 semantic equality, 배열 순서/ID/알려진 필드 NULL 수정/legacy 이전/asset hash/삭제 FK/백업 개수를 검수합니다.
 
 운영 데이터 migration은 재개발 산출물 제출과 별도 작업입니다. 이 문서는 빈 새 환경의 원전을 정리한 것이며 실제 운영 schema drift가 없다는 보증이 아닙니다. 자동 생성 부록의 SQL별 SHA-256으로 비교할 수 있습니다.
@@ -143,6 +143,20 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 | `change_events` | id identity, request_id FK, app_id, action(submit/withdraw/reject/approve/apply), actor_id, details, created_at | 수정·삭제 금지 트리거(append-only) |
 
 권한 `meta.request`·`meta.approve`(scope `metadata`)를 `portal_private.permissions`에 추가하고 `system_admin` 역할에만 부여합니다. 각 단계는 `portal_private.audit_logs`에도 `metadata_<이벤트>`로 남습니다. 브라우저 사본은 사용자별 localStorage `portal-metadata-org-v1` = `{configured, apps[], packages{<app>:{package, checksum, packageVersion, requestId, appliedAt, verified}}, fetchedAt}`입니다.
+
+### 메타데이터 긴급 변경·CAB·예약 적용 테이블 (2026-12-20, M7)
+
+`portal-metadata-change-control.sql`(= 마이그레이션 `20261220110000_metadata_change_control.sql`)을 M6 뒤에 적용합니다. 다시 실행해도 안전합니다.
+
+| 대상 | 변경 | 제약·비고 |
+|---|---|---|
+| `change_requests` 컬럼 추가 | urgency(normal/emergency, 기본 normal), required_approvals(1~5, 기본 1), apply_at, applied_at, outcome_note(≤240), post_review_by, post_review_at, post_review_note(≤240) | status에 scheduled·failed 추가(`change_requests_status_check` 교체). `metadata_requests_m7_check`: 긴급이면 apply_at NULL·승인 1, scheduled면 apply_at·decided_by 필수, 사후 검토는 적용된 긴급 변경에만·요청자 아님·의견 필수. 앱당 status=scheduled 1건(부분 유일 인덱스 `metadata_one_scheduled_request`), 예약 시각 인덱스 `metadata_requests_due`. 기존 행은 normal·1로 채워짐 |
+| `approvals`(신규) | request_id FK, approver, note(≤240), approved_at | PK(request_id, approver). 수정·삭제 금지 트리거 |
+| `policies`(신규) | app_id PK(insight/projects), required_approvals(1~5), updated_by, updated_at | 행이 없으면 1 |
+| `change_events.action` | schedule·cancel·fail·post_review 추가(`change_events_action_check` 교체) | |
+| 함수 | `guard_records` 교체(허용 전이만), `request_json` 교체(M7 필드), `apply_request`·`apply_due`·`display_name` 추가, `action` 교체 | 모두 브라우저 권한 없음. 공개 진입점은 M6의 `public.portal_metadata` 그대로 |
+
+권한 `meta.emergency`·`meta.policy`(scope `metadata`)를 추가하고 `system_admin` 역할에만 부여합니다. 브라우저 저장 형식(`portal-metadata-org-v1`)은 바뀌지 않습니다.
 
 ## 외부 복구본·자동 백업 저장 위치 (2026-12-15, E02 완성)
 

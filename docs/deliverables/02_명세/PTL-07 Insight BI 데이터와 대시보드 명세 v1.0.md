@@ -226,6 +226,18 @@ SQLite·ODBC·외부 API·Drive 같은 연결 항목이 화면에 있더라도 �
 
 검증: `tests/metadata_governance_sql.mjs`(서버 규칙), `tests/metadata_registry.cjs`(조직 모드), `tests/insight_metadata.py` M6(화면).
 
+### 2026-12-20 추가: M7 긴급 변경·CAB 다중 승인·예약 적용
+
+서버에 `portal-metadata-change-control.sql`이 있으면 설정 카드에 승인 정책(CAB), 변경 유형(일반/긴급), 적용 예정 시각, 승인 진행(k/N), 예약 취소, 긴급 변경 사후 검토가 추가됩니다. 상세는 [공통 설계 M7](../../design/common.md)과 [Insight BI M7 화면](../../design/insight-bi.md)을 따릅니다.
+
+| ID와 시나리오 | Given | When | Then |
+|---|---|---|---|
+| PTL-07-AT12 CAB 다중 승인 | 필요 승인 수가 2다 | 승인자 1명이 승인한다 | 요청이 `승인 대기 (1/2)`로 남고 적용 패키지는 그대로다. 같은 사람은 다시 승인·반려할 수 없다. 두 번째 승인자가 승인하면 적용된다 |
+| PTL-07-AT13 예약 적용 | 적용 예정 시각이 지정된 요청 | 마지막 승인자가 승인한다 | `적용 예약`이 되고 그 시각 이후 첫 조회에서 적용된다. 그 사이 다른 변경이 적용되면 `적용 실패`로 기록되고 적용되지 않는다. 예약은 사유와 함께 취소할 수 있다 |
+| PTL-07-AT14 긴급 변경 | 긴급 권한 사용자가 긴급 변경을 요청했다 | 다른 승인자 1명이 승인한다 | 필요 승인 수와 관계없이 즉시 적용되고 `사후 검토 필요`로 남는다. 요청자가 아닌 승인자가 의견을 남기면 `사후 검토 완료`가 된다 |
+
+검증: `tests/metadata_change_control_sql.mjs`(서버 규칙), `tests/metadata_registry.cjs`(요청 옵션·정책 호출), `tests/insight_metadata.py` M7(화면).
+
 ## 근거와 연관 문서
 
 REA는 문서 분류와 형식만 참고합니다. Portal 업무 규칙은 자체 소스와 기존 설계에서 가져옵니다.

@@ -310,3 +310,10 @@ KPI rows는 필터 후 행 수, fields는 열 수, sum/avg는 선택 measure 숫
 - 처리: `public.portal_metadata(p_action, p_args)` → 비공개 `portal_metadata.action`(security definer). 동작 `active`·`state`·`package`·`submit`·`withdraw`·`approve`·`reject`. 권한 `meta.request`·`meta.approve`, 요청자≠결정자, 앱당 검토 중 1건, 승인 시 기준 체크섬 CAS 후 적용, 이벤트·감사 로그 기록.
 - 출력: 요청 JSON(상태·요청자/결정자 이름·`requestedByMe`·이벤트 목록), 조직 패키지 묶음. 오류는 42501(권한·본인 승인), 22023(형식·사유), PT409(검토 중 요청 있음·이미 결정·적용 패키지 변경됨).
 - 클라이언트: `PortalMetadata.sync()`가 조직 패키지를 받아 checksum 재계산 후 사용자별 사본에 두고, `requestChange`·`decide`가 요청·결정을 보냅니다. 상세는 [공통 설계 M6](common.md#메타데이터-패키지-조직-승인-절차-2026-12-15-메타데이터-엔진-m6).
+
+### FN-C22 메타데이터 긴급 변경·CAB 다중 승인·예약 적용 (2026-12-20, 메타데이터 엔진 M7)
+
+- 입력: 요청에 `urgency`(normal/emergency)·`applyAt`(ISO 시각, 일반만), 정책(앱, `requiredApprovals` 1~5), 결정에 `cancel`(예약 취소, 사유)·`post_review`(사후 검토, 의견).
+- 처리: 모든 호출 시작에 예약 시각이 지난 `scheduled` 요청을 적용(`apply_due`, skip locked, 실패는 `failed`). `submit`은 긴급 권한·시각 범위(5분~180일)·예약 중 거부를 확인하고 필요 승인 수를 고정. `approve`는 승인자별 1표, 수에 도달하면 예약 또는 적용. `reject`는 미승인 승인자만. `policy`는 `meta.policy`와 도달 가능 수 확인. `post_review`는 적용된 긴급 변경에 요청자가 아닌 승인자가 한 번.
+- 출력: 요청 JSON에 `urgency`·`requiredApprovals`·`approvals[{by,me,at,note}]`·`approvedByMe`·`applyAt`·`appliedAt`·`outcomeNote`·`postReviewRequired`·`postReview`. `state`에 `changeControl:2`·`canEmergency`·`canPolicy`·`approverCount`·`policies`·`postReview[]`, `open`에 예약 요청 포함. 오류는 42501(긴급·정책 권한, 본인 사후 검토), 22023(시각·수·의견), PT409(예약 있음·이미 승인·예약 아님).
+- 클라이언트: `PortalMetadata.requestChange(app,{…, urgency, applyAt})`, `decide(id,'cancel'|'post_review',note)`, `setPolicy(app,n)`. 승인 결과가 `applied`일 때만 조직 사본을 다시 받습니다. 상세는 [공통 설계 M7](common.md#메타데이터-긴급-변경cab-다중-승인예약-적용-2026-12-20-메타데이터-엔진-m7).
