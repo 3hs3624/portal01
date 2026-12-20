@@ -1,0 +1,6 @@
+PASS M0 extension chains follow declared order and page/storage/edit hooks still run
+PASS M2 sample data templates/recommendations equal the pre-M2 snapshot and the create dialog lists metadata templates
+PASS M1 field ids survive rename, metrics/dashboards follow by id, relink maps missing columns, legacy links migrate
+PASS M5 metadata packages: import validation, draft -> review -> release with reason, history, reset and rollback
+PASS M6 organization metadata: request with reason, requester cannot approve, approver rejects with note or approves, organization-wide apply, reset/rollback requests, server history
+PASS M3 metric saved from Chart Studio, reused on two dashboards, edit updates both, delete keeps values and unlinks

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "source_sha": "3569b2c4809165aaa4a607dd4675e8d42d12de80",
+  "suite": "browser-excel",
+  "started_at": "2026-12-20T11:00:33.829416+00:00",
+  "finished_at": "2026-12-20T11:00:40.950070+00:00",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "status": "passed",
+  "cases": [
+    {
+      "id": "projects_excel",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 5.139,
+      "log": "projects_excel.log",
+      "log_sha256": "2c08b397d8d13598545c4c863d07f6e7086b42889303b5c4888744b8f962d9b0"
+    },
+    {
+      "id": "projects_metadata",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 1.976,
+      "log": "projects_metadata.log",
+      "log_sha256": "376a689b2e76b7febfe734754602d1b4dbdf69534297fe95b1bbed3e8461289b"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "source_sha": "3569b2c4809165aaa4a607dd4675e8d42d12de80",
+  "suite": "browser-storage",
+  "started_at": "2026-12-20T10:57:03.580496+00:00",
+  "finished_at": "2026-12-20T10:59:35.223448+00:00",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "status": "passed",
+  "cases": [
+    {
+      "id": "storage_feedback",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 7.801,
+      "log": "storage_feedback.log",
+      "log_sha256": "d6a4b7fa804c97080de3ca5c3299e056bcfe475cd8afad5ac413663136029b43"
+    },
+    {
+      "id": "write_studio_storage_flow",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 11.254,
+      "log": "write_studio_storage_flow.log",
+      "log_sha256": "f98989f41b998c922cc11bdd461afb04ef840d62c1b6a4ef59fe3acab5bfc07d"
+    },
+    {
+      "id": "write_studio_recovery",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 6.349,
+      "log": "write_studio_recovery.log",
+      "log_sha256": "0392d050624778b087c7669897019a69286ceac3cba0fb638b61d5a3eb5aa3a5"
+    },
+    {
+      "id": "pm_bi_recovery",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 5.742,
+      "log": "pm_bi_recovery.log",
+      "log_sha256": "4b273d4149f9633022b44215ea871082e6029119e47999d5a71bffd9e8c2614c"
+    },
+    {
+      "id": "recovery_auto_backup",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 7.236,
+      "log": "recovery_auto_backup.log",
+      "log_sha256": "69e75d06b8a6597455d6614ee5b4485935dc3b76cb4e6ecb95c669029f5ac997"
+    },
+    {
+      "id": "shared_storage_flow",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 7.342,
+      "log": "shared_storage_flow.log",
+      "log_sha256": "993c51f1a794758a5971851bdd5431d0d5af693e1523c16efc20302ac53e85e3"
+    },
+    {
+      "id": "storage_guide",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 2.874,
+      "log": "storage_guide.log",
+      "log_sha256": "dbae60950717ab32c37fc98eb0c4266ed1d262f0f41012b7c81ab166be57cc7a"
+    },
+    {
+      "id": "storage_auto_sync",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 103.033,
+      "log": "storage_auto_sync.log",
+      "log_sha256": "616ec7cd9e4809e16bd85baf14aaa2a65ddf062b3f705a9cc4ac44f4c160014c"
+    }
+  ]
+}

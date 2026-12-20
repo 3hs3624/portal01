@@ -1,0 +1,3 @@
+PASS automatic backup is off by default, needs a chosen folder, writes and verifies the first file when enabled
+PASS not-due and unchanged ticks keep the last verified file; keep count prunes only this account's own files, not another account's in the same folder
+PASS lost folder permission is shown as a failure without writing; turning off clears the warning and keeps files

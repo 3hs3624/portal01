@@ -1,0 +1,4 @@
+PASS actual .xlsx, all 25 records across pagination, Korean text, 18 columns, percentage cells, snapshot labels, blank summaries, literal formula-looking strings and library-load retry
+PASS current filters and empty-result feedback
+PASS detailed WBS .xlsx from real project popup, three worksheets, formulas, hidden stable IDs, project metadata, local library only, no CSP violations or browser errors
+PASS upload → full replacement → download → progress edit → reupload → download; exact WBS/reference formulas, task dates/progress, weekly columns, hidden IDs, conditional formatting and recalculation

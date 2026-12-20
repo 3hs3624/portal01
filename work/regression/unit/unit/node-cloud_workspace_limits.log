@@ -1,0 +1,7 @@
+PASS cloud 12582912 bytes accepted
+PASS cloud 12582912 bytes accepted
+PASS cloud 104857600 bytes accepted
+PASS cloud 104857601 bytes rejected
+PASS application and authentication guards remain enforced
+PASS 52MB Write Studio workspace restores with existing per-document limits
+PASS project workspaces above 10MB and 98MB accepted; above 100MB rejected
