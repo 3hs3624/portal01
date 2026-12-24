@@ -11,5 +11,35 @@
   "updated_kst": "2026-12-10",
   "new_article_readback_verified": true,
   "update_mode": "Preserve prior manual and widget guide; append dataset tabs/threshold/display/menu instructions (2026-12-10). Initial body_readback_matches refers to initial publication.",
-  "widget_comparison_readback_verified": true
+  "widget_comparison_readback_verified": true,
+  "app_manuals": {
+    "version": "v0.20",
+    "date_kst": "2026-12-25",
+    "location": "내 드라이브 > Claude > Portal(Tool)",
+    "parent_folder": "1Yk7OBLZry5HrkydkbevMDdcctzzCzzDn",
+    "source": "manual-content.json",
+    "previous_version": "v0.10 (2026-11-17) 문서는 같은 폴더에 그대로 둠",
+    "documents": [
+      {
+        "title": "3HS Biz Portal 사용자 매뉴얼 - 포털 공통·시스템관리 v0.20",
+        "document_id": "1ApWDm9CZWKnP2hI2Vv6qCLJYsTOTpsiy4Xs2LEy9Vm4",
+        "url": "https://docs.google.com/document/d/1ApWDm9CZWKnP2hI2Vv6qCLJYsTOTpsiy4Xs2LEy9Vm4"
+      },
+      {
+        "title": "3HS Biz Portal 사용자 매뉴얼 - Write Studio v0.20",
+        "document_id": "1JBZLYy8z_lvZC0TX2VdI3YsgwOyAzoh1O4i6EfQT-3g",
+        "url": "https://docs.google.com/document/d/1JBZLYy8z_lvZC0TX2VdI3YsgwOyAzoh1O4i6EfQT-3g"
+      },
+      {
+        "title": "3HS Biz Portal 사용자 매뉴얼 - Project Management v0.20",
+        "document_id": "1-vEDn7n2LEzZ_VFhRXQ-pg9m8OlixCQpBXw8kkUFbdk",
+        "url": "https://docs.google.com/document/d/1-vEDn7n2LEzZ_VFhRXQ-pg9m8OlixCQpBXw8kkUFbdk"
+      },
+      {
+        "title": "3HS Biz Portal 사용자 매뉴얼 - Insight BI v0.20",
+        "document_id": "1PyoRponrYd0x4t0jKthwNTPKBJGQpA77BSAbUMW4Ikc",
+        "url": "https://docs.google.com/document/d/1PyoRponrYd0x4t0jKthwNTPKBJGQpA77BSAbUMW4Ikc"
+      }
+    ]
+  }
 }

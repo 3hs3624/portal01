@@ -552,7 +552,7 @@
 | item-sharing-adapters.js | capture, describe, init, protect, wait | 해당 소스의 생성 로직 참조 |
 | item-sharing.js | decorate, load, members, message, openItem, openLocal, refresh, share, stamp, users, versions | 해당 소스의 생성 로직 참조 |
 | login.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
-| manual.js | go, open, results, shell, showArticle | 해당 소스의 생성 로직 참조 |
+| manual.js | figure, go, grid, open, results, shell, showArticle, zoom | 해당 소스의 생성 로직 참조 |
 | metadata-cloud.js | call, create, translate | 해당 소스의 생성 로직 참조 |
 | metadata-defaults.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | metadata-registry.js | active, checksum, cloud, decide, discardDraft, exportPackage, importDraft, latest, notice, orgEntry, read, readOrg, record, registerValidator, release, requestChange, reset, rollback, state, submitReview, summarize, sync, validate, write | 해당 소스의 생성 로직 참조 |
