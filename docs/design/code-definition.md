@@ -338,7 +338,7 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 
 ## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
 
-2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·77개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 9개 suite·82개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
 
 화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.
 
@@ -351,3 +351,19 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 - 환경 변수 이름: `SUPABASE_DB_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(백업 도구), `PORTAL_ORIGIN`(서버 함수).
 - Docker `ap/.env`: `DB_HOST`, `DB_PORT`, `AUTH_DB_PASSWORD`, `REST_DB_PASSWORD`, `STORAGE_DB_PASSWORD`, `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_NAME`, `MAIL_PER_HOUR`, `HTTP_PORT`, `HTTPS_PORT`.
 - Docker `db/.env`: `POSTGRES_PASSWORD`, 위 DB 비밀번호 3개, `SERVICE_ROLE_KEY`, `DB_BIND`, `DB_PORT`, `BACKUP_DIR`. 값은 `setup.sh`가 고객사 서버에서 만들고 커밋하지 않습니다.
+
+## 설정 묶음 형식과 코드 (2026-12-24)
+
+- 파일: `{format:'portal-config-bundle', version:1, createdAt, origin, sections:{metadata?, roles?, approvals?, boards?}, checksum}`. `checksum='sha256:'+hex(SHA-256(키 정렬·공백 없는 {createdAt, origin, sections}))`. 최대 2MB.
+- `sections.metadata.<app>`은 `portal-metadata` v1 패키지 또는 `{default:true, packageVersion, checksum}`. `roles[]`는 `{code, name, description, permissions[]}`, 최대 200개. `approvals`는 `{insight, projects}` 1~5. `boards`는 `{dashboards[≤40], metrics[≤500]}`.
+- 대시보드 레코드의 `org`: `{requestId, digest, sourceId, sheet, mapping}`. 어느 배포에서 왔는지와 내 데이터에 맞춘 열 이름을 기억하며 내보낼 때는 뺍니다.
+- `projects` 패키지 1.1.0 정책: `wbsWarnGapPoints`(기본 5), `wbsDangerGapPoints`(기본 10), 단위 %p.
+
+| 코드 | 값 | 의미 |
+|---|---|---|
+| 묶음 요청 구분 | release/rollback | 배포/되돌리기 |
+| 묶음 요청 상태 | review/applied/rejected/withdrawn | 승인 대기/적용/반려/철회 |
+| 비교 구분 | add/change/remove/keep | 추가/변경/제외/유지 |
+| 감사 로그 | config_bundle_submit/approve/reject/withdraw/apply | 설정 묶음 단계 |
+
+클라이언트 진입점: `PortalConfigBundle.portableBoards/build/verify/diff/fileName`, `PortalMetadataAPI.bundle(action, args)`.

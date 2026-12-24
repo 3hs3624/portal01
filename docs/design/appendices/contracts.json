@@ -2,12 +2,13 @@
   "runtimeSources": {
     "admin.js": "309e748d13bb53894bd9ebd2a0a795b95f8d5bbdb2c11ea2421725db6bdd2f84",
     "app-shell.js": "134ff5857c6ff6130cc83a275e217beb448c3591105df454ac1936b97dfe2a9d",
-    "app.js": "03127fd066b6668b49402e91e5e747a93fc4e2f1fe056e60755ec554148303d8",
+    "app.js": "8bccc6849bb01ef37b500d1870e56fde9030b320414ac38937985db64dd04937",
     "apps/insight/analysis-controls.js": "c3491f7d41b2d571c57a6a99132fd205ca08d402c30c738c24f921544e179749",
     "apps/insight/app.js": "ac8c79033eda159de42dac9695ecded72b90ac4515bd59ae5386e52a710d77f9",
     "apps/insight/board-studio.js": "5666ccbcbf247b8b84fd7c43390760bbbc23c5591d5fd06d1af46b8b669705fe",
     "apps/insight/card-filters.js": "9411978e41491b4c651d40265aa7196579d47d03df241904edd4d3f8e3935694",
-    "apps/insight/dashboard-library.js": "b5b574abb4d9b41fa48df2b0e7e544a9ed37b8b6e9b8a01897543dfd8eeb2c0e",
+    "apps/insight/config-bundle-admin.js": "36aeae81a03dbc65eda84ab107a5b4e377983b632f847d61eba10842d2181226",
+    "apps/insight/dashboard-library.js": "3de3ad0bda2232cc19245f42db5d8fbe182e1e59bb925cb22eda4db739792617",
     "apps/insight/dashboards.js": "0aac9ef43f54eb62cfcc60a68f712ffefacd9943b6521187ea1c0563dd7e1e8e",
     "apps/insight/data-catalog.js": "c74d739bb040d6183cae839f9b6afbe284e79053932c68fa7a073b696f9213dc",
     "apps/insight/data-detail.js": "8554c47c111ad9b49db3932dd801e9aea2638ed7b5840bb2ffdfabb57b5d1689",
@@ -19,6 +20,7 @@
     "apps/insight/metadata-engine.js": "bf9b4a1023906b143b43cdae5b73e198fc473e22c424ffa864e649dbacd8f43c",
     "apps/insight/metrics.js": "930ed1c19aa1e0de1dba3f5c70a9fffcf62f3d95192d72c20c4f09c79ae5dd03",
     "apps/insight/navigation-state.js": "a6595f288d93dd65615f5f328343ccbb9cf758a11a8722fa8a75e659d182c11c",
+    "apps/insight/org-boards.js": "03754ef34282711764860f4aa7581d6b86ce14abed58fefe3dc72413050fdb4f",
     "apps/insight/storage-worker.js": "e7c09444f36d3a2b133b69b69519ff3b36bd7e5e57f51571d087b86279242c74",
     "apps/insight/table-model.js": "a1e2b60f1a1d89942fe2bc2fff48684bcab50abd94003c51bde18026580051ee",
     "apps/insight/workspace-storage.js": "b52df23723f0315a064643ff114cd82f6d321c0ba25dc57e229bcb88e4eb15df",
@@ -59,16 +61,17 @@
     "bridge.js": "741de422b9d3edcd05b0f89e822deb6cc41dad295d32e225fe0c49171c6ce921",
     "cloud-files.js": "a5923aa51fb880893d5af4efba27f9b1b53697bf27f47ae719c28c8113ca8422",
     "cloud-ui.js": "df0d287066238f0254dc2a24f796e6513da3e5c5da249bcfdc99713cf951dfc5",
+    "config-bundle.js": "94b73d49d78c473ac1b67c4baaab408df850bf33d04412977fefc3c7db8893f7",
     "content-cloud.js": "2f22dd65af1dfd07f3e1158e1d3eefb870de0d46689ef1c26e66d2f3bf4541b8",
     "excel.js": "df644829510f694723b79954f52c1643bd3a079ca6c35994a04e2fb07c9615d4",
     "folder-storage.js": "e6dce10a1836b9f7f728a8abf50e8721bce2b5f00a6859c5de74236f598ba062",
     "item-sharing-adapters.js": "4713c304e812648ac9783d49b94f190474a4e1750c50b3a82109ded094e96ab3",
     "item-sharing.js": "c51f192bfe11327473eca1c29080c9eacbb518b8682a2719663a3eb7588d6738",
-    "login.js": "75051a8ebdb41e07df7d8b464156173c2012202ba69cb1a348c2e132fa43b3bb",
+    "login.js": "64b0ce698129ea675961ece041326f005d433ca23d49e787c1c730d7eb379c50",
     "manual.js": "3e9bcc8f629dfbe1275af6de78f45246897d45a2eed8c78ae097ba0d61d7b87b",
-    "metadata-cloud.js": "fd9322b868966f1ce4d21d11d3ae72a5b4497d21b65a685411c85ba456aa3c4c",
-    "metadata-defaults.js": "2a9c9cea4eff4b34478ce01eee05b772409481df5608f42d468f685ab221f259",
-    "metadata-registry.js": "929fbf1f1007f511e0cdce5e56322c02ad7c4d785d1f9fa5487b4ccf10e63858",
+    "metadata-cloud.js": "4a88ab703d9a3b284823d3c1cb2e75ba17b1245f226d472e2ef358397f7a2c64",
+    "metadata-defaults.js": "de35176688ab26f2871ed776bbc4ad65e1b1bad7033a7e2c568c2dba8be17a6b",
+    "metadata-registry.js": "fae05c629334de182da6f3f18dcafa5b7e4b5a3d685511460e26610f5d45b77f",
     "pages-guard.js": "08c48ea5080c1aa38b9fc2fbf4093b09bc4d309c4c0a99605e26a45fe10b8f25",
     "pages-runtime.js": "a16f48524e85ee669a5f2a48d2ad9d28f68cc8b399ce6a89ccdadb7c87dca6e6",
     "project-cloud.js": "87169a403b2e8012eb4a46c699ce88b10156250b446e763a41d26c35bed19646",
@@ -81,7 +84,7 @@
     "storage-flow.js": "4c0b02efe602c03ea0da6da5ef1aa6ac8928b0afc2148a87d3b150cdcd0c87da",
     "storage-models.js": "6788d2f6408c8d2fd1db9b3cc5babb2c7fa39aec8459888e3b3cb804e33bea2f",
     "storage-status.js": "2e099197a061081fb3aa477bdee5d3f9f1dc141169470d24f357cb77f62f4900",
-    "apps/projects/index.html": "a0e13c4841a6b80e4b8c145132bcb9444ba4b9a9b2eb4546054954ea763a8fa2"
+    "apps/projects/index.html": "8f14c42ab0511263de15a63b7d45d104ebbf651da9e979948f16cf748e5bbb83"
   },
   "tables": [
     {
@@ -2376,6 +2379,205 @@
         "app_id"
       ],
       "ddl": "create table if not exists portal_metadata.policies(\n app_id text primary key check(app_id in('insight','projects')),\n required_approvals int not null default 1 check(required_approvals between 1 and 5),\n updated_by uuid not null,updated_at timestamptz not null default now()\n);"
+    },
+    {
+      "name": "portal_metadata.bundle_requests",
+      "source": "portal-config-bundle.sql",
+      "line": 12,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "definition": "id uuid primary key default gen_random_uuid()",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "definition": "kind text not null check(kind in('release','rollback'))",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "definition": "status text not null default 'review' check(status in('review','applied','rejected','withdrawn'))",
+          "nullable": false
+        },
+        {
+          "name": "origin",
+          "type": "text",
+          "definition": "origin text not null default '' check(length(origin)<=200)",
+          "nullable": false
+        },
+        {
+          "name": "bundle_created_at",
+          "type": "text",
+          "definition": "bundle_created_at text not null default '' check(length(bundle_created_at)<=40)",
+          "nullable": false
+        },
+        {
+          "name": "checksum",
+          "type": "text",
+          "definition": "checksum text check(checksum ~ '^sha256:[0-9a-f]{64}$')",
+          "nullable": true
+        },
+        {
+          "name": "sections",
+          "type": "jsonb",
+          "definition": "sections jsonb not null",
+          "nullable": false
+        },
+        {
+          "name": "base_digest",
+          "type": "text",
+          "definition": "base_digest text not null",
+          "nullable": false
+        },
+        {
+          "name": "before",
+          "type": "jsonb",
+          "definition": "before jsonb",
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "definition": "reason text not null check(length(btrim(reason)) between 1 and 240)",
+          "nullable": false
+        },
+        {
+          "name": "required_approvals",
+          "type": "int",
+          "definition": "required_approvals int not null check(required_approvals between 1 and 5)",
+          "nullable": false
+        },
+        {
+          "name": "target_request",
+          "type": "uuid",
+          "definition": "target_request uuid references portal_metadata.bundle_requests(id)",
+          "nullable": true
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid",
+          "definition": "requested_by uuid not null",
+          "nullable": false
+        },
+        {
+          "name": "requested_at",
+          "type": "timestamptz",
+          "definition": "requested_at timestamptz not null default now()",
+          "nullable": false
+        },
+        {
+          "name": "decided_by",
+          "type": "uuid",
+          "definition": "decided_by uuid",
+          "nullable": true
+        },
+        {
+          "name": "decided_at",
+          "type": "timestamptz",
+          "definition": "decided_at timestamptz",
+          "nullable": true
+        },
+        {
+          "name": "decision_note",
+          "type": "text",
+          "definition": "decision_note text not null default '' check(length(decision_note)<=240)",
+          "nullable": false
+        }
+      ],
+      "constraints": [
+        "check(status not in('applied','rejected') or decided_by is not null and decided_by<>requested_by)",
+        "check(status='review' or decided_at is not null)",
+        "check(status<>'applied' or before is not null)"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "ddl": "create table if not exists portal_metadata.bundle_requests(\n id uuid primary key default gen_random_uuid(),\n kind text not null check(kind in('release','rollback')),\n status text not null default 'review' check(status in('review','applied','rejected','withdrawn')),\n origin text not null default '' check(length(origin)<=200),\n bundle_created_at text not null default '' check(length(bundle_created_at)<=40),\n checksum text check(checksum ~ '^sha256:[0-9a-f]{64}$'),\n sections jsonb not null,base_digest text not null,before jsonb,\n reason text not null check(length(btrim(reason)) between 1 and 240),\n required_approvals int not null check(required_approvals between 1 and 5),\n target_request uuid references portal_metadata.bundle_requests(id),\n requested_by uuid not null,requested_at timestamptz not null default now(),\n decided_by uuid,decided_at timestamptz,decision_note text not null default '' check(length(decision_note)<=240),\n check(status not in('applied','rejected') or decided_by is not null and decided_by<>requested_by),\n check(status='review' or decided_at is not null),\n check(status<>'applied' or before is not null)\n);"
+    },
+    {
+      "name": "portal_metadata.bundle_approvals",
+      "source": "portal-config-bundle.sql",
+      "line": 30,
+      "columns": [
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "definition": "request_id uuid not null references portal_metadata.bundle_requests(id)",
+          "nullable": false
+        },
+        {
+          "name": "approver",
+          "type": "uuid",
+          "definition": "approver uuid not null",
+          "nullable": false
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "definition": "note text not null default '' check(length(note)<=240)",
+          "nullable": false
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamptz",
+          "definition": "approved_at timestamptz not null default now()",
+          "nullable": false
+        }
+      ],
+      "constraints": [
+        "primary key(request_id,approver)"
+      ],
+      "primaryKey": [
+        "request_id",
+        "approver"
+      ],
+      "ddl": "create table if not exists portal_metadata.bundle_approvals(\n request_id uuid not null references portal_metadata.bundle_requests(id),approver uuid not null,\n note text not null default '' check(length(note)<=240),approved_at timestamptz not null default now(),\n primary key(request_id,approver)\n);"
+    },
+    {
+      "name": "portal_metadata.board_library",
+      "source": "portal-config-bundle.sql",
+      "line": 36,
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "definition": "singleton boolean primary key default true check(singleton)",
+          "nullable": false
+        },
+        {
+          "name": "boards",
+          "type": "jsonb",
+          "definition": "boards jsonb not null",
+          "nullable": false
+        },
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "definition": "request_id uuid not null references portal_metadata.bundle_requests(id)",
+          "nullable": false
+        },
+        {
+          "name": "applied_by",
+          "type": "uuid",
+          "definition": "applied_by uuid not null",
+          "nullable": false
+        },
+        {
+          "name": "applied_at",
+          "type": "timestamptz",
+          "definition": "applied_at timestamptz not null default now()",
+          "nullable": false
+        }
+      ],
+      "constraints": [],
+      "primaryKey": [
+        "singleton"
+      ],
+      "ddl": "create table if not exists portal_metadata.board_library(\n singleton boolean primary key default true check(singleton),\n boards jsonb not null,request_id uuid not null references portal_metadata.bundle_requests(id),\n applied_by uuid not null,applied_at timestamptz not null default now()\n);"
     }
   ],
   "functions": [
@@ -2404,12 +2606,76 @@
       "line": 98
     },
     {
+      "name": "portal_metadata.bundle_action",
+      "parameters": "p_action text,p_args jsonb",
+      "returns": "jsonb",
+      "security": "DEFINER",
+      "source": "portal-config-bundle.sql",
+      "line": 195
+    },
+    {
+      "name": "portal_metadata.bundle_apply",
+      "parameters": "p_id uuid,uid uuid",
+      "returns": "portal_metadata.bundle_requests",
+      "security": "INVOKER",
+      "source": "portal-config-bundle.sql",
+      "line": 142
+    },
+    {
+      "name": "portal_metadata.bundle_current",
+      "parameters": "p_scope jsonb default null",
+      "returns": "jsonb",
+      "security": "INVOKER",
+      "source": "portal-config-bundle.sql",
+      "line": 60
+    },
+    {
+      "name": "portal_metadata.bundle_digest",
+      "parameters": "p jsonb",
+      "returns": "text",
+      "security": "INVOKER",
+      "source": "portal-config-bundle.sql",
+      "line": 76
+    },
+    {
+      "name": "portal_metadata.bundle_json",
+      "parameters": "r portal_metadata.bundle_requests,uid uuid,with_content boolean",
+      "returns": "jsonb",
+      "security": "INVOKER",
+      "source": "portal-config-bundle.sql",
+      "line": 122
+    },
+    {
+      "name": "portal_metadata.bundle_record",
+      "parameters": "r portal_metadata.bundle_requests,p_action text,uid uuid,p_details jsonb default '{}'",
+      "returns": "void",
+      "security": "INVOKER",
+      "source": "portal-config-bundle.sql",
+      "line": 135
+    },
+    {
+      "name": "portal_metadata.bundle_validate",
+      "parameters": "p jsonb",
+      "returns": "void",
+      "security": "INVOKER",
+      "source": "portal-config-bundle.sql",
+      "line": 85
+    },
+    {
       "name": "portal_metadata.display_name",
       "parameters": "p uuid",
       "returns": "text",
       "security": "INVOKER",
       "source": "portal-metadata-change-control.sql",
       "line": 76
+    },
+    {
+      "name": "portal_metadata.guard_bundles",
+      "parameters": "",
+      "returns": "trigger",
+      "security": "INVOKER",
+      "source": "portal-config-bundle.sql",
+      "line": 46
     },
     {
       "name": "portal_metadata.guard_records",
@@ -2546,6 +2812,14 @@
       "security": "DEFINER",
       "source": "portal-admin.sql",
       "line": 82
+    },
+    {
+      "name": "public.portal_config_bundle",
+      "parameters": "p_action text,p_args jsonb default '{}'",
+      "returns": "jsonb",
+      "security": "INVOKER",
+      "source": "portal-config-bundle.sql",
+      "line": 280
     },
     {
       "name": "public.portal_content_legacy_guard",
@@ -2890,6 +3164,11 @@
       "table": "portal_metadata.change_requests",
       "sql": "create index if not exists metadata_requests_due on portal_metadata.change_requests(apply_at) where status='scheduled';",
       "source": "portal-metadata-change-control.sql"
+    },
+    {
+      "table": "portal_metadata.bundle_requests",
+      "sql": "create unique index if not exists bundle_one_open_request on portal_metadata.bundle_requests(status) where status='review';",
+      "source": "portal-config-bundle.sql"
     }
   ],
   "sources": {
@@ -2906,6 +3185,7 @@
     "portal-item-sharing.sql": "5f0743e0957b956a49be220f7cbf157e8d1cd08310f4e17d519ab58d280660f6",
     "portal-item-versions.sql": "ce7d2ab4983584d465c13f2d2509e51876360fed5b4df1d122cc382652e3be83",
     "portal-metadata-governance.sql": "7d47b610764b1e2fe197f6a610baaf72cedd2f9dbb2eb8644b472d3311c718d5",
-    "portal-metadata-change-control.sql": "8319e15c7dde88a8e16fd31400aa4bc9c6ff2e8a362c8b957e9ff1835205a5b0"
+    "portal-metadata-change-control.sql": "8319e15c7dde88a8e16fd31400aa4bc9c6ff2e8a362c8b957e9ff1835205a5b0",
+    "portal-config-bundle.sql": "d1796617cfd9232f1493f3aae4e4d64d0f955bdbd587a0c89a3e8de0fb989f4b"
   }
 }

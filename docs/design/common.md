@@ -215,6 +215,29 @@ ISO/IEC 20000-1:2018 대응(참고): 모두 8.5.1.3 변경관리 활동의 증�
 
 
 
+### 설정 묶음: 개발계 설정을 운영계로 배포 (2026-12-24)
+
+개발계 Portal에서 만든 프로세스 설정을 JSON 파일 하나로 내려받고, 운영계에서 현재 설정과 비교한 뒤 승인으로 한 번에 적용합니다. 두 서버는 서로 접속하지 않으며 사람이 파일을 옮깁니다. 화면은 Insight BI 설정의 `설정 묶음` 카드, 서버는 `portal-config-bundle.sql`(= 마이그레이션 `20261224150000_config_bundle.sql`, M7 뒤 적용, 재실행 안전)입니다.
+
+| 담는 설정 | 내용 | 적용 규칙 |
+|---|---|---|
+| 업무 규칙(`metadata`) | `insight`·`projects` 메타데이터 패키지. 기본 정의를 쓰면 `{default:true, packageVersion, checksum}` | 바뀌는 앱만 적용하고 M6 변경 이력에도 남김. 기본 정의 체크섬이 이 설치본과 다르면 프로그램 버전이 다르다는 뜻이라 가져오기를 거부 |
+| 역할·권한(`roles`) | 역할 코드·이름·설명·권한 | 코드가 같으면 바꾸고 없으면 추가. 묶음에 없는 역할은 유지. `system_admin`은 담지 않고 기본 역할의 이름은 바꾸지 않음 |
+| 필요 승인 수(`approvals`) | 앱별 1~5 | 적용 뒤의 승인 권한자 수로 달성할 수 없으면 전체 거부 |
+| 대시보드·지표(`boards`) | 고른 대시보드와 그 데이터에 정의한 지표. 데이터 행은 담지 않음 | 조직 배포 목록 전체를 교체. 사용자는 목록에서 가져와 자기 데이터에 연결 |
+
+담지 않는 것: 계정, 사용자별 역할·그룹 지정, 문서·프로젝트·데이터 행. 대시보드 필터에 입력한 값은 구성의 일부라 파일에 남으므로 내보내기 화면에서 알립니다.
+
+- **파일 검사.** 형식 `portal-config-bundle` v1, 2MB 이하, `origin`·`createdAt`·`sections` 전체의 SHA-256 체크섬을 확인합니다. 체크섬은 전송 오류와 단순 수정을 찾는 용도이며 만든 사람을 증명하는 전자서명이 아닙니다. 내용의 정당성은 승인자가 비교표로 판단합니다.
+- **비교.** 비교표는 요청자가 쓴 요약이 아니라 서버의 현재 설정과 요청 내용으로 화면에서 다시 계산합니다.
+- **권한.** 요청은 `meta.request`, 승인·반려는 `meta.approve`. 역할이 든 묶음은 요청자에게 `system.roles.read`, 승인자에게 `system.roles.read`와 `system.roles.manage`가 필요하고, 승인자는 자기에게 없는 권한이 든 역할을 바꿀 수 없습니다. 필요 승인 수가 든 묶음은 승인자에게 `meta.policy`가 필요합니다. 역할 조회 권한이 없는 사람에게는 역할 내용을 숨깁니다. 새 권한 코드는 없습니다.
+- **승인.** 요청자는 승인할 수 없습니다. 필요한 승인 수는 두 앱 정책 중 큰 값이고 요청 때 고정합니다. 열린 요청은 서버에 1건입니다. 한 명이라도 반려하면 끝납니다.
+- **적용.** 마지막 승인과 같은 트랜잭션에서 모두 적용하거나 모두 취소합니다. 요청 뒤 대상 설정이 바뀌었거나 같은 앱에 적용 예약이 있으면 PT409로 거부합니다. 예약 적용과 긴급 변경은 지원하지 않습니다.
+- **되돌리기.** 적용 직전 설정을 `before`에 남기고, 이력에서 되돌리기를 요청하면 같은 승인을 거칩니다. 묶음이 새로 만든 역할은 지우지 않습니다(이미 사용자에게 지정했을 수 있음).
+- **기록.** 요청·승인 기록은 DB 트리거로 수정·삭제를 막고 감사 로그 `config_bundle_<submit/approve/reject/withdraw/apply>`를 남깁니다. ISO/IEC 20000-1:2018 8.5.1(변경관리)과 8.5.3(릴리스·배포 관리)의 요청·승인·배포 기록으로 쓸 수 있습니다.
+
+SQL이 없는 서버에서는 카드가 설치 필요 안내만 보이고 다른 기능은 그대로 동작합니다. 검증: `tests/config_bundle.cjs`, `tests/config_bundle_sql.mjs`, `tests/config_bundle_ui.py`.
+
 ## E02 완성: 세 앱 복구본과 외부 자동 백업 정책 (2026-12-15)
 
 **적용 앱.** `storage-adapters.js`가 Project Management에 `recovery:{format:'wbs-pm-cloud'}`, Insight BI에 `recovery:{format:'insight-bi-workspace'}`를 넘깁니다. 두 앱 `index.html`은 `/portal01/recovery-package.js`를 `/portal01/storage-flow.js`보다 먼저 defer 로드합니다. 화면·검증·거부 규칙은 Write Studio와 같습니다. 파일 이름은 `project-management-recovery-<시각>.json`, `insight-bi-recovery-<시각>.json`입니다. 요약 문구는 앱 요약을 그대로 씁니다. PM은 `프로젝트 n개 · 파일 m개`, BI는 `데이터 묶음 n개 · 대시보드 a개 · 데이터 b개`로 표시합니다.
@@ -238,7 +261,7 @@ ISO/IEC 20000-1:2018 대응(참고): 모두 8.5.1.3 변경관리 활동의 증�
 
 ## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
 
-2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·77개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 9개 suite·82개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
 
 화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.
 

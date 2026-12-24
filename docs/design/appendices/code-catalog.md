@@ -9,7 +9,15 @@
 | portal_metadata.action | p_action text,p_args jsonb | jsonb | DEFINER | [portal-metadata-change-control.sql:137](../../../portal-metadata-change-control.sql#L137) |
 | portal_metadata.apply_due | p_actor uuid | void | INVOKER | [portal-metadata-change-control.sql:123](../../../portal-metadata-change-control.sql#L123) |
 | portal_metadata.apply_request | p_id uuid,p_actor uuid,p_trigger text | portal_metadata.change_requests | INVOKER | [portal-metadata-change-control.sql:98](../../../portal-metadata-change-control.sql#L98) |
+| portal_metadata.bundle_action | p_action text,p_args jsonb | jsonb | DEFINER | [portal-config-bundle.sql:195](../../../portal-config-bundle.sql#L195) |
+| portal_metadata.bundle_apply | p_id uuid,uid uuid | portal_metadata.bundle_requests | INVOKER | [portal-config-bundle.sql:142](../../../portal-config-bundle.sql#L142) |
+| portal_metadata.bundle_current | p_scope jsonb default null | jsonb | INVOKER | [portal-config-bundle.sql:60](../../../portal-config-bundle.sql#L60) |
+| portal_metadata.bundle_digest | p jsonb | text | INVOKER | [portal-config-bundle.sql:76](../../../portal-config-bundle.sql#L76) |
+| portal_metadata.bundle_json | r portal_metadata.bundle_requests,uid uuid,with_content boolean | jsonb | INVOKER | [portal-config-bundle.sql:122](../../../portal-config-bundle.sql#L122) |
+| portal_metadata.bundle_record | r portal_metadata.bundle_requests,p_action text,uid uuid,p_details jsonb default '{}' | void | INVOKER | [portal-config-bundle.sql:135](../../../portal-config-bundle.sql#L135) |
+| portal_metadata.bundle_validate | p jsonb | void | INVOKER | [portal-config-bundle.sql:85](../../../portal-config-bundle.sql#L85) |
 | portal_metadata.display_name | p uuid | text | INVOKER | [portal-metadata-change-control.sql:76](../../../portal-metadata-change-control.sql#L76) |
+| portal_metadata.guard_bundles |  | trigger | INVOKER | [portal-config-bundle.sql:46](../../../portal-config-bundle.sql#L46) |
 | portal_metadata.guard_records |  | trigger | INVOKER | [portal-metadata-change-control.sql:58](../../../portal-metadata-change-control.sql#L58) |
 | portal_metadata.record | r portal_metadata.change_requests,p_action text,uid uuid,p_details jsonb default '{}' | void | INVOKER | [portal-metadata-governance.sql:93](../../../portal-metadata-governance.sql#L93) |
 | portal_metadata.request_json | r portal_metadata.change_requests,uid uuid,with_package boolean default false | jsonb | INVOKER | [portal-metadata-change-control.sql:81](../../../portal-metadata-change-control.sql#L81) |
@@ -27,6 +35,7 @@
 | public.portal_auth_context |  | jsonb | DEFINER | [portal-admin.sql:72](../../../portal-admin.sql#L72) |
 | public.portal_bi_source | p_id text | jsonb | INVOKER | [portal-content-relational.sql:70](../../../portal-content-relational.sql#L70) |
 | public.portal_can_access | p_app text,p_action text | boolean | DEFINER | [portal-admin.sql:82](../../../portal-admin.sql#L82) |
+| public.portal_config_bundle | p_action text,p_args jsonb default '{}' | jsonb | INVOKER | [portal-config-bundle.sql:280](../../../portal-config-bundle.sql#L280) |
 | public.portal_content_legacy_guard |  | trigger | INVOKER | [portal-content-relational.sql:182](../../../portal-content-relational.sql#L182) |
 | public.portal_content_sync_properties |  | trigger | INVOKER | [portal-content-relational.sql:170](../../../portal-content-relational.sql#L170) |
 | public.portal_content_touch |  | trigger | INVOKER | [portal-content-relational.sql:157](../../../portal-content-relational.sql#L157) |
@@ -68,6 +77,7 @@
 | apps/insight/app.js | actionIcon, analysisCardConfig, analysisTable, api, applyAnalysisFilters, applySlicerRows, bindAnalysisClick, cardFiltered, changeSheet, connection, currentConfig, dateBucket, demo, download, draw, field, filterComparable, filtered, grouped, init, isDate, listActionButton, multiSeriesData, multiSeriesOption, notify, numeric, optionFor, profile, recommendations, refreshControls, renderAll, renderBoard, renderChart, resetAnalysisView, safeAnalysisConfig, safeCardFilters, safeSlicers, selectOptions, setData, showPage, tableChartOption, upload |
 | apps/insight/board-studio.js | applyStudioSelection, canvasText, exportDashboard, initBoardStudio, initKpiEditor, kpiContent, kpiEditDraft, loadExportImage, makeBoardCanvas, openCardStudio, openKpiCreator, openKpiEditor, renderKpiEditPreview, withDefaultKpis |
 | apps/insight/card-filters.js | cardFilterRules, changeSlicer, initCardAndSlicerFilters, previewCardFilters, renderCardFilterEditor, renderDashboardSlicers, setCardFilterRules |
+| apps/insight/config-bundle-admin.js | bundleBlock, bundleCall, bundleDiffTable, bundleNote, bundleStatus, exportConfigBundle, importConfigBundle, loadConfigBundle, renderBundleDraft, renderBundleExport, renderBundleHistory, renderBundleRequest, renderConfigBundle |
 | apps/insight/dashboard-library.js | commitDashboardMetadata, creationSourceEntry, dashboardLibraryEntries, filteredDashboardLibrary, initCreateSourceLookup, initDashboardLibrary, initRelinkDashboard, openCreateDashboard, openDashboardManagement, openLibraryDashboard, openRelinkDashboard, renderCreateSourceLookup, renderDashboardList |
 | apps/insight/dashboards.js | applyPreset, applySavedDashboard, applyTileStyles, bindTileGesture, boardHistorySnapshot, buildPreset, createDashboardRecord, dashboardCompatibility, dashboardSnapshot, ensureBoardPositions, initBoardUndo, initDashboardEditor, initDashboards, openChartSourceRows, openDashboardSave, overlaps, previewTilePosition, proposeTilePositions, readDashboards, render, renderDashboardBoard, renderTemplatePicker, resetBoardHistory, safeConfig, saveDashboard, selectDashboardTemplate, setDashboardEditing, settlePositions, shouldUndoBoardEvent, snapshotSignature, syncEditMode, trackBoardHistory, undoBoardEdit, updateDashboardUI, updateUndoButton, validPosition, writeDashboards |
 | apps/insight/data-catalog.js | cacheDatabase, catalogEntries, clearSelectedData, dashboardsForSelectedData, findDataRecord, findLinkedDashboard, initDataManagement, linkedDashboardNames, loadDetachedSnapshots, openDataDetail, openDeleteData, registerConnectedData, removeConnectedData, renderConnectedDataPicker, renderDataCatalog, renderDataLookup, retainedEntries, saveDetachedSnapshot, savedForSource, selectConnectedData, sourceMatches, trackDataDashboard |
@@ -80,6 +90,7 @@
 | apps/insight/metadata-engine.js | buildTemplate, card, cards, column, context, define, interpolate, recommend, template, test, validate, value, variable |
 | apps/insight/metrics.js | activeMetricId, applyMetricToCard, deleteMetricDefinition, initMetrics, metricColumnType, metricFormula, metricUsage, metricsForCurrent, openMetricDialog, propagateMetric, readMetrics, renderMetricList, renderMetricPicker, safeMetric, saveMetricDefinition, selectMetric, submitMetricDialog, withMetricSchema, writeMetrics |
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState |
+| apps/insight/org-boards.js | bindOrgBoards, installOrgBoard, loadOrgBoards, orgBinding, orgBoardMessage, orgBoardState, orgDigest, orgMetric, orgRemap, renderOrgBoards, validateOrgBoards |
 | apps/insight/storage-worker.js | 객체/IIFE/콜백; 원문 참조 |
 | apps/insight/table-model.js | 객체/IIFE/콜백; 원문 참조 |
 | apps/insight/workspace-storage.js | activeStorage, captureWorkspace, hydrateStorageSource, initWorkspaceStorage, loadWorkspaceNow, renderStorageList, replaceDetachedStorage, restoreWorkspaceBundle, saveWorkspaceInWorker, saveWorkspaceNow, storageAPI, storageAction, storageChanged, storageSourceRecord, storageStatus, validateWorkspaceBundle |
@@ -120,6 +131,7 @@
 | bridge.js | 객체/IIFE/콜백; 원문 참조 |
 | cloud-files.js | bytes, capture, clean, directory, encode, fileHandle, hydrate, join, persist, validate, walk |
 | cloud-ui.js | 객체/IIFE/콜백; 원문 참조 |
+| config-bundle.js | build, diff, fileName, leaves, portableBoards, verify |
 | content-cloud.js | call, create, failure, user, validate |
 | excel.js | 객체/IIFE/콜백; 원문 참조 |
 | folder-storage.js | directory, read, record, writeFile |
@@ -127,7 +139,7 @@
 | item-sharing.js | decorate, load, members, message, openItem, openLocal, refresh, share, stamp, users, versions |
 | login.js | 객체/IIFE/콜백; 원문 참조 |
 | manual.js | go, open, results, shell, showArticle |
-| metadata-cloud.js | create, request, translate |
+| metadata-cloud.js | call, create, translate |
 | metadata-defaults.js | 객체/IIFE/콜백; 원문 참조 |
 | metadata-registry.js | active, checksum, cloud, decide, discardDraft, exportPackage, importDraft, latest, notice, orgEntry, read, readOrg, record, registerValidator, release, requestChange, reset, rollback, state, submitReview, summarize, sync, validate, write |
 | pages-guard.js | detailHost |

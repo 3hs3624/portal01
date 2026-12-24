@@ -435,10 +435,10 @@
   "version": 1,
   "packageId": "projects.default",
   "app": "projects",
-  "packageVersion": "1.0.0",
+  "packageVersion": "1.1.0",
   "status": "released",
   "title": "Project Management 기본 정의",
-  "description": "프로젝트 진행 상태 코드값과 목록의 일정 상태 판정 기준. 기본값은 메타데이터 엔진 M4 이전 코드 값과 같다.",
+  "description": "프로젝트 진행 상태 코드값과 목록의 일정 상태 판정 기준, 새 프로젝트의 WBS 경보 기준. 기본값은 메타데이터 엔진 M4 이전 코드 값과 같다.",
   "definitions": {
    "codeSets": {
     "projectStatus": {
@@ -495,9 +495,19 @@
      "value": 10,
      "unit": "%p",
      "description": "계획 진척 - 실적 진척이 이 값 이상이면 지연으로 판정"
+    },
+    "wbsWarnGapPoints": {
+     "value": 5,
+     "unit": "%p",
+     "description": "새 프로젝트의 WBS 대시보드 주의 기준. 기존 프로젝트 값은 바꾸지 않음"
+    },
+    "wbsDangerGapPoints": {
+     "value": 10,
+     "unit": "%p",
+     "description": "새 프로젝트의 WBS 대시보드 위험 기준. 주의 기준 이상"
     }
    }
   },
-  "checksum": "sha256:1bb7c5cadce4336f39fe47a99366f50e704eb80fda8051abae1ca3f01c7be0ad"
+  "checksum": "sha256:6f662bda9e961b577478c3fbb928aa1a9b90e49e51dfe3de727d9636335680a2"
  }
 })})(typeof globalThis!=='undefined'?globalThis:this);

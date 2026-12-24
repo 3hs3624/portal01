@@ -1,4 +1,4 @@
-const appPageVersions={"markdown":"2903275d6542","insight":"bbcf34ab807c","projects":"a0e13c4841a6"};
+const appPageVersions={"markdown":"2903275d6542","insight":"f86866b4d623","projects":"8f14c42ab051"};
 'use strict';
 const $=s=>document.querySelector(s);
 let modules=[],summaries={};

@@ -194,6 +194,10 @@ GitHub Actions의 pages:write 토큰으로 Pages source를 legacy에서 workflow
 
 실제 Supabase 새 프로젝트에서의 설치와 메일 로그인은 아직 확인하지 않았습니다. 상세는 `docs/design/common.md`의 같은 제목 절에 있습니다.
 
+### 2026-12-24 추가: 구축 키트의 설정 묶음 단계
+
+고객사 설치 순서의 마지막 단계로 `portal-config-bundle.sql`(14-config-bundle)을 추가했습니다. 새 설치본은 처음부터 설정 묶음을 쓸 수 있습니다. 이미 설치한 서버는 이 파일의 내용을 한 번 더 실행해야 합니다. 설치 확인 SQL이 새 표 3개와 함수 9개를 함께 점검합니다.
+
 ## 근거와 연관 문서
 
 REA는 문서 분류와 형식만 참고합니다. Portal 업무 규칙은 자체 소스와 기존 설계에서 가져옵니다.

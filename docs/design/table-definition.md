@@ -123,9 +123,9 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 1. Supabase Auth/서비스 관리 스키마와 서버 환경·Origin·Redirect URL을 준비합니다. 계정 비밀/서비스 키는 클라이언트와 설계서에 넣지 않습니다.
 2. portal-workspaces.sql(신규는100MiB 포함), 필요한 기존 환경의100MiB patch는 관리자 권한 설정/관계형 전환 전에 적용합니다.
 3. portal-admin.sql→portal-admin-update.sql→user_invitations→user_deletion→log_retention 마이그레이션을 적용합니다. 초기 관리자는 별도 통제된 운영 절차로 지정합니다.
-4. portal-projects-relational.sql→portal-projects-consistency.sql→portal-content-relational.sql→portal-item-sharing.sql→portal-item-versions.sql→portal-metadata-governance.sql→portal-metadata-change-control.sql을 적용합니다.
+4. portal-projects-relational.sql→portal-projects-consistency.sql→portal-content-relational.sql→portal-item-sharing.sql→portal-item-versions.sql→portal-metadata-governance.sql→portal-metadata-change-control.sql→portal-config-bundle.sql을 적용합니다.
 5. Edge Functions 3개, private bucket 설정, 로그 예약 작업을 배포·확인합니다. migration 파일이 root SQL과 같은 내용이면 둘 다 중복 실행하지 않습니다. CREATE가 비멱등인 파일을 기존 운영에 그대로 재실행하지 않습니다.
-6. DB 카탈로그와 45개/270컬럼(2026-12-20 M7 포함)·PK/FK/CHECK/인덱스/RLS/GRANT/최종 함수 정의를 비교합니다. 익명·다른 계정·read-only·disabled·CAS 충돌·트랜잭션 롤백을 테스트합니다.
+6. DB 카탈로그와 48개/296컬럼(2026-12-24 설정 묶음 포함)·PK/FK/CHECK/인덱스/RLS/GRANT/최종 함수 정의를 비교합니다. 익명·다른 계정·read-only·disabled·CAS 충돌·트랜잭션 롤백을 테스트합니다.
 7. 원형→관계형→원형 semantic equality, 배열 순서/ID/알려진 필드 NULL 수정/legacy 이전/asset hash/삭제 FK/백업 개수를 검수합니다.
 
 운영 데이터 migration은 재개발 산출물 제출과 별도 작업입니다. 이 문서는 빈 새 환경의 원전을 정리한 것이며 실제 운영 schema drift가 없다는 보증이 아닙니다. 자동 생성 부록의 SQL별 SHA-256으로 비교할 수 있습니다.
@@ -161,6 +161,18 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 | 함수 | `guard_records` 교체(허용 전이만), `request_json` 교체(M7 필드), `apply_request`·`apply_due`·`display_name` 추가, `action` 교체 | 모두 브라우저 권한 없음. 공개 진입점은 M6의 `public.portal_metadata` 그대로 |
 
 권한 `meta.emergency`·`meta.policy`(scope `metadata`)를 추가하고 `system_admin` 역할에만 부여합니다. 브라우저 저장 형식(`portal-metadata-org-v1`)은 바뀌지 않습니다.
+
+### 설정 묶음 테이블 (2026-12-24)
+
+`portal-config-bundle.sql`(= 마이그레이션 `20261224150000_config_bundle.sql`)을 M7 뒤에 적용합니다. 다시 실행해도 기록을 지우지 않습니다.
+
+| 테이블 | 주요 컬럼 | 제약·비고 |
+|---|---|---|
+| `bundle_requests` | id, kind, status, origin, bundle_created_at, checksum, sections, base_digest, before, reason, required_approvals, target_request, requested_by/at, decided_by/at, decision_note | 승인 대기 1건(부분 유일 인덱스), 적용·반려는 요청자와 다른 사람, 적용이면 before 필수. 결정 후 변경·삭제 금지 트리거 |
+| `bundle_approvals` | request_id FK, approver, note, approved_at | PK(request_id, approver). 수정·삭제 금지 트리거 |
+| `board_library` | singleton PK, boards, request_id FK, applied_by/at | 항상 한 행 이하. 데이터 행 없이 대시보드·지표 정의만 보관 |
+
+모두 비공개 스키마 `portal_metadata`에 있고 RLS를 켜고 정책과 브라우저 권한을 두지 않습니다. 공개 진입점은 `public.portal_config_bundle(text, jsonb)` 하나입니다. 적용할 때 기존 `change_requests`·`approvals`·`change_events`·`active_packages`·`policies`와 `portal_private.roles`·`role_permissions`·`audit_logs`에도 씁니다.
 
 ## 외부 복구본·자동 백업 저장 위치 (2026-12-15, E02 완성)
 

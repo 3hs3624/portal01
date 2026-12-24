@@ -30,6 +30,13 @@
   [/Only a scheduled change/,'적용 예약된 변경만 예약 취소할 수 있습니다.'],
   [/Policy permission required/,'메타데이터 승인 정책 관리 권한(meta.policy)이 없습니다.'],
   [/Not enough approvers/,'요청자를 제외한 승인자 수보다 많은 승인 수는 지정할 수 없습니다. 시스템관리에서 승인 권한자를 먼저 늘리세요.'],
+  [/A bundle request is open/,'승인을 기다리는 설정 묶음 요청이 이미 있습니다. 그 요청이 결정된 뒤 다시 요청하세요.'],
+  [/settings changed after the bundle/,'요청 이후 이 포털의 설정이 바뀌었습니다. 요청을 반려하거나 철회하고 다시 비교해 요청하세요.'],
+  [/bundle changes nothing/,'이 포털의 설정과 같아 바꿀 내용이 없습니다. 묶음에 없는 역할은 지우지 않습니다.'],
+  [/Unknown permission in bundle/,'이 포털에 없는 권한이 묶음에 있습니다. 두 포털의 프로그램과 서버 SQL 버전을 맞추세요.'],
+  [/Cannot grant permissions beyond/,'내가 갖지 않은 권한이 든 역할은 승인할 수 없습니다. 그 권한을 가진 승인자에게 요청하세요.'],
+  [/Role read permission required/,'역할이 든 묶음을 요청하려면 역할 조회 권한(system.roles.read)이 필요합니다.'],
+  [/Role manage permission required/,'역할이 든 묶음을 승인하려면 역할 조회·관리 권한(system.roles.read, system.roles.manage)이 필요합니다.'],
   [/Invalid approval count/,'필요 승인 수는 1~5 사이로 지정하세요.']
  ];
  function translate(error){
@@ -38,15 +45,17 @@
   e.code=error?.code;return e;
  }
  function create(client,authenticated){
-  async function request(action,args={}){
+  async function call(rpc,action,args){
    if(!authenticated())throw Error('로그인을 다시 확인해 주세요.');
    const {data:user,error:authError}=await client.auth.getUser();const uid=user?.user?.id;if(authError||!uid)throw Error('로그인을 다시 확인해 주세요.');
-   const {data,error}=await client.rpc('portal_metadata',{p_action:action,p_args:args});
+   const {data,error}=await client.rpc(rpc,{p_action:action,p_args:args});
    if(error)throw translate(error);
    const after=await client.auth.getUser();if(!authenticated()||after.data?.user?.id!==uid)throw Error('로그인 계정이 바뀌었습니다. 다시 열어 주세요.');
    return data;
   }
-  return Object.freeze({request});
+  // bundle: portal-config-bundle.sql, moving settings between installations.
+  const request=(action,args={})=>call('portal_metadata',action,args),bundle=(action,args={})=>call('portal_config_bundle',action,args);
+  return Object.freeze({request,bundle});
  }
  if(typeof module!=='undefined'&&module.exports)module.exports={create,translate,ORG_KEY};else root.PortalMetadataCloud={create};
 })(typeof globalThis!=='undefined'?globalThis:this);

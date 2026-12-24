@@ -30,6 +30,9 @@
     for(const k of ['default','newDefault'])if(!active.includes(set[k]))errors.push(`projectStatus.${k}는 사용 중인 코드여야 합니다.`)}
    const ratio=defs?.policies?.completeRatio?.value,gap=defs?.policies?.delayGapPoints?.value;
    if(!(ratio>0&&ratio<=1))errors.push('completeRatio는 0 초과 1 이하입니다.');if(!(gap>0&&gap<=100))errors.push('delayGapPoints는 0 초과 100 이하입니다.');
+   // Optional since projects 1.1.0; an older package keeps the built-in 5/10.
+   const warn=defs?.policies?.wbsWarnGapPoints?.value??5,danger=defs?.policies?.wbsDangerGapPoints?.value??10;
+   if(!(warn>=0&&warn<=danger&&danger<=100))errors.push('WBS 경보 기준은 0 이상 100 이하이고 위험 기준이 주의 기준 이상이어야 합니다.');
    return errors;
   }
  };
@@ -148,7 +151,7 @@
  function notice(apps){
   const d=root.document,box=d.createElement('div'),text=d.createElement('span'),btn=d.createElement('button'),close=d.createElement('button');
   box.id='portalMetadataNotice';box.setAttribute('role','status');box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;gap:8px;align-items:center;max-width:420px;padding:10px 12px;border-radius:10px;background:#1f2a44;color:#fff;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25)';
-  text.textContent='조직 메타데이터 패키지가 바뀌었습니다. 저장한 뒤 다시 열면 반영됩니다.';btn.type=close.type='button';btn.textContent='다시 열기';close.textContent='닫기';
+  text.textContent='조직 메타데이터 패키지가 바뀌었습니다. 저장한 뒤 다시 열면 반영됩니다.';btn.type=close.type='button';btn.textContent='다시 열기';close.textContent='닫기';btn.style.color=close.style.color='#1f2a44';
   btn.onclick=()=>root.location.reload();close.onclick=()=>box.remove();box.append(text,btn,close);d.body.append(box);
  }
  const need=()=>{const api=cloud();if(!api)throw Error('포털에 로그인해야 조직 승인 절차를 사용할 수 있습니다.');return api};

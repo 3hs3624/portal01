@@ -250,6 +250,9 @@
 | button | exportBoard | 대시보드 전체 저장 ↓ | {"id": "exportBoard"} |  |
 | select | interactionMode | interactionMode | {"id": "interactionMode"} | none=사용 안 함; cross=교차 필터; drill=드릴다운 |
 | input | metadataFile | 메타데이터 패키지 파일 | {"type": "file", "id": "metadataFile", "accept": "application/json,.json", "aria-label": "메타데이터 패키지 파일"} |  |
+| button | bundleExport | 묶음 파일 내려받기 | {"type": "button", "id": "bundleExport"} |  |
+| button | bundleImport | 묶음 파일 가져오기 | {"type": "button", "id": "bundleImport"} |  |
+| input | bundleFile | 설정 묶음 파일 | {"type": "file", "id": "bundleFile", "accept": "application/json,.json", "aria-label": "설정 묶음 파일"} |  |
 | dialog | connectionsDialog | connectionsDialog | {"id": "connectionsDialog", "aria-labelledby": "connectionsHeading"} |  |
 | input | file | file | {"id": "file", "type": "file", "accept": ".xlsx,.xlsm,.csv,.tsv,.xls"} |  |
 | button | closeConnections | 데이터 연결 닫기 | {"id": "closeConnections", "aria-label": "데이터 연결 닫기"} |  |
