@@ -9,6 +9,7 @@ KIT=ROOT/'customer-kit'
 BASE_PATH='/portal01/' # Absolute paths in the web files require this folder name.
 DEFAULT_ORIGIN='https://3hs3624.github.io'
 FIELDS={'name','siteOrigin','supabaseUrl','publishableKey'}
+DOCKER_FIELDS={'target','name','siteOrigin'} # The site and its API share one address; keys are created on the server.
 FUNCTIONS=['portal-user-invite','portal-user-delete','portal-project-assets']
 
 def https_origin(value,label):
@@ -29,9 +30,13 @@ def check_key(key):
 
 def load_config(path):
  c=json.loads(Path(path).read_text(encoding='utf-8'))
- if not isinstance(c,dict) or set(c)!=FIELDS:raise ValueError('설정 항목은 '+', '.join(sorted(FIELDS))+' 네 개여야 합니다.')
+ docker=isinstance(c,dict) and 'target' in c;fields=DOCKER_FIELDS if docker else FIELDS
+ if not isinstance(c,dict) or set(c)!=fields:raise ValueError('설정 항목은 '+', '.join(sorted(fields))+' '+str(len(fields))+'개여야 합니다.')
+ if docker and c['target']!='docker':raise ValueError('target: docker만 쓸 수 있습니다. Supabase 클라우드 설치에는 이 항목을 넣지 않습니다.')
  if not isinstance(c['name'],str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,40}',c['name']):raise ValueError('name: 영문 소문자·숫자·하이픈으로 41자 이내여야 합니다.')
- https_origin(c['siteOrigin'],'siteOrigin');https_origin(c['supabaseUrl'],'supabaseUrl');check_key(c['publishableKey']);return c
+ https_origin(c['siteOrigin'],'siteOrigin')
+ if docker:return c
+ https_origin(c['supabaseUrl'],'supabaseUrl');check_key(c['publishableKey']);return c
 
 def steps():return json.loads((KIT/'install-order.json').read_text(encoding='utf-8'))['steps']
 
@@ -41,8 +46,22 @@ def step_body(text,name):
  if (len(begins),len(commits)) not in {(1,1),(0,0)}:raise ValueError('Unexpected transaction boundaries: '+name)
  return re.sub(r'^(?:begin|commit);\n?','',text,flags=re.M)
 
+def once(text,pattern,value,label):
+ text,n=re.subn(pattern,lambda _:value,text,flags=re.M|re.S)
+ if n!=1:raise ValueError('Docker용으로 바꿀 부분을 찾지 못했습니다: '+label)
+ return text
+
+def docker_sql(text):
+ """Standard PostgreSQL has no pg_cron; the maintenance container calls the same function instead."""
+ text=once(text,r'^create extension if not exists pg_cron[^\n]*\nselect cron\.schedule\([^\n]*\n','','pg_cron')
+ return once(text,r'^-- Cron wakes daily[^\n]*\n','-- The maintenance container on the DB server calls portal_private.cleanup_logs every hour; it runs once a day.\n','cron comment')
+
+def docker_check(text):
+ text=once(text,r"^ union all select '예약 작업'.*?^  else [^\n]* end\n",'','예약 작업 확인')
+ return once(text,re.escape('(select count(*) from expected)+1||'),'(select count(*) from expected)||','항목 수')
+
 def install_sql():
- out=["-- 빈 Supabase 프로젝트용 전체 설치. SQL Editor에서 postgres 권한으로 한 번 실행합니다.",
+ out=["-- 빈 서버용 전체 설치. SQL Editor 또는 psql에서 postgres 권한으로 한 번 실행합니다.",
   "-- 한 트랜잭션이므로 중간에 실패하면 아무것도 남지 않습니다. 이미 설치된 서버에서는 실행을 거부합니다.","begin;",
   "do $guard$begin",
   " if to_regclass('public.portal_workspaces') is not null or exists(select 1 from pg_namespace where nspname in('portal_private','portal_sharing','portal_metadata')) then",
@@ -54,20 +73,50 @@ def source():
  sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
  return sha,bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
 
-def build(config,destination):
- c=config;destination=Path(destination).resolve()
- if destination.exists():raise ValueError('출력 폴더가 이미 있습니다: '+str(destination))
- original=json.loads((ROOT/'auth-config.json').read_text())['supabaseUrl'];sha,dirty=source()
- web=destination/'web'/BASE_PATH.strip('/')
- def write(path,data):path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data if isinstance(data,bytes) else data.encode())
+def write(path,data):path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data if isinstance(data,bytes) else data.encode())
+
+def write_web(web,url,key):
+ original=json.loads((ROOT/'auth-config.json').read_text())['supabaseUrl']
  for p,relative in public_files(ROOT):
   data=p.read_bytes()
   if p.suffix=='.html':
    if original.encode() in data and ("connect-src 'self' "+original+';').encode() not in data:raise ValueError('접속 허용 정책 형식이 예상과 다릅니다: '+str(relative))
-   data=data.replace(original.encode(),c['supabaseUrl'].encode())
-  if relative.as_posix()=='auth-config.json':data=(json.dumps({'supabaseUrl':c['supabaseUrl'],'publishableKey':c['publishableKey']},indent=2)+'\n').encode()
-  if original.encode() in data and original!=c['supabaseUrl']:raise ValueError('기존 접속 주소가 남았습니다: '+str(relative))
+   data=data.replace(original.encode(),url.encode())
+  if relative.as_posix()=='auth-config.json':data=(json.dumps({'supabaseUrl':url,'publishableKey':key},indent=2)+'\n').encode()
+  if original.encode() in data and original!=url:raise ValueError('기존 접속 주소가 남았습니다: '+str(relative))
   write(web/relative,data)
+
+def fill(text,values,label):
+ for key,value in values.items():text=text.replace('{{'+key+'}}',value)
+ if re.search(r'\{\{[A-Z_]+\}\}',text):raise ValueError(label+'에 채우지 못한 값이 있습니다.')
+ return text
+
+def finish(destination,config,url,sha,dirty):
+ files=[{'path':p.relative_to(destination).as_posix(),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(destination.rglob('*')) if p.is_file()]
+ manifest={'schema':1,'name':config['name'],'target':config.get('target','supabase'),'source_sha':sha,'uncommitted_changes':dirty,'siteOrigin':config['siteOrigin'],'supabaseUrl':url,'files':files}
+ write(destination/'kit.json',json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');return manifest
+
+def build_docker(c,destination,sha,dirty):
+ """AP server (web, sign-in, data API, files) and DB server (standard PostgreSQL) as two Docker Compose folders."""
+ origin=c['siteOrigin'];values={'NAME':c['name'],'SITE_ORIGIN':origin,'SITE_URL':origin+BASE_PATH,'SITE_HOST':urlsplit(origin).netloc,'SOURCE':sha[:12]+(' (커밋되지 않은 변경 포함)' if dirty else '')}
+ for p in sorted((KIT/'docker').rglob('*')):
+  if p.is_file():write(destination/p.relative_to(KIT/'docker'),fill(p.read_text(encoding='utf-8'),values,p.name))
+ write_web(destination/'ap/web'/BASE_PATH.strip('/'),origin,'provided-by-the-web-server')
+ for name in FUNCTIONS:write(destination/'ap/functions'/name/'handler.mjs',(ROOT/'supabase/functions'/name/'handler.mjs').read_bytes())
+ sql=destination/'db/sql';write(sql/'install.sql',docker_sql(install_sql()))
+ write(sql/'install-check.sql',docker_check((KIT/'install-check.sql').read_text(encoding='utf-8')))
+ write(sql/'first-admin.sql',(KIT/'first-admin.sql').read_text(encoding='utf-8').replace('Authentication > Users의 계정 생성','create-user.sh의 계정 생성').replace('Authentication > Users에 % 계정','% 계정'))
+ for s in steps():
+  text=(ROOT/s['file']).read_text(encoding='utf-8');write(sql/'steps'/(s['id']+'.sql'),docker_sql(text) if 'pg_cron' in text else text)
+ write(destination/'db/tools/backup.mjs',(KIT/'backup.mjs').read_bytes())
+ return finish(destination,c,origin,sha,dirty)
+
+def build(config,destination):
+ c=config;destination=Path(destination).resolve()
+ if destination.exists():raise ValueError('출력 폴더가 이미 있습니다: '+str(destination))
+ sha,dirty=source()
+ if c.get('target')=='docker':return build_docker(c,destination,sha,dirty)
+ write_web(destination/'web'/BASE_PATH.strip('/'),c['supabaseUrl'],c['publishableKey'])
  write(destination/'database/install.sql',install_sql())
  for name in ['install-check.sql','first-admin.sql']:write(destination/'database'/name,(KIT/name).read_bytes())
  for s in steps():write(destination/'database/steps'/(s['id']+'.sql'),(ROOT/s['file']).read_bytes())
@@ -80,12 +129,8 @@ def build(config,destination):
  write(destination/'tools/backup.mjs',(KIT/'backup.mjs').read_bytes())
  write(destination/'tools/env.example',(KIT/'env.example').read_bytes())
  guide=(KIT/'INSTALL.md').read_text(encoding='utf-8');host=urlsplit(c['supabaseUrl']).netloc
- for key,value in {'NAME':c['name'],'SITE_ORIGIN':c['siteOrigin'],'SITE_URL':c['siteOrigin']+BASE_PATH,'SUPABASE_URL':c['supabaseUrl'],'SUPABASE_HOST':host,'PROJECT_REF':host.split('.')[0],'SOURCE':sha[:12]+(' (커밋되지 않은 변경 포함)' if dirty else '')}.items():guide=guide.replace('{{'+key+'}}',value)
- if re.search(r'\{\{[A-Z_]+\}\}',guide):raise ValueError('설치 안내서에 채우지 못한 값이 있습니다.')
- write(destination/'INSTALL.md',guide)
- files=[{'path':p.relative_to(destination).as_posix(),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(destination.rglob('*')) if p.is_file()]
- manifest={'schema':1,'name':c['name'],'source_sha':sha,'uncommitted_changes':dirty,'siteOrigin':c['siteOrigin'],'supabaseUrl':c['supabaseUrl'],'files':files}
- write(destination/'kit.json',json.dumps(manifest,ensure_ascii=False,indent=2)+'\n');return manifest
+ write(destination/'INSTALL.md',fill(guide,{'NAME':c['name'],'SITE_ORIGIN':c['siteOrigin'],'SITE_URL':c['siteOrigin']+BASE_PATH,'SUPABASE_URL':c['supabaseUrl'],'SUPABASE_HOST':host,'PROJECT_REF':host.split('.')[0],'SOURCE':sha[:12]+(' (커밋되지 않은 변경 포함)' if dirty else '')},'설치 안내서'))
+ return finish(destination,c,c['supabaseUrl'],sha,dirty)
 
 def verify(directory):
  directory=Path(directory).resolve();m=json.loads((directory/'kit.json').read_text(encoding='utf-8'));listed=set()

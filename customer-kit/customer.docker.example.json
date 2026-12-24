@@ -1,0 +1,5 @@
+{
+  "target": "docker",
+  "name": "example-customer",
+  "siteOrigin": "https://portal.example.com"
+}

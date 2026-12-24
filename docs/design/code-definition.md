@@ -344,8 +344,10 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 
 ## 고객사 구축 키트 형식 (2026-12-24)
 
-- 설정: `{name, siteOrigin, supabaseUrl, publishableKey}`. 다른 항목이 있거나 빠지면 거부합니다.
-- `kit.json`: `{schema:1, name, source_sha, uncommitted_changes, siteOrigin, supabaseUrl, files:[{path, sha256}]}`.
+- 설정: `{name, siteOrigin, supabaseUrl, publishableKey}`. 다른 항목이 있거나 빠지면 거부합니다. Docker 자체 서버용은 `{target:'docker', name, siteOrigin}`입니다.
+- `kit.json`: `{schema:1, name, target:'supabase'|'docker', source_sha, uncommitted_changes, siteOrigin, supabaseUrl, files:[{path, sha256}]}`.
 - `install-order.json`: `{schema:1, steps:[{id, file, title}]}`. 순서가 설치 순서이며 `scripts/spec_catalog.py`의 SQL 목록과 같아야 합니다.
 - 백업 `manifest.json`: `{format:'portal-server-backup', version:1, created_at, source, data_sha256, tables:{표:[열]}, rows:{표:행 수}, files:[{name, bytes}]}`. 데이터는 `data.sql`(COPY), 첨부는 `files/<사용자 ID>/<SHA-256>`입니다. 키나 비밀번호는 들어가지 않습니다.
 - 환경 변수 이름: `SUPABASE_DB_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(백업 도구), `PORTAL_ORIGIN`(서버 함수).
+- Docker `ap/.env`: `DB_HOST`, `DB_PORT`, `AUTH_DB_PASSWORD`, `REST_DB_PASSWORD`, `STORAGE_DB_PASSWORD`, `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_NAME`, `MAIL_PER_HOUR`, `HTTP_PORT`, `HTTPS_PORT`.
+- Docker `db/.env`: `POSTGRES_PASSWORD`, 위 DB 비밀번호 3개, `SERVICE_ROLE_KEY`, `DB_BIND`, `DB_PORT`, `BACKUP_DIR`. 값은 `setup.sh`가 고객사 서버에서 만들고 커밋하지 않습니다.
