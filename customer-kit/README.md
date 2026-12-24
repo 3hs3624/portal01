@@ -26,6 +26,19 @@ python scripts/build_customer_kit.py --verify work/customer/<이름>
 | `tools` | 서버 백업·복원 도구 |
 | `kit.json` | 원본 커밋과 파일별 해시 |
 
+## Docker 자체 서버용 만들기
+
+고객사가 Supabase 클라우드 대신 자체 서버를 쓰면 `customer.docker.example.json`을 복사해 `name`과 `siteOrigin`만 채웁니다. 만드는 명령은 같습니다. 접속 키는 고객사 서버에서 만들기 때문에 설정에 넣지 않습니다.
+
+| 결과 | 내용 |
+|---|---|
+| `ap` | AP 서버의 Docker 구성과 웹 파일, 서버 기능 3개 |
+| `db` | DB 서버(표준 PostgreSQL 17)의 Docker 구성, 설치 SQL, 백업 도구 |
+| `setup.sh` | 비밀번호·접속 키·DB 연결 인증서를 만드는 도구 |
+| `INSTALL.md` | 설치·백업·복원·버전 올리기 순서 |
+
+원본은 `customer-kit/docker`에 있습니다. 바꾸면 `python tests/customer_docker.py`로 실제 컨테이너 설치부터 복원까지 확인합니다. Docker, `openssl`, `CHROMIUM_BIN`이 필요합니다.
+
 ## SQL을 추가하거나 바꿀 때
 
 1. `install-order.json`에 새 단계를 넣습니다. `scripts/spec_catalog.py`의 목록도 같이 바꿉니다.

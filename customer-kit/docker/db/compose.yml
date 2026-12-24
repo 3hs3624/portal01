@@ -1,0 +1,64 @@
+# DB 서버: 표준 PostgreSQL. Supabase 전용 DB 이미지나 확장 기능을 쓰지 않습니다.
+name: portal-db
+x-common: &common
+  restart: unless-stopped
+  logging: {driver: json-file, options: {max-size: 10m, max-file: '5'}}
+services:
+  db:
+    <<: *common
+    image: postgres:17-bookworm
+    shm_size: 256mb
+    stop_grace_period: 1m
+    ports: ['${DB_BIND:?setup.sh를 먼저 실행하세요}:${DB_PORT:-5432}:5432']
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?}
+      REST_DB_PASSWORD: ${REST_DB_PASSWORD:?}
+      STORAGE_DB_PASSWORD: ${STORAGE_DB_PASSWORD:?}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C.UTF-8 --data-checksums
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./tls:/tls:ro
+      - ./pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    # PostgreSQL only accepts a private key that it owns, so copy it inside the container on every start.
+    entrypoint: [sh, -c, 'install -d -o postgres -g postgres -m 700 /run/tls && install -o postgres -g postgres -m 600 /tls/server.key /tls/server.crt /run/tls/ && exec docker-entrypoint.sh "$$@"', --]
+    command: [postgres, -c, ssl=on, -c, ssl_cert_file=/run/tls/server.crt, -c, ssl_key_file=/run/tls/server.key, -c, hba_file=/etc/postgresql/pg_hba.conf]
+    healthcheck:
+      # The temporary server used during the first start does not listen on TCP.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+      start_interval: 1s
+  # 로그 보관 기간 정리. 함수가 하루 한 번만 실행하고 화면의 보관 설정을 따릅니다.
+  maintenance:
+    <<: *common
+    image: postgres:17-bookworm
+    depends_on: {db: {condition: service_healthy}}
+    environment: {PGHOST: db, PGUSER: postgres, PGDATABASE: postgres, PGPASSWORD: '${POSTGRES_PASSWORD}', PGSSLMODE: require}
+    entrypoint: [sh, -c]
+    init: true
+    command:
+      - |
+        while :; do
+          if [ "$$(psql -XAtqc "select to_regprocedure('portal_private.cleanup_logs(boolean,uuid)') is not null")" = t ]; then
+            psql -XAtqc 'select portal_private.cleanup_logs(false,null)'
+          fi
+          sleep 3600
+        done
+  tools:
+    profiles: [tools]
+    build: ./tools
+    image: portal-tools
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      SUPABASE_DB_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      SUPABASE_URL: '{{SITE_ORIGIN}}'
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?}
+      # 사내 인증기관을 쓰면 tools-ca.pem에 그 인증서를 넣습니다. 비어 있어도 됩니다.
+      NODE_EXTRA_CA_CERTS: /run/tools-ca.pem
+    volumes: ['${BACKUP_DIR:-./backup}:/backup', './tools-ca.pem:/run/tools-ca.pem:ro']
+volumes:
+  data:

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [unit, sql, browser-storage, browser-sharing, browser-excel, browser-editor, browser-portal, browser-studio]
+        suite: [unit, sql, browser-storage, browser-sharing, browser-excel, browser-editor, browser-portal, browser-studio, docker]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,11 +31,17 @@ jobs:
           npm ci --prefix ci --no-audit --no-fund
           python -m pip install pglast==8.9
       - name: Install browser tools
-        if: startsWith(matrix.suite, 'browser-')
+        if: startsWith(matrix.suite, 'browser-') || matrix.suite == 'docker'
         run: |
           python -m pip install -r ci/requirements.txt
           python -m playwright install --with-deps chromium
           python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print('CHROMIUM_BIN='+p.chromium.executable_path); p.stop()" >> "$GITHUB_ENV"
+      - name: Download container images
+        if: matrix.suite == 'docker'
+        run: |
+          docker pull -q node:24-bookworm-slim
+          (cd customer-kit/docker/db && DB_BIND=x POSTGRES_PASSWORD=x AUTH_DB_PASSWORD=x REST_DB_PASSWORD=x STORAGE_DB_PASSWORD=x SERVICE_ROLE_KEY=x docker compose pull -q db)
+          (cd customer-kit/docker/ap && ANON_KEY=x SERVICE_ROLE_KEY=x JWT_SECRET=x DB_HOST=x AUTH_DB_PASSWORD=x REST_DB_PASSWORD=x STORAGE_DB_PASSWORD=x SMTP_HOST=x SMTP_FROM=x docker compose pull -q)
       - name: Run fixture suite
         env:
           SUITE: ${{ matrix.suite }}

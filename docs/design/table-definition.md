@@ -118,7 +118,7 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 
 ## 7. 신규 환경 배포 순서와 검수
 
-2026-12-24부터 새 고객사 환경은 [구축 키트](../../customer-kit/README.md)로 설치합니다. 아래 1~4의 순서를 `install.sql` 한 번으로 실행하고, 6의 카탈로그 비교 중 표·열·RLS·함수·정책 이름·트리거·권한은 `install-check.sql`로 확인합니다. PK/FK/CHECK/인덱스와 정책 조건식 비교, 권한 거부 시험은 따로 필요합니다. 스키마 변경은 없습니다.
+2026-12-24부터 새 고객사 환경은 [구축 키트](../../customer-kit/README.md)로 설치합니다. 아래 1~4의 순서를 `install.sql` 한 번으로 실행하고, 6의 카탈로그 비교 중 표·열·RLS·함수·정책 이름·트리거·권한은 `install-check.sql`로 확인합니다. PK/FK/CHECK/인덱스와 정책 조건식 비교, 권한 거부 시험은 따로 필요합니다. 스키마 변경은 없습니다. Docker 자체 서버는 표준 PostgreSQL 17에 같은 표·함수를 설치하고 `pg_cron` 예약만 별도 컨테이너로 대신합니다. `auth`와 `storage` 스키마는 AP 서버의 GoTrue와 storage-api가 만듭니다.
 
 1. Supabase Auth/서비스 관리 스키마와 서버 환경·Origin·Redirect URL을 준비합니다. 계정 비밀/서비스 키는 클라이언트와 설계서에 넣지 않습니다.
 2. portal-workspaces.sql(신규는100MiB 포함), 필요한 기존 환경의100MiB patch는 관리자 권한 설정/관계형 전환 전에 적용합니다.

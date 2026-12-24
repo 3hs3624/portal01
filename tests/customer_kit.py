@@ -39,6 +39,25 @@ assert run('--verify',out).returncode==0
 with (web/'app.js').open('a') as f:f.write(' ')
 r=run('--verify',out);assert r.returncode==1 and 'app.js' in r.stderr
 shutil.copyfile(ROOT/'app.js',web/'app.js');(web/'extra.js').write_text('');r=run('--verify',out);assert r.returncode==1 and 'extra.js' in r.stderr
+# Docker edition: one address, the same SQL without pg_cron, no keys or passwords inside the kit.
+example=json.loads((ROOT/'customer-kit/customer.docker.example.json').read_text());docker={**example,'siteOrigin':good['siteOrigin']}
+def load_docker(c):
+ p=work/'d.json';p.write_text(json.dumps(c));return kit.load_config(p)
+for bad in [{**docker,'target':'other'},{**docker,'supabaseUrl':good['supabaseUrl']},{**good,'target':'docker'},{**docker,'siteOrigin':'http://portal.demo.example'}]:
+ try:load_docker(bad)
+ except ValueError:continue
+ raise AssertionError('accepted '+str(bad))
+d=work/'docker';load_docker(docker);r=run('--config',work/'d.json','--output',d);assert r.returncode==0,r.stderr
+text={str(p.relative_to(d)):p.read_text(encoding='utf-8') for p in d.rglob('*') if p.is_file() and p.suffix in {'.sql','.yml','.sh','.md','.mjs','.json','.template','.inc','.html','.conf'}}
+for name,data in text.items():
+ assert original['supabaseUrl'] not in data and original['publishableKey'] not in data,name
+ assert not re.search(r'\{\{[A-Z_]+\}\}',data),name
+ if name.startswith('db/sql'):assert 'cron.' not in data and 'pg_cron' not in data,name
+assert 'image: postgres:17-bookworm' in text['db/compose.yml'] and 'supabase/postgres' not in text['db/compose.yml']
+assert not list(d.rglob('.env')) and not (d/'db/tls').exists()
+hosted=kit.install_sql().splitlines();assert set(hosted)-set(text['db/sql/install.sql'].splitlines())=={l for l in hosted if 'pg_cron' in l or 'cron.schedule' in l or l.startswith('-- Cron wakes')}
+for name in kit.FUNCTIONS:assert text['ap/functions/'+name+'/handler.mjs']==(ROOT/'supabase/functions'/name/'handler.mjs').read_text()
+assert run('--verify',d).returncode==0
 # The operating portal itself must keep one address across its settings and every page policy.
 for p in [ROOT/'index.html',ROOT/'404.html',ROOT/'cloud-setup.html',*(ROOT/'apps').glob('*/*.html')]:
  assert set(re.findall(r'https://[a-z0-9]{20}\.supabase\.co',p.read_text()))=={original['supabaseUrl']},p

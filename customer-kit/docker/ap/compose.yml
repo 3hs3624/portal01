@@ -1,0 +1,114 @@
+# AP 서버: 웹 화면, HTTPS, 로그인, 데이터 API, 파일 저장, 서버 기능. 밖으로는 web의 두 포트만 엽니다.
+name: portal-ap
+x-common: &common
+  restart: unless-stopped
+  logging: {driver: json-file, options: {max-size: 10m, max-file: '5'}}
+services:
+  web:
+    <<: *common
+    image: nginx:1.28-alpine
+    ports: ['${HTTPS_PORT:-443}:443', '${HTTP_PORT:-80}:80']
+    environment:
+      NGINX_ENVSUBST_FILTER: ^PORTAL_
+      PORTAL_ANON_KEY: ${ANON_KEY:?setup.sh를 먼저 실행하세요}
+    volumes:
+      - ./nginx/portal.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/api.inc:/etc/nginx/api.inc:ro
+      - ./web:/srv/web:ro
+      - ./mail:/srv/mail:ro
+      - ./certs:/certs:ro
+    healthcheck: {test: [CMD, wget, -qO-, 'http://127.0.0.1:8080/health'], interval: 10s, timeout: 5s, retries: 5, start_period: 60s, start_interval: 1s}
+  auth:
+    <<: *common
+    image: supabase/gotrue:v2.200.0
+    volumes: ['./db-ca.crt:/run/db-ca.crt:ro']
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: '{{SITE_ORIGIN}}/auth/v1'
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${AUTH_DB_PASSWORD:?}@${DB_HOST:?}:${DB_PORT:-5432}/postgres?sslmode=verify-full&sslrootcert=/run/db-ca.crt
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: 10
+      GOTRUE_DB_CONN_MAX_IDLE_TIME: 1s
+      GOTRUE_SITE_URL: '{{SITE_URL}}'
+      GOTRUE_URI_ALLOW_LIST: '{{SITE_URL}}'
+      GOTRUE_DISABLE_SIGNUP: 'true'
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_MAILER_AUTOCONFIRM: 'false'
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?}
+      GOTRUE_JWT_ISSUER: '{{SITE_ORIGIN}}/auth/v1'
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_RATE_LIMIT_HEADER: X-Real-IP
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: ${MAIL_PER_HOUR:-300}
+      # 로그인 코드와 초대 링크에 함께 적용됩니다. 새 코드를 받으면 이전 코드는 쓸 수 없습니다.
+      GOTRUE_MAILER_OTP_EXP: 86400
+      GOTRUE_MAILER_OTP_LENGTH: 8
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:?ap/.env의 SMTP 값을 채우세요}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:?ap/.env의 SMTP_FROM을 채우세요}
+      GOTRUE_SMTP_SENDER_NAME: ${SMTP_NAME:-Portal}
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: 포털 로그인 인증코드
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: 포털 로그인 인증코드
+      GOTRUE_MAILER_SUBJECTS_INVITE: 포털에 초대되었습니다
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://web:8080/mail/code.html
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://web:8080/mail/code.html
+      GOTRUE_MAILER_TEMPLATES_INVITE: http://web:8080/mail/invite.html
+    healthcheck: {test: [CMD, wget, -qO-, 'http://127.0.0.1:9999/health'], interval: 10s, timeout: 5s, retries: 5, start_period: 60s, start_interval: 1s}
+  rest:
+    <<: *common
+    image: postgrest/postgrest:v14.18
+    volumes: ['./db-ca.crt:/run/db-ca.crt:ro']
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${REST_DB_PASSWORD:?}@${DB_HOST}:${DB_PORT:-5432}/postgres?sslmode=verify-full&sslrootcert=/run/db-ca.crt
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_OPENAPI_MODE: disabled
+      PGRST_ADMIN_SERVER_PORT: 3001
+      PGRST_ADMIN_SERVER_HOST: localhost
+    healthcheck: {test: [CMD, postgrest, --ready], interval: 10s, timeout: 5s, retries: 5, start_period: 60s, start_interval: 1s}
+  storage:
+    <<: *common
+    image: supabase/storage-api:v1.112.8
+    volumes: ['files:/var/lib/storage', './db-ca.crt:/run/db-ca.crt:ro']
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY:?}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${STORAGE_DB_PASSWORD:?}@${DB_HOST}:${DB_PORT:-5432}/postgres?sslmode=verify-full&sslrootcert=/run/db-ca.crt
+      DB_INSTALL_ROLES: 'false'
+      STORAGE_PUBLIC_URL: '{{SITE_ORIGIN}}'
+      FILE_SIZE_LIMIT: 104857600
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: portal
+      TENANT_ID: portal
+      REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: 'false'
+    healthcheck: {test: [CMD, wget, -qO-, 'http://127.0.0.1:5000/status'], interval: 10s, timeout: 5s, retries: 5, start_period: 60s, start_interval: 1s}
+  functions:
+    <<: *common
+    image: node:24-alpine
+    init: true
+    user: node
+    working_dir: /app
+    command: [node, server.mjs]
+    volumes: ['./functions:/app:ro']
+    environment:
+      API_URL: http://web:8080
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      PORTAL_ORIGIN: '{{SITE_ORIGIN}}'
+    healthcheck: {test: [CMD, wget, -qO-, 'http://127.0.0.1:9000/health'], interval: 10s, timeout: 5s, retries: 5, start_period: 60s, start_interval: 1s}
+volumes:
+  files:
