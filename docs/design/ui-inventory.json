@@ -281,6 +281,17 @@
           "tag": "button",
           "line": 6,
           "attributes": {
+            "id": "openTrash",
+            "title": "삭제한 문서·폴더 보기와 복원"
+          },
+          "text": "휴지통",
+          "options": [],
+          "label": "휴지통"
+        },
+        {
+          "tag": "button",
+          "line": 6,
+          "attributes": {
             "id": "importDoc",
             "title": "Markdown 파일 가져오기"
           },
@@ -1316,6 +1327,48 @@
           "text": "적용",
           "options": [],
           "label": "적용"
+        },
+        {
+          "tag": "dialog",
+          "line": 16,
+          "attributes": {
+            "id": "trashDialog",
+            "aria-labelledby": "trashTitle"
+          },
+          "text": "",
+          "options": [],
+          "label": "trashDialog"
+        },
+        {
+          "tag": "button",
+          "line": 16,
+          "attributes": {
+            "aria-label": "휴지통 닫기"
+          },
+          "text": "×",
+          "options": [],
+          "label": "휴지통 닫기"
+        },
+        {
+          "tag": "button",
+          "line": 16,
+          "attributes": {
+            "id": "emptyTrash",
+            "type": "button"
+          },
+          "text": "휴지통 비우기",
+          "options": [],
+          "label": "휴지통 비우기"
+        },
+        {
+          "tag": "button",
+          "line": 16,
+          "attributes": {
+            "type": "button"
+          },
+          "text": "닫기",
+          "options": [],
+          "label": "닫기"
         },
         {
           "tag": "dialog",
@@ -5226,6 +5279,34 @@
       "dynamicLabels": []
     },
     {
+      "source": "apps/markdown/trash-model.js",
+      "functions": [
+        "clean",
+        "documentEntry",
+        "folderEntry",
+        "merge",
+        "pathOf",
+        "placeFolder",
+        "placePath",
+        "prune",
+        "restore",
+        "valid"
+      ],
+      "dynamicLabels": []
+    },
+    {
+      "source": "apps/markdown/trash.js",
+      "functions": [
+        "addTrash",
+        "renderTrash",
+        "renderTrashCount",
+        "restoreTrash",
+        "trashBlocked",
+        "trashPlace"
+      ],
+      "dynamicLabels": []
+    },
+    {
       "source": "apps/markdown/workspace-merge.js",
       "functions": [
         "items",
@@ -5313,6 +5394,7 @@
       "source": "item-sharing-adapters.js",
       "functions": [
         "capture",
+        "describe",
         "init",
         "protect",
         "wait"
@@ -5323,13 +5405,16 @@
       "source": "item-sharing.js",
       "functions": [
         "decorate",
+        "load",
         "members",
         "message",
         "openItem",
+        "openLocal",
         "refresh",
         "share",
         "stamp",
-        "users"
+        "users",
+        "versions"
       ],
       "dynamicLabels": []
     },

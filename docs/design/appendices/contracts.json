@@ -2,7 +2,7 @@
   "runtimeSources": {
     "admin.js": "309e748d13bb53894bd9ebd2a0a795b95f8d5bbdb2c11ea2421725db6bdd2f84",
     "app-shell.js": "134ff5857c6ff6130cc83a275e217beb448c3591105df454ac1936b97dfe2a9d",
-    "app.js": "5ab79fb60e0ec8c59e2d6d4f59a6c7e32ffdd4ec07a6787042d54e74737caf58",
+    "app.js": "03127fd066b6668b49402e91e5e747a93fc4e2f1fe056e60755ec554148303d8",
     "apps/insight/analysis-controls.js": "c3491f7d41b2d571c57a6a99132fd205ca08d402c30c738c24f921544e179749",
     "apps/insight/app.js": "ac8c79033eda159de42dac9695ecded72b90ac4515bd59ae5386e52a710d77f9",
     "apps/insight/board-studio.js": "5666ccbcbf247b8b84fd7c43390760bbbc23c5591d5fd06d1af46b8b669705fe",
@@ -22,7 +22,7 @@
     "apps/insight/storage-worker.js": "e7c09444f36d3a2b133b69b69519ff3b36bd7e5e57f51571d087b86279242c74",
     "apps/insight/table-model.js": "a1e2b60f1a1d89942fe2bc2fff48684bcab50abd94003c51bde18026580051ee",
     "apps/insight/workspace-storage.js": "b52df23723f0315a064643ff114cd82f6d321c0ba25dc57e229bcb88e4eb15df",
-    "apps/markdown/app.js": "65c9dc431952205eb641b94a1cb42b9019837307637884f648ec07ca53876d55",
+    "apps/markdown/app.js": "a060ec605f97ae1943c02eaf6f04bd466a7b958e289c52f635c1729f89a64798",
     "apps/markdown/axis-drag.js": "074d6f04e2ff33cf29b7bb8e5caff5254efd188d8f8db9d6a5895b05f27da675",
     "apps/markdown/block-recommendations.js": "e94f047513b804b514d201e3143255a7fc202ef1eb2d3bfd07efa8834e7427da",
     "apps/markdown/block-ui.js": "4a2c24b312a8ce665b6709afbd81bf2c6c01c6bdd8b31fe7c6c8a20956dfae17",
@@ -33,10 +33,10 @@
     "apps/markdown/database-ui.js": "49640f837360befad98fdd00f228ab3f65a6007f7c4d78a838515fe1e2627d19",
     "apps/markdown/database-views.js": "30f06636c3ca5a1c0d8ac904026c1c72d8cdccc6478f27c64de62896869ec4e1",
     "apps/markdown/document-library.js": "6f1f86c6fabbed3934fed5d2787019f8a7089b26466806771f0dd1d82be9f74b",
-    "apps/markdown/document-tree.js": "75854cb06c46fd8f048a2cfd0a6537e2cf714b6556264e8223caa9ffc576869e",
+    "apps/markdown/document-tree.js": "404e499dec8db0df5b87b013a88eb8bb409ba6bc0c381ac7b2dc811bbfa2a905",
     "apps/markdown/edit-history.js": "ea092d4532cf0c4b246137b3628e76578793e2930133cda9baf30a1b227a30e2",
     "apps/markdown/editor-core.js": "caf2dac015801b0c41ad784e54f8ea73f2b5b63b090d5049aadfd202246a2c26",
-    "apps/markdown/file-sync.js": "69d47a4f4e118fa0dec50b09151135825619f407fea5fdd640a88434358f7b4c",
+    "apps/markdown/file-sync.js": "c365844d58bdaa2cbeb1fa5baab92c93819d9b9e66f24c2fb079087a7a482e13",
     "apps/markdown/folder-model.js": "d4f774620a9fa1c7c3498b6d09b9cdbfd05042d2a334f3ca5c3beaa08d30591f",
     "apps/markdown/knowledge.js": "bba4dc5a76828b43f3322b148fd53100d73e35a5c80418afa1f9797d3ef7ba72",
     "apps/markdown/page-actions.js": "0dad18dd2273c5aaaf126f9fa904e6c554aacdd9faf7e9d4913c7873307fea9a",
@@ -44,13 +44,15 @@
     "apps/markdown/rich-editor.js": "292398809fdeb2377c507b3ba213674fbe3612e9bae80348d156d6506d78a185",
     "apps/markdown/rich-v2.js": "57a2a1193a58d814d11ce6a47c2146dad6512b1b5d9f2e9ee7ef86e71f8dc9cf",
     "apps/markdown/scroll-sync.js": "3731b14b12d1aae1d12d9c60bc9bc59d6997925d4cb123e117d9bc89b4e94cba",
-    "apps/markdown/storage-compare.js": "4cc3627c6fd5ca268f944f846e4e0503e98852ed033a4857f097a468f2dcafb9",
+    "apps/markdown/storage-compare.js": "c49ac131fc399c876cbc47785036084b016fb12cf4914b8be121a903d0fe7f72",
     "apps/markdown/storage-flow.js": "6439548bdb67f7f439f15e25bc070a21310a02f2db27929492bc6dfcaf28faa7",
-    "apps/markdown/storage.js": "f7641dc65ca67e59fda7fc144a14f95c04d74bd20d39f6df161034d1494cf1c5",
+    "apps/markdown/storage.js": "28dedef17f5d06c521a62c6c88bcdde287c6033bf01ff4cb9069be2ac5bee740",
     "apps/markdown/table-grid.js": "6d747046573ab0967f5023fbaeef62a994096c04aa943984a254071ecbd1f327",
     "apps/markdown/table-menu.js": "52dcc325f052ec60f6dacd166f325111b3873c455d70d01fabff694f4e233e5c",
     "apps/markdown/table-tools.js": "9cbae54d0aaa3af57dd1d2b8613bc44face696d14155e39b96a9cc405d1ca133",
-    "apps/markdown/workspace-merge.js": "ce09f896d9dd7ddb6e7195f437095ff9b28fe564e4b3472eae0d50b1e8e3358b",
+    "apps/markdown/trash-model.js": "4a7e6967b1d5f6b39fa4966cbd0714df7207cd34aa1144eeb56d241d16e7914c",
+    "apps/markdown/trash.js": "c4605e2ee61a729b5052a8488af855966681a7dd6fff89fcf64aa13e898bbfc1",
+    "apps/markdown/workspace-merge.js": "9c4741ab75e28dba24157e302a822bba29c64cf05dbb52a0d2ae5fc9d2512c3c",
     "apps/projects/workbook-preserve.js": "785d73e92b965fd01e44de6a67a22ba2fed5f6c193d564dc10bd82702972bf5a",
     "auth-link.js": "aa280d8614eaea2ca5e7553d9742cfafd0e878ec397fcac807476bca81a3c2f2",
     "auth-session.js": "5d59acaabb9b683cf2b7a6a9df0c373f15076ca011c8ce698f82396d9b76ae2e",
@@ -60,10 +62,10 @@
     "content-cloud.js": "2f22dd65af1dfd07f3e1158e1d3eefb870de0d46689ef1c26e66d2f3bf4541b8",
     "excel.js": "df644829510f694723b79954f52c1643bd3a079ca6c35994a04e2fb07c9615d4",
     "folder-storage.js": "e6dce10a1836b9f7f728a8abf50e8721bce2b5f00a6859c5de74236f598ba062",
-    "item-sharing-adapters.js": "3174db6bdeb5015c09fadceb6fa7295d436a7cbf8aef9a48b455c2b828c9ae15",
-    "item-sharing.js": "f80b98298a4a4f7f3178f9bd3a96557cfd0b8296de566bfd3089ff58004b1f9d",
-    "login.js": "9e8db77de482f4680b79cc533b03dd929ca611497414a4334ee2607c68b40dc1",
-    "manual.js": "c299d77af00c836f575e6dc6f758522bf5ec95bd4262e0cc4edfcbb13e058398",
+    "item-sharing-adapters.js": "4713c304e812648ac9783d49b94f190474a4e1750c50b3a82109ded094e96ab3",
+    "item-sharing.js": "c51f192bfe11327473eca1c29080c9eacbb518b8682a2719663a3eb7588d6738",
+    "login.js": "bdb53e896f9fccb40fb54c01fd449073b2a927a2f943af0f35861563aa29bbca",
+    "manual.js": "3e9bcc8f629dfbe1275af6de78f45246897d45a2eed8c78ae097ba0d61d7b87b",
     "metadata-cloud.js": "fd9322b868966f1ce4d21d11d3ae72a5b4497d21b65a685411c85ba456aa3c4c",
     "metadata-defaults.js": "2a9c9cea4eff4b34478ce01eee05b772409481df5608f42d468f685ab221f259",
     "metadata-registry.js": "929fbf1f1007f511e0cdce5e56322c02ad7c4d785d1f9fa5487b4ccf10e63858",
@@ -72,14 +74,14 @@
     "project-cloud.js": "87169a403b2e8012eb4a46c699ce88b10156250b446e763a41d26c35bed19646",
     "recovery-package.js": "40af9048928c02518fcd5dc20ea6126ee513c001fcd87308b695e071f24c49e7",
     "shared-item.js": "d6e237372e4fe478f9d27ce24f42a7805f35b10ed083be29a7b9040460a05524",
-    "sharing-cloud.js": "a594cc716c8c581bb5e1ea879a9558a5326d7a3223c7494fcf6b68248cf0c1e0",
+    "sharing-cloud.js": "f4080119f419d9152609e9f7113e11af85ee64d2aa134df06385e6c0c9922e48",
     "sharing-frame.js": "6fe4e9520d1bc145342add7d6afd1651dccc8923db4a087f87d95d756a8d0114",
     "sidebar-resize.js": "d89d0fd281387f4dd53dd06cae6befffeb9f0a537b82bc514fe101cfc7e945b5",
     "storage-adapters.js": "859e1188221cebf4f2c66a252f2953f178a672ee05f709ee4d742a66a3c9a423",
     "storage-flow.js": "4c0b02efe602c03ea0da6da5ef1aa6ac8928b0afc2148a87d3b150cdcd0c87da",
     "storage-models.js": "6788d2f6408c8d2fd1db9b3cc5babb2c7fa39aec8459888e3b3cb804e33bea2f",
     "storage-status.js": "2e099197a061081fb3aa477bdee5d3f9f1dc141169470d24f357cb77f62f4900",
-    "apps/projects/index.html": "7668f9c5672e7b61bbd85d362dc7890f2d2415530b8e80313b0128e6cb084505"
+    "apps/projects/index.html": "a0e13c4841a6b80e4b8c145132bcb9444ba4b9a9b2eb4546054954ea763a8fa2"
   },
   "tables": [
     {
@@ -2490,6 +2492,14 @@
       "line": 25
     },
     {
+      "name": "portal_sharing.version_action",
+      "parameters": "p_action text,p_args jsonb",
+      "returns": "jsonb",
+      "security": "DEFINER",
+      "source": "portal-item-versions.sql",
+      "line": 4
+    },
+    {
       "name": "public.portal_admin_change",
       "parameters": "p_action text,p_data jsonb",
       "returns": "jsonb",
@@ -2608,6 +2618,14 @@
       "security": "INVOKER",
       "source": "portal-item-sharing.sql",
       "line": 97
+    },
+    {
+      "name": "public.portal_item_versions",
+      "parameters": "p_action text,p_args jsonb default '{}'",
+      "returns": "jsonb",
+      "security": "INVOKER",
+      "source": "portal-item-versions.sql",
+      "line": 35
     },
     {
       "name": "public.portal_log_cleanup_now",
@@ -2886,6 +2904,7 @@
     "portal-projects-consistency.sql": "034cb482b6411d0dd2692a07500fe2f7738ddc17e99d2a7d26da3d6817ef41f9",
     "portal-content-relational.sql": "9719705ed04695bdb6c250095a86e1b4f88fa63b2815c3b8783242e49e62a6ba",
     "portal-item-sharing.sql": "5f0743e0957b956a49be220f7cbf157e8d1cd08310f4e17d519ab58d280660f6",
+    "portal-item-versions.sql": "ce7d2ab4983584d465c13f2d2509e51876360fed5b4df1d122cc382652e3be83",
     "portal-metadata-governance.sql": "7d47b610764b1e2fe197f6a610baaf72cedd2f9dbb2eb8644b472d3311c718d5",
     "portal-metadata-change-control.sql": "8319e15c7dde88a8e16fd31400aa4bc9c6ff2e8a362c8b957e9ff1835205a5b0"
   }

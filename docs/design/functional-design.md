@@ -320,6 +320,17 @@ KPI rows는 필터 후 행 수, fields는 열 수, sum/avg는 선택 measure 숫
 
 ## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
 
-2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·68개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·73개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
 
 화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.
+
+### FN-C08 공유본 이전 버전 조회·복원 (2026-12-24, E03)
+
+- 입력: 공유 항목 ID, 버전 revision, 화면이 읽은 현재 revision. 처리: 소유자·앱 권한 확인 → 항목 행 잠금 → 버전 확인 → revision CAS → 형식·용량 검사 → 고른 버전을 이력에서 빼고 현재본을 이력에 추가 → 현재본 교체와 새 revision 발급 → 감사 로그.
+- 실패하면 전부 롤백합니다. 소유자가 아니면 존재 여부를 구분하지 않는 같은 오류(42501)를 돌려줍니다. 충돌은 PT409, 없는 버전은 22023입니다.
+- 보관 수는 항목당 3개로 저장과 복원 모두 같습니다. 상세 동작은 [공통 설계](common.md)의 2026-12-24 절을 따릅니다.
+
+### FN-W08 문서·폴더 휴지통 (2026-12-24, E06 일부)
+
+- 삭제: 항목을 휴지통에 추가한 뒤 목록에서 제거합니다. 마지막 문서를 삭제하면 빈 문서를 새로 만듭니다. 다음에 열리는 문서의 수정 시각은 바꾸지 않습니다.
+- 복원: 결과 작업공간을 먼저 검증하고 통과할 때만 적용합니다. 정리 기준 30일·100개·20MiB, 손상 항목 무시, 합치기 규칙은 [Write Studio 설계](write-studio.md)의 휴지통 절을 따릅니다.

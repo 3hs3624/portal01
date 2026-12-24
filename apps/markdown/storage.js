@@ -53,7 +53,7 @@ async function loadRemote(startup=false){
   const r=await storageAPI('load',{id:p.id,includeBaseline:Boolean(startup&&APP.recovery?.pending)});ST.infos[p.id]=r;
   if(!r.hasWorkspace){ST.revision=null;ST.ready=true;ST.blocked=false;storageStatus('자동저장 준비 완료 · 변경 사항이 자동으로 저장됩니다.');return}
   if(APP.generation!==generation)throw Error('불러오는 동안 작업공간이 변경되었습니다. 다시 불러와 주세요.');
-  if(startup&&APP.recovery?.profileId===p.id&&APP.recovery.pending&&(JSON.stringify(APP.documents)!==JSON.stringify(r.workspace.documents)||JSON.stringify(APP.folders)!==JSON.stringify(r.workspace.folders||[])||APP.theme!==(r.workspace.theme||'light'))){
+  if(startup&&APP.recovery?.profileId===p.id&&APP.recovery.pending&&(JSON.stringify(APP.documents)!==JSON.stringify(r.workspace.documents)||JSON.stringify(APP.folders)!==JSON.stringify(r.workspace.folders||[])||JSON.stringify(APP.trash)!==JSON.stringify(r.workspace.trash||[])||APP.theme!==(r.workspace.theme||'light'))){
    ST.base=APP.recovery.base?await restoreRecoveryBase(APP.recovery.base,captureWorkspace(),r.workspace):(r.baselineWorkspace||r.workspace);
    ST.recoveryBasePromise=APP.recovery.base?Promise.resolve(APP.recovery.base):createRecoveryBase(ST.base);
    ST.revision=r.revision;ST.ready=true;ST.dirty=true;ST.blocked=false;APP.dirty=true;

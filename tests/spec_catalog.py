@@ -13,7 +13,7 @@ class CatalogTests(unittest.TestCase):
    for c in t['columns']:
     if c['name'] in t['primaryKey']:self.assertFalse(c['nullable'])
  def test_final_override_and_rpc(self):
-  d=m.collect();f={x['name']:x for x in d['functions']};self.assertEqual(f['public.portal_workspace_save']['source'],'portal-content-relational.sql');self.assertEqual(f['public.portal_item_share']['security'],'INVOKER');self.assertEqual(f['public.portal_metadata']['security'],'INVOKER');self.assertEqual(f['portal_metadata.action']['security'],'DEFINER');self.assertEqual(len(f),48);self.assertEqual(f['portal_metadata.action']['source'],'portal-metadata-change-control.sql')
+  d=m.collect();f={x['name']:x for x in d['functions']};self.assertEqual(f['public.portal_workspace_save']['source'],'portal-content-relational.sql');self.assertEqual(f['public.portal_item_share']['security'],'INVOKER');self.assertEqual(f['public.portal_metadata']['security'],'INVOKER');self.assertEqual(f['portal_metadata.action']['security'],'DEFINER');self.assertEqual(len(f),50);self.assertEqual(f['public.portal_item_versions']['security'],'INVOKER');self.assertEqual(f['portal_sharing.version_action']['security'],'DEFINER');self.assertEqual(f['portal_metadata.action']['source'],'portal-metadata-change-control.sql')
  def test_source_fingerprints(self):
   d=m.collect();self.assertIn('storage-status.js',d['runtimeSources']);self.assertTrue(all(len(h)==64 for h in d['sources'].values()))
  def test_recreation_documents(self):

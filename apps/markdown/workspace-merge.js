@@ -27,7 +27,8 @@
   // Keep content if a chosen folder deletion leaves a document without a parent.
   documents=documents.map(d=>ids.has(d.folderId)?d:{...d,folderId:''});
   folders=folders.map(f=>ids.has(f.parentId)?f:{...f,parentId:''});
-  const workspace={...mine,folders,documents,activeId:documents.some(d=>d.id===mine.activeId)?mine.activeId:documents[0]?.id};
+  const trash=typeof module!=='undefined'&&module.exports?require('./trash-model.js'):root.TrashModel;
+  const workspace=trash.attach({...mine,folders,documents,activeId:documents.some(d=>d.id===mine.activeId)?mine.activeId:documents[0]?.id},trash.merge(mine.trash,disk.trash,base.trash,documents));
   try{if(root.FolderModel)root.FolderModel.validate(folders,documents);else if(typeof require==='function')require('./folder-model.js').validate(folders,documents);}
   catch(error){conflicts.push({key:'structure',kind:'structure',message:error.message});}
   return {workspace,conflicts};

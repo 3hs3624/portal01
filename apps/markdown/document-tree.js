@@ -56,7 +56,7 @@ function bindTreeDrop(node,parentId){
 }
 function renderDocumentTree(){
  const query=$('#docSearch').value.trim().toLocaleLowerCase(),root=$('#docList');root.replaceChildren();
- $('#docCount').textContent=APP.documents.length;$('#folderCount').textContent=APP.folders.length+'폴더';
+ if(typeof renderTrashCount==='function')renderTrashCount();$('#docCount').textContent=APP.documents.length;$('#folderCount').textContent=APP.folders.length+'폴더';
  const byParent=new Map(),docsByFolder=new Map();
  for(const f of APP.folders){const id=f.parentId||'';if(!byParent.has(id))byParent.set(id,[]);byParent.get(id).push(f);}
  for(const d of APP.documents){const id=d.folderId||'';if(!docsByFolder.has(id))docsByFolder.set(id,[]);docsByFolder.get(id).push(d);}
@@ -128,7 +128,8 @@ $('#newFolder').onclick=()=>openTreeItem('create');$('#editTreeItem').onclick=()
 $('#deleteTreeItem').onclick=()=>{
  const selected=treeSelection();if(!selected||APP.loading||ST.busy)return;
  if(selected.type==='document'){$('#deleteDoc').click();return;}
- if(!confirm('“'+selected.item.name+'” 폴더와 하위 폴더를 삭제할까요? 문서는 삭제하지 않고 상위 폴더로 이동합니다.'))return;
+ if(!confirm('“'+selected.item.name+'” 폴더와 하위 폴더를 삭제할까요? 문서는 삭제하지 않고 상위 폴더로 이동합니다. 폴더 구조는 휴지통에서 복원할 수 있습니다.'))return;
+ addTrash(TrashModel.folderEntry(selected.id,APP.folders,APP.documents,crypto.randomUUID()));
  const removing=FolderModel.descendants(APP.folders,selected.id),parent=selected.item.parentId||'';
  APP.folders=APP.folders.filter(f=>!removing.has(f.id));for(const d of APP.documents)if(removing.has(d.folderId))d.folderId=parent;
  APP.selectedFolderId=parent;TREE.selected=parent?{type:'folder',id:parent}:null;changed(false);toast('폴더를 삭제하고 문서는 상위 위치로 이동했습니다.');
