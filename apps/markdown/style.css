@@ -28,3 +28,4 @@
 #documentSharing{flex:0 1 auto;min-height:0;max-height:30vh;overflow:auto;overflow-wrap:anywhere}
 #documentSharing>.portal-share-button{width:100%}
 .doc-item .doc-search-excerpt{white-space:normal;line-height:1.5;overflow-wrap:anywhere}.doc-search-excerpt mark{color:inherit;background:var(--soft);font-weight:700}
+.list-caption-actions{display:flex;gap:6px}#trashRows{max-height:50dvh;overflow:auto}.trash-row{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.trash-info{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}.trash-info small,.trash-info summary{color:var(--muted);font-size:11px}.trash-info pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;font-size:12px;margin:6px 0 0}.trash-actions{display:flex;gap:6px;flex:none}

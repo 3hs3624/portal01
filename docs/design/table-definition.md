@@ -80,6 +80,8 @@ files role=blob이면 hash/bytes 필수, 아닌 role은 이 둘이 NULL이어야
 
 공유 workspace는 별도 JSONB snapshot입니다. 같은 owner/app/source_key는 UNIQUE이며 개인 원본을 FK로 참조하지 않으므로 원본 삭제 후 관리가 유지됩니다. 수신자 permission은 view/edit CHECK. canEdit/owner는 응답에서 계산하고 컬럼으로 저장하지 않습니다. 이전본 actor_id는 해당 이전본 교체를 일으킨 사용자이며 ‘현재 마지막 수정자 이름’을 추정하는 근거로 사용하지 않습니다.
 
+`portal-item-versions.sql`(= 마이그레이션 `20261224050000_item_versions.sql`)은 테이블을 바꾸지 않고 함수 2개만 추가합니다. 공개 invoker RPC `public.portal_item_versions` → `portal_sharing.version_action`(security definer)이며 익명 실행을 막습니다. `portal-item-sharing.sql` 뒤에 적용하고 다시 실행해도 안전합니다. shared_versions의 actor_id·saved_at은 교체한 사람·교체 시각입니다. Write Studio 휴지통은 portal_content_workspaces.envelope의 `trash`에 저장하므로 컬럼 변경이 없습니다.
+
 ## 4. RLS·권한·정합성
 
 | 집합 | 직접 접근 | 정책/서버 검증 |
@@ -101,7 +103,7 @@ PK/UNIQUE로 기본 B-tree를 제공하며 명시 인덱스는 컬럼 부록에 
 
 로그/초대/삭제/공유/작업공간 쓰기는 구현된 advisory lock와 FOR UPDATE를 유지합니다. tenant/app별 쓰기 범위를 과도하게 전역 직렬화하지 않습니다. 서버 저장은 expected revision CAS를 transaction 안에서 수행하고 하위 행 교체·백업을 원자화합니다.
 
-- PM/content 서버 이전본: 계정/앱 단위 최근10개. 공유 이전본: 항목당3개. 브라우저 백업10개는 별도 IndexedDB.
+- PM/content 서버 이전본: 계정/앱 단위 최근10개. 공유 이전본: 항목당3개(저장·복원 공통). 브라우저 백업10개는 별도 IndexedDB.
 - 로그: 기본180일(1~3650일), 정리 설정/마지막 실행/감사 유지.
 - Auth 삭제: 참조 CASCADE를 적용하되 모든 actor_id가 FK인 것은 아닙니다. 관리/감사 이력의 실제 FK 유무는 부록 원문을 따릅니다.
 - PM 삭제 보관함은 폴더 내 deleted JSON이며 RDB 서버 백업과 다릅니다.
@@ -119,7 +121,7 @@ Folder 저장은 선택한 root/3HS-Workspace/<앱 폴더> 경로와 기존 원�
 1. Supabase Auth/서비스 관리 스키마와 서버 환경·Origin·Redirect URL을 준비합니다. 계정 비밀/서비스 키는 클라이언트와 설계서에 넣지 않습니다.
 2. portal-workspaces.sql(신규는100MiB 포함), 필요한 기존 환경의100MiB patch는 관리자 권한 설정/관계형 전환 전에 적용합니다.
 3. portal-admin.sql→portal-admin-update.sql→user_invitations→user_deletion→log_retention 마이그레이션을 적용합니다. 초기 관리자는 별도 통제된 운영 절차로 지정합니다.
-4. portal-projects-relational.sql→portal-projects-consistency.sql→portal-content-relational.sql→portal-item-sharing.sql→portal-metadata-governance.sql→portal-metadata-change-control.sql을 적용합니다.
+4. portal-projects-relational.sql→portal-projects-consistency.sql→portal-content-relational.sql→portal-item-sharing.sql→portal-item-versions.sql→portal-metadata-governance.sql→portal-metadata-change-control.sql을 적용합니다.
 5. Edge Functions 3개, private bucket 설정, 로그 예약 작업을 배포·확인합니다. migration 파일이 root SQL과 같은 내용이면 둘 다 중복 실행하지 않습니다. CREATE가 비멱등인 파일을 기존 운영에 그대로 재실행하지 않습니다.
 6. DB 카탈로그와 45개/270컬럼(2026-12-20 M7 포함)·PK/FK/CHECK/인덱스/RLS/GRANT/최종 함수 정의를 비교합니다. 익명·다른 계정·read-only·disabled·CAS 충돌·트랜잭션 롤백을 테스트합니다.
 7. 원형→관계형→원형 semantic equality, 배열 순서/ID/알려진 필드 NULL 수정/legacy 이전/asset hash/삭제 FK/백업 개수를 검수합니다.

@@ -47,7 +47,7 @@
   const root=document.querySelector('#manual-view'),ticket=++request;
   try{
    if(!content){root.replaceChildren(el('p','매뉴얼을 불러오는 중입니다…'));root.setAttribute('aria-busy','true');
-    if(!pending)pending=fetch('/portal01/manual-content.json?v=bbfe4555d29f').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(data.version!==1||!Array.isArray(data.articles)||!data.articles.length)throw Error();return data;}).catch(e=>{pending=null;throw e;});
+    if(!pending)pending=fetch('/portal01/manual-content.json?v=565aad5122f2').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(data.version!==1||!Array.isArray(data.articles)||!data.articles.length)throw Error();return data;}).catch(e=>{pending=null;throw e;});
     content=await pending;
    }
    if(root.hidden||ticket!==request)return;

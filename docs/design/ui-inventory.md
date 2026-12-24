@@ -45,7 +45,7 @@
 
 ## apps/markdown/index.html
 
-컨트롤 수: 96
+컨트롤 수: 101
 
 | 종류 | ID/이름 | 표시·접근성 이름 | 속성·선택지 |
 |---|---|---|---|
@@ -54,6 +54,7 @@
 | button | openStorage | ▱ 저장소 연결 ● |  |
 | button | newDoc | ＋ 새 문서 |  |
 | input | docSearch | 문서 검색 |  |
+| button | openTrash | 휴지통 |  |
 | button | importDoc | ↑ 가져오기 |  |
 | button | newFolder | 새 폴더 |  |
 | button | editTreeItem | 선택 항목 이름 변경 |  |
@@ -143,6 +144,10 @@
 | select | treeItemParent | 대상 폴더 |  |
 | button | — | 취소 | type=button |
 | button | — | 적용 | type=submit |
+| dialog | trashDialog | trashDialog | aria-labelledby=trashTitle |
+| button | — | 휴지통 닫기 |  |
+| button | emptyTrash | 휴지통 비우기 | type=button |
+| button | — | 닫기 | type=button |
 | dialog | helpDialog | helpDialog | aria-labelledby=helpTitle |
 | button | — | 도움말 닫기 |  |
 
@@ -526,6 +531,8 @@
 | apps/markdown/table-grid.js | alignTableColumn, editEngineTable, engineTableContext, gridTSV, handleGridCopy, handleGridPaste, moveTableRow, parseTSV, replaceEngineTable, tableSort | 해당 소스의 생성 로직 참조 |
 | apps/markdown/table-menu.js | cloneCell, close, commit, context, gridBounds, headerFlags, hideHandles, item, mutate, offsets, open, openPalette, place, refresh, render, resizeAxis, select, show, stopDrag, toggleHeader, valid | 작업 메뉴로 돌아가기 |
 | apps/markdown/table-tools.js | currentTableContext, editPreviewTable, editSelectedTable, editSourceTable, queueTableTools, selectedPreviewCell, sourceTableContext, tableLineCells, tableMarkdown, updateTableTools | 해당 소스의 생성 로직 참조 |
+| apps/markdown/trash-model.js | clean, documentEntry, folderEntry, merge, pathOf, placeFolder, placePath, prune, restore, valid | 해당 소스의 생성 로직 참조 |
+| apps/markdown/trash.js | addTrash, renderTrash, renderTrashCount, restoreTrash, trashBlocked, trashPlace | 해당 소스의 생성 로직 참조 |
 | apps/markdown/workspace-merge.js | items, merge | 해당 소스의 생성 로직 참조 |
 | apps/projects/workbook-preserve.js | inspect, patchCell, patchSheet, path, preserve, strings, unpack | 해당 소스의 생성 로직 참조 |
 | auth-link.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
@@ -536,8 +543,8 @@
 | content-cloud.js | call, create, failure, user, validate | 해당 소스의 생성 로직 참조 |
 | excel.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | folder-storage.js | directory, read, record, writeFile | 해당 소스의 생성 로직 참조 |
-| item-sharing-adapters.js | capture, init, protect, wait | 해당 소스의 생성 로직 참조 |
-| item-sharing.js | decorate, members, message, openItem, refresh, share, stamp, users | 해당 소스의 생성 로직 참조 |
+| item-sharing-adapters.js | capture, describe, init, protect, wait | 해당 소스의 생성 로직 참조 |
+| item-sharing.js | decorate, load, members, message, openItem, openLocal, refresh, share, stamp, users, versions | 해당 소스의 생성 로직 참조 |
 | login.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | manual.js | go, open, results, shell, showArticle | 해당 소스의 생성 로직 참조 |
 | metadata-cloud.js | create, request, translate | 해당 소스의 생성 로직 참조 |
@@ -558,4 +565,4 @@
 | apps/projects/index.html (inline) | applyTheme, checkStore, closeForm, deleteProject, download, fileExists, fillWindow, filtered, getTemplate, init, legacyBackup, listMetas, load, loadExcel, metaFor, newId, noticeHTML, openDashboard, openForm, openImport, openWindow, portalActivateCloudStore, readForm, readJSON, readProject, render, renderAll, renderImport, renderPstatOptions, renderStoreBox, rootOf, runImport, showBlocked, snapDir, snapFile, status, storeErr, submitForm, winFeatures, writeFile, writeMeta, writeProject | 해당 소스의 생성 로직 참조 |
 | apps/projects/index.html#dash-tpl (inline) | addLoaded, agg, applyCellEdit, applySaved, applyStaged, applyTheme, bindCal, bindCompare, bindGantt, bindGuide, bindProj, bindStatic, bindVersions, bindWBS, boot, buildDocument, buildImport, buildWorkbook, changed, closeConflict, closeLoad, closeSamplePop, closeSave, commitExt, compareSources, compute, confirmHTML, conflictForce, conflictReload, cv, diffStates, diffTable, doDelete, doSave, downloadHTML, downloadJSON, exitExt, exitPreview, exportXlsx, findNode, findTask, flatTasks, gapState, gotoTask, hostInfo, hostNotify, keepFocus, leafCalc, leavesOf, listSnapFolder, loadExcel, loadFolderList, loadPicked, lockBasic, makeCal, move, normalize, offerFile, openConflict, openLoad, openSamplePop, openSave, parentArr, parseWorkbook, preservedBytes, readFile, readSnapFile, recompute, regroup, renderAll, renderBanner, renderCal, renderCompare, renderDashboard, renderDiff, renderGantt, renderImport, renderLoad, renderLoc, renderPreview, renderProj, renderSample, renderSaveTargets, renderSavebox, renderStoreChip, renderVersions, renderWBS, restoreVersion, rollup, rowHTML, safeJSON, savedTask, scrollToBase, setDepth, setSub, setView, snapFileName, storeInfo, storeSave, storeSnapList, summarize, syncBasicFromHost, taskPanelHTML, tipHTML, toDateStr, toPct, toPkg, toast, visibleRows | 해당 소스의 생성 로직 참조 |
 
-정적 컨트롤 합계: 301 / 블록 명령: 102 / 모듈: 81
+정적 컨트롤 합계: 306 / 블록 명령: 102 / 모듈: 83

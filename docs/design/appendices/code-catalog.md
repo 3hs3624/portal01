@@ -20,6 +20,7 @@
 | portal_private.user_delete_check | p_actor uuid,p_user uuid | jsonb | DEFINER | [supabase/migrations/20261103062618_user_deletion.sql:10](../../../supabase/migrations/20261103062618_user_deletion.sql#L10) |
 | portal_sharing.shared_action | p_action text,p_args jsonb | jsonb | DEFINER | [portal-item-sharing.sql:42](../../../portal-item-sharing.sql#L42) |
 | portal_sharing.shared_validate | p_app text,w jsonb | void | INVOKER | [portal-item-sharing.sql:25](../../../portal-item-sharing.sql#L25) |
+| portal_sharing.version_action | p_action text,p_args jsonb | jsonb | DEFINER | [portal-item-versions.sql:4](../../../portal-item-versions.sql#L4) |
 | public.portal_admin_change | p_action text,p_data jsonb | jsonb | DEFINER | [portal-admin-update.sql:1](../../../portal-admin-update.sql#L1) |
 | public.portal_admin_delete_log | p_section text,p_id text | jsonb | DEFINER | [supabase/migrations/20261103062619_log_retention.sql:45](../../../supabase/migrations/20261103062619_log_retention.sql#L45) |
 | public.portal_admin_read | p_section text,p_limit int default 50,p_offset int default 0,p_query text default '' | jsonb | DEFINER | [portal-admin.sql:94](../../../portal-admin.sql#L94) |
@@ -35,6 +36,7 @@
 | public.portal_invite_finish | p_id uuid,p_user uuid,p_success boolean | jsonb | DEFINER | [supabase/migrations/202611030001_user_invitations.sql:25](../../../supabase/migrations/202611030001_user_invitations.sql#L25) |
 | public.portal_invite_reserve | p_actor uuid,p_email text,p_name text | jsonb | DEFINER | [supabase/migrations/202611030001_user_invitations.sql:10](../../../supabase/migrations/202611030001_user_invitations.sql#L10) |
 | public.portal_item_share | p_action text,p_args jsonb default '{}' | jsonb | INVOKER | [portal-item-sharing.sql:97](../../../portal-item-sharing.sql#L97) |
+| public.portal_item_versions | p_action text,p_args jsonb default '{}' | jsonb | INVOKER | [portal-item-versions.sql:35](../../../portal-item-versions.sql#L35) |
 | public.portal_log_cleanup_now |  | jsonb | DEFINER | [supabase/migrations/20261103062619_log_retention.sql:39](../../../supabase/migrations/20261103062619_log_retention.sql#L39) |
 | public.portal_log_settings | p_settings jsonb default null | jsonb | DEFINER | [supabase/migrations/20261103062619_log_retention.sql:10](../../../supabase/migrations/20261103062619_log_retention.sql#L10) |
 | public.portal_metadata | p_action text,p_args jsonb default '{}' | jsonb | INVOKER | [portal-metadata-governance.sql:186](../../../portal-metadata-governance.sql#L186) |
@@ -109,6 +111,8 @@
 | apps/markdown/table-grid.js | alignTableColumn, editEngineTable, engineTableContext, gridTSV, handleGridCopy, handleGridPaste, moveTableRow, parseTSV, replaceEngineTable, tableSort |
 | apps/markdown/table-menu.js | cloneCell, close, commit, context, gridBounds, headerFlags, hideHandles, item, mutate, offsets, open, openPalette, place, refresh, render, resizeAxis, select, show, stopDrag, toggleHeader, valid |
 | apps/markdown/table-tools.js | currentTableContext, editPreviewTable, editSelectedTable, editSourceTable, queueTableTools, selectedPreviewCell, sourceTableContext, tableLineCells, tableMarkdown, updateTableTools |
+| apps/markdown/trash-model.js | clean, documentEntry, folderEntry, merge, pathOf, placeFolder, placePath, prune, restore, valid |
+| apps/markdown/trash.js | addTrash, renderTrash, renderTrashCount, restoreTrash, trashBlocked, trashPlace |
 | apps/markdown/workspace-merge.js | items, merge |
 | apps/projects/workbook-preserve.js | inspect, patchCell, patchSheet, path, preserve, strings, unpack |
 | auth-link.js | 객체/IIFE/콜백; 원문 참조 |
@@ -119,8 +123,8 @@
 | content-cloud.js | call, create, failure, user, validate |
 | excel.js | 객체/IIFE/콜백; 원문 참조 |
 | folder-storage.js | directory, read, record, writeFile |
-| item-sharing-adapters.js | capture, init, protect, wait |
-| item-sharing.js | decorate, members, message, openItem, refresh, share, stamp, users |
+| item-sharing-adapters.js | capture, describe, init, protect, wait |
+| item-sharing.js | decorate, load, members, message, openItem, openLocal, refresh, share, stamp, users, versions |
 | login.js | 객체/IIFE/콜백; 원문 참조 |
 | manual.js | go, open, results, shell, showArticle |
 | metadata-cloud.js | create, request, translate |

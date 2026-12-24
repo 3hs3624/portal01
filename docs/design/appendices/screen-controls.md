@@ -41,6 +41,7 @@
 | button | openStorage | ▱ 저장소 연결 ● | {"id": "openStorage"} |  |
 | button | newDoc | ＋ 새 문서 | {"id": "newDoc"} |  |
 | input | docSearch | 문서 검색 | {"id": "docSearch", "placeholder": "문서 검색", "aria-label": "문서 검색"} |  |
+| button | openTrash | 휴지통 | {"id": "openTrash", "title": "삭제한 문서·폴더 보기와 복원"} |  |
 | button | importDoc | ↑ 가져오기 | {"id": "importDoc", "title": "Markdown 파일 가져오기"} |  |
 | button | newFolder | 새 폴더 | {"id": "newFolder", "title": "새 폴더", "aria-label": "새 폴더"} |  |
 | button | editTreeItem | 선택 항목 이름 변경 | {"id": "editTreeItem", "title": "선택 항목 이름 변경", "aria-label": "선택 항목 이름 변경"} |  |
@@ -130,6 +131,10 @@
 | select | treeItemParent | 대상 폴더 | {"id": "treeItemParent", "aria-label": "대상 폴더"} |  |
 | button | 동적/ID 없음 | 취소 | {"type": "button"} |  |
 | button | 동적/ID 없음 | 적용 | {"type": "submit"} |  |
+| dialog | trashDialog | trashDialog | {"id": "trashDialog", "aria-labelledby": "trashTitle"} |  |
+| button | 동적/ID 없음 | 휴지통 닫기 | {"aria-label": "휴지통 닫기"} |  |
+| button | emptyTrash | 휴지통 비우기 | {"id": "emptyTrash", "type": "button"} |  |
+| button | 동적/ID 없음 | 닫기 | {"type": "button"} |  |
 | dialog | helpDialog | helpDialog | {"id": "helpDialog", "aria-labelledby": "helpTitle"} |  |
 | button | 동적/ID 없음 | 도움말 닫기 | {"aria-label": "도움말 닫기"} |  |
 ## apps/projects/index.html

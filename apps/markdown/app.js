@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-const APP={documents:[],folders:[],selectedFolderId:'',activeId:'',theme:'light',view:'split',generation:0,dirty:false,db:null,draftTimer:0,previewTimer:0,toastTimer:0,loading:true,localGeneration:-1,draftPromise:Promise.resolve(),externalDraft:false};
+const APP={documents:[],folders:[],trash:[],selectedFolderId:'',activeId:'',theme:'light',view:'split',generation:0,dirty:false,db:null,draftTimer:0,previewTimer:0,toastTimer:0,loading:true,localGeneration:-1,draftPromise:Promise.resolve(),externalDraft:false};
 const DRAFT_KEY='md-editor-draft-v1';
 const STARTER=`# 생각을 문서로, 문서를 연결로
 
@@ -45,7 +45,7 @@ function newRecord(title='제목 없는 문서',content=''){
  const now=new Date().toISOString();return {id:crypto.randomUUID(),title,content,folderId:APP.selectedFolderId||'',createdAt:now,updatedAt:now,editorOptions:typeof defaultDocumentViewOptions==='function'?defaultDocumentViewOptions():{directEdit:true,syncScroll:true,syncScrollBoth:false}};
 }
 function currentDoc(){return APP.documents.find(d=>d.id===APP.activeId)}
-function captureWorkspace(){return {format:'md-editor-workspace',version:1,documents:structuredClone(APP.documents),folders:structuredClone(APP.folders),activeId:APP.activeId,theme:APP.theme};}
+function captureWorkspace(){return {format:'md-editor-workspace',version:1,documents:structuredClone(APP.documents),folders:structuredClone(APP.folders),activeId:APP.activeId,theme:APP.theme,...(APP.trash.length&&!window.PortalShareSession?{trash:structuredClone(APP.trash)}:{})};}
 function toast(message,error=false){clearTimeout(APP.toastTimer);$('#toast').textContent=message;$('#toast').hidden=false;$('#toast').classList.toggle('error',error);APP.toastTimer=setTimeout(()=>$('#toast').hidden=true,5000);}
 function onError(e){toast(e.message||String(e),true);}
 function safeAction(fn){return async()=>{try{await fn()}catch(e){onError(e)}};}
@@ -138,8 +138,8 @@ function openFind(){if(APP.view==='preview')setView('split');const e=$('#editor'
 async function restoreWorkspace(w){
  EditorCore.validate(w);const previous=captureWorkspace();
  if(typeof resetEditHistory==='function')resetEditHistory();
- APP.documents=structuredClone(w.documents);APP.folders=structuredClone(w.folders||[]);APP.activeId=w.activeId;APP.theme=w.theme==='dark'?'dark':'light';document.body.dataset.theme=APP.theme;selectDocument(APP.activeId);APP.generation++;
- try{await saveDraft()}catch(e){APP.documents=previous.documents;APP.folders=previous.folders;APP.activeId=previous.activeId;APP.theme=previous.theme;document.body.dataset.theme=APP.theme;selectDocument(APP.activeId);throw e}
+ APP.documents=structuredClone(w.documents);APP.folders=structuredClone(w.folders||[]);APP.trash=TrashModel.clean(structuredClone(w.trash));APP.activeId=w.activeId;APP.theme=w.theme==='dark'?'dark':'light';document.body.dataset.theme=APP.theme;selectDocument(APP.activeId);APP.generation++;
+ try{await saveDraft()}catch(e){APP.documents=previous.documents;APP.folders=previous.folders;APP.trash=previous.trash||[];APP.activeId=previous.activeId;APP.theme=previous.theme;document.body.dataset.theme=APP.theme;selectDocument(APP.activeId);throw e}
 }
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function fileName(ext){return currentDoc().title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[ .]+$/,'').slice(0,120)+ext;}
@@ -155,7 +155,7 @@ async function init(){
  try{APP.db=await openDraftDB()}catch(e){toast('브라우저 임시 보관을 제한된 localStorage로 사용합니다. 저장소 연결을 권장합니다.');}
  let w;try{w=APP.db?await readDraft():JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(w)EditorCore.validate(w);}catch(e){toast('임시 보관본을 읽지 못했습니다. 백업 JSON으로 복원할 수 있습니다.',true);w=null;}
  if(w?.recovery?.pending)setTimeout(()=>toast('이전 작업의 미저장 초안을 브라우저에서 복구했습니다. 저장 상태를 확인해 주세요.'),500);
- if(w){APP.documents=w.documents;APP.folders=w.folders||[];APP.activeId=w.activeId;APP.theme=w.theme==='dark'?'dark':'light';APP.recovery=w.recovery;}
+ if(w){APP.documents=w.documents;APP.folders=w.folders||[];APP.trash=TrashModel.clean(w.trash);APP.activeId=w.activeId;APP.theme=w.theme==='dark'?'dark':'light';APP.recovery=w.recovery;}
  else{const d=newRecord('Write Studio 시작하기',STARTER);APP.documents=[d];APP.activeId=d.id;}
  document.body.dataset.theme=APP.theme;selectDocument(APP.activeId);
  const view=localStorage.getItem('md-editor-view-v2');setView(['edit','split','preview'].includes(view)?view:'preview');
@@ -181,7 +181,7 @@ $('#docTitle').addEventListener('blur',()=>$('#docTitle').value=currentDoc().tit
 $('#docSearch').addEventListener('input',renderDocList);
 $('#newDoc').onclick=()=>{if(APP.loading)return;if(APP.documents.length>=500)return toast('문서는 최대 500개입니다.',true);const d=newRecord();APP.documents.push(d);selectDocument(d.id);changed();$('#docTitle').focus();$('#docTitle').select();};
 $('#duplicateDoc').onclick=()=>{if(APP.documents.length>=500)return toast('문서는 최대 500개입니다.',true);const d=newRecord((currentDoc().title+' 사본').slice(0,200),currentDoc().content);d.folderId=currentDoc().folderId||'';APP.documents.push(d);selectDocument(d.id);changed()};
-$('#deleteDoc').onclick=()=>{if(!confirm('“'+currentDoc().title+'” 문서를 삭제할까요? 먼저 필요한 문서를 내보내 주세요.'))return;APP.documents=APP.documents.filter(d=>d.id!==APP.activeId);if(!APP.documents.length)APP.documents.push(newRecord());selectDocument(APP.documents[0].id);changed()};
+$('#deleteDoc').onclick=()=>{const d=currentDoc();if(!confirm('“'+d.title+'” 문서를 휴지통으로 옮길까요? '+TrashModel.KEEP_DAYS+'일 안에 휴지통에서 복원할 수 있습니다.'))return;if(typeof flushSourcePreview==='function')flushSourcePreview();addTrash(TrashModel.documentEntry(d,APP.folders,crypto.randomUUID()));APP.documents=APP.documents.filter(d=>d.id!==APP.activeId);if(!APP.documents.length)APP.documents.push(newRecord());selectDocument(APP.documents[0].id);changed(false);toast('문서를 휴지통으로 옮겼습니다.')};
 document.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>command(b.dataset.command));
 document.querySelectorAll('button[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('#toggleOutline').onclick=()=>{const pane=$('#outlinePane');pane.hidden=!pane.hidden;$('#toggleOutline').setAttribute('aria-pressed',String(!pane.hidden))};

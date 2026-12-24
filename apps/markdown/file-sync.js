@@ -2,7 +2,8 @@
 ST.base=null;ST.external=null;ST.polling=false;ST.features={};
 async function bodyHash(content){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content)))].map(v=>v.toString(16).padStart(2,'0')).join('');}
 async function createRecoveryBase(workspace){
- return {...workspace,documents:await Promise.all(workspace.documents.map(async d=>{const {content,...metadata}=d;return {...metadata,contentHash:await bodyHash(content)};}))};
+ // Only trash ids are needed to tell a purge from an addition; keep deleted bodies out of the draft copy.
+ return {...workspace,...(workspace.trash?{trash:workspace.trash.map(({id})=>({id}))}:{}),documents:await Promise.all(workspace.documents.map(async d=>{const {content,...metadata}=d;return {...metadata,contentHash:await bodyHash(content)};}))};
 }
 async function restoreRecoveryBase(metadata,mine,disk){
  const documents=await Promise.all(metadata.documents.map(async b=>{
@@ -32,7 +33,7 @@ async function applyFileMerge(info,workspace){
  const active=APP.activeId,focused=RICH.editor?.isFocused,selection=RICH.editor?.state.selection.toJSON(),scroll=$('#preview').scrollTop;if(workspace.documents.some(d=>d.id===active))workspace.activeId=active;
  EditorCore.validate(workspace);await restoreWorkspace(workspace);ST.revision=info.revision;rememberFileBaseline(info);ST.ready=true;ST.blocked=false;ST.external=null;conflictBanner.hidden=true;
  if(focused&&RICH.editor){const size=RICH.editor.state.doc.content.size;RICH.editor.commands.setTextSelection({from:Math.max(1,Math.min(selection?.anchor||1,size-1)),to:Math.max(1,Math.min(selection?.head||1,size-1))});RICH.editor.commands.focus(undefined,{scrollIntoView:false});}$('#preview').scrollTop=scroll;
- const different=JSON.stringify(workspace.documents)!==JSON.stringify(info.workspace.documents)||JSON.stringify(workspace.folders)!==JSON.stringify(info.workspace.folders);
+ const different=JSON.stringify(workspace.documents)!==JSON.stringify(info.workspace.documents)||JSON.stringify(workspace.folders)!==JSON.stringify(info.workspace.folders)||JSON.stringify(workspace.trash||[])!==JSON.stringify(info.workspace.trash||[]);
  ST.dirty=different;APP.dirty=different;if(different)storageChanged();else storageStatus('외부 파일 변경을 반영했습니다.');await saveDraft();
 }
 async function reconcileExternal(info,interactive=false){

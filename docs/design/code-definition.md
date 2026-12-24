@@ -129,8 +129,8 @@ current는 project/settings/phases/holidays/milestones/sample/excelTemplate. tas
 | 표시/연결 | app-shell.js, bridge.js, sidebar-resize.js | 도구/요약 메시지/계정별 패널 폭 |
 | 공통 저장 | storage-status.js, storage-flow.js, storage-adapters.js, cloud-ui.js, folder-storage.js | 상태·비교/백업/연결/앱별 adapter |
 | 클라우드 | content-cloud.js, project-cloud.js | 원형↔관계형 변환·SDK·CAS·asset 해시 검증 |
-| 공유 | sharing-cloud.js, item-sharing.js, item-sharing-adapters.js, shared-item.js | 선택 단위 캡처·부여·공유 native 앱·권한 보호 |
-| WS | app.js/editor-core.js/block-ui.js/block-widgets.js/database-*.js/table-*.js/file-sync.js | 문서/블록/표/DB/이력/파일 정합성 |
+| 공유 | sharing-cloud.js, item-sharing.js, item-sharing-adapters.js, shared-item.js | 선택 단위 캡처·부여·공유 native 앱·권한 보호·이전 버전 비교/복원(`describe`는 앱별 텍스트 요약) |
+| WS | app.js/editor-core.js/trash-model.js/trash.js/block-ui.js/block-widgets.js/database-*.js/table-*.js/file-sync.js | 문서/블록/표/DB/이력/파일 정합성 |
 | PM | apps/projects/index.html (inline + dash-tpl), workbook-preserve.js | 목록/폴더 API/WBS/OOXML 원형 보존 |
 | BI | app.js/dashboards.js/board-studio.js/data-catalog.js/table-model.js/data-editor-bridge.js | 데이터/집계/보드/상세 창/모델 |
 | 네이티브 | desktop/src/main.cjs/policy.cjs | 프로토콜·BrowserWindow·경로/새 창(`windowOpenDecision`: blank·detail·external·deny)/권한(`permissionAllowed`: fileSystem·clipboard-sanitized-write) 정책 |
@@ -173,6 +173,7 @@ A.capture는 원형 작업공간, validate는 검증 결과/예외, generation�
 | portal_content_workspace_save | p_app,p_workspace,p_expected | 새 revision/savedAt; 앱별 검증·CAS |
 | portal_workspace_get/save | p_app 및 save workspace/expected | 이전 JSON 호환; 관계형 이전 후 guard |
 | portal_item_share | p_action,p_args JSON | 아래 action별 계약 |
+| portal_item_versions | p_action,p_args JSON | 공유본 이전 버전(6.2a), 소유자 전용 |
 
 관리 action은 user_save/user_roles/group_save/group_delete/group_members/group_roles/role_save/role_delete 및 최신 관리 확장의 사용자·로그 삭제/정리입니다. 모든 payload의 정확한 key와 기본값은 최종 portal_admin_change 정의 및 admin.js 대응 함수를 사용합니다. 전체 SQL helper와 최종 override 경로는 자동 카탈로그에 포함합니다. service-only 초대/삭제 RPC를 일반 브라우저 호출로 바꾸지 않습니다.
 
@@ -190,6 +191,27 @@ A.capture는 원형 작업공간, validate는 검증 결과/예외, generation�
 | revoke | id,user(UUID) | 멤버 목록 |
 
 ensure가 기존 공유본을 반환할 때 workspace를 새 개인본으로 덮어쓰지 않습니다. list의 updated_at과 get의 updatedAt은 실제 응답 차이이므로 client mapping을 유지합니다. owner만 members/grant/revoke, save는 canEdit와 CAS를 검사합니다.
+
+### 6.2a 공유본 이전 버전 action (2026-12-24)
+
+| action | p_args | 응답 | 화면 요청 이름 |
+|---|---|---|---|
+| list | id | {id,app,title,revision,updatedAt,canRestore,keep:3,versions:[{revision,replacedAt,replacedBy,bytes}]} | versions |
+| get | id,version | {id,app,revision,replacedAt,workspace} | version |
+| restore | id,version,revision,title(선택) | {id,revision,savedAt,title} | restore |
+
+`version`은 이전 버전의 revision, `revision`은 화면이 읽은 현재본의 revision입니다. replacedAt·replacedBy는 그 내용이 교체된 시각과 교체한 사람입니다. 함수가 없는 서버는 PGRST202를 돌려주며 화면은 SQL 적용 안내를 표시합니다.
+
+### 6.2b Write Studio `trash` 항목 (2026-12-24)
+
+| 필드 | 형식 | 의미 |
+|---|---|---|
+| id, kind, deletedAt | 문자열, document/folder, ISO 시각 | 휴지통 항목 ID·종류·삭제 시각 |
+| path | [{id,name}] | 최상위부터의 원래 상위 폴더 |
+| document | 문서 원형 | kind=document일 때만 |
+| folders, documents, movedTo | 폴더 원형 배열(부모 먼저), {문서ID:폴더ID}, 폴더ID | kind=folder일 때만. 문서 본문은 넣지 않음 |
+
+작업공간 최상위의 선택 필드이며 비어 있으면 쓰지 않습니다. 형식 버전은 1을 유지합니다. 초안의 비교 기준본에는 항목 ID만 남깁니다.
 
 ### 6.3 Edge HTTP
 
@@ -316,6 +338,6 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 
 ## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
 
-2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·68개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·73개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
 
 화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.
