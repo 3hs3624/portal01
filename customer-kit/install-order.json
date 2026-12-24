@@ -13,6 +13,7 @@
     {"id": "10-item-sharing", "file": "portal-item-sharing.sql", "title": "항목 공유"},
     {"id": "11-item-versions", "file": "portal-item-versions.sql", "title": "공유본 이전 버전"},
     {"id": "12-metadata", "file": "portal-metadata-governance.sql", "title": "메타데이터 승인"},
-    {"id": "13-metadata-change-control", "file": "portal-metadata-change-control.sql", "title": "긴급·예약 변경"}
+    {"id": "13-metadata-change-control", "file": "portal-metadata-change-control.sql", "title": "긴급·예약 변경"},
+    {"id": "14-config-bundle", "file": "portal-config-bundle.sql", "title": "설정 묶음 배포"}
   ]
 }

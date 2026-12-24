@@ -2609,8 +2609,43 @@
           "label": "메타데이터 패키지 파일"
         },
         {
+          "tag": "button",
+          "line": 12,
+          "attributes": {
+            "type": "button",
+            "id": "bundleExport"
+          },
+          "text": "묶음 파일 내려받기",
+          "options": [],
+          "label": "묶음 파일 내려받기"
+        },
+        {
+          "tag": "button",
+          "line": 12,
+          "attributes": {
+            "type": "button",
+            "id": "bundleImport"
+          },
+          "text": "묶음 파일 가져오기",
+          "options": [],
+          "label": "묶음 파일 가져오기"
+        },
+        {
+          "tag": "input",
+          "line": 12,
+          "attributes": {
+            "type": "file",
+            "id": "bundleFile",
+            "accept": "application/json,.json",
+            "aria-label": "설정 묶음 파일"
+          },
+          "text": "",
+          "options": [],
+          "label": "설정 묶음 파일"
+        },
+        {
           "tag": "dialog",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "connectionsDialog",
             "aria-labelledby": "connectionsHeading"
@@ -2621,7 +2656,7 @@
         },
         {
           "tag": "input",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "file",
             "type": "file",
@@ -2633,7 +2668,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "closeConnections",
             "aria-label": "데이터 연결 닫기"
@@ -2644,7 +2679,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "type": "submit"
           },
@@ -2654,7 +2689,7 @@
         },
         {
           "tag": "dialog",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "dataLookupDialog",
             "aria-labelledby": "lookupHeading"
@@ -2665,7 +2700,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "closeDataLookup",
             "aria-label": "데이터 조회 닫기"
@@ -2676,7 +2711,7 @@
         },
         {
           "tag": "input",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "dataLookupSearch",
             "placeholder": "데이터 이름·시트·대시보드 검색",
@@ -2688,7 +2723,7 @@
         },
         {
           "tag": "dialog",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "deleteDataDialog",
             "aria-labelledby": "deleteDataTitle"
@@ -2699,7 +2734,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "cancelDataDelete"
           },
@@ -2709,7 +2744,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "keepDataDashboards"
           },
@@ -2719,7 +2754,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "confirmDataDelete"
           },
@@ -2729,7 +2764,7 @@
         },
         {
           "tag": "dialog",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "studioDialog",
             "aria-labelledby": "studioTitle"
@@ -2740,7 +2775,7 @@
         },
         {
           "tag": "input",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "chartEditName",
             "maxlength": "100",
@@ -2752,7 +2787,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "closeStudio",
             "aria-label": "차트 스튜디오 닫기"
@@ -2763,7 +2798,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "applySelected"
           },
@@ -2773,7 +2808,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "pin"
           },
@@ -2783,7 +2818,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "image"
           },
@@ -2793,7 +2828,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "dimension"
           },
@@ -2803,7 +2838,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "measure"
           },
@@ -2813,7 +2848,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "aggregate"
           },
@@ -2844,7 +2879,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "metricSelect",
             "aria-label": "업무 지표"
@@ -2855,7 +2890,7 @@
         },
         {
           "tag": "button",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "saveMetric",
             "type": "button"
@@ -2866,7 +2901,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "sort"
           },
@@ -2889,7 +2924,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "dateGrain"
           },
@@ -2899,7 +2934,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "extraMeasures",
             "multiple": "true"
@@ -2910,7 +2945,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "splitBy"
           },
@@ -2920,7 +2955,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "drillDimension0"
           },
@@ -2930,7 +2965,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "drillDimension1"
           },
@@ -2940,7 +2975,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "drillDimension2"
           },
@@ -2950,7 +2985,7 @@
         },
         {
           "tag": "select",
-          "line": 13,
+          "line": 14,
           "attributes": {
             "id": "drillDimension3"
           },
@@ -2960,7 +2995,7 @@
         },
         {
           "tag": "dialog",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "kpiEditDialog",
             "aria-labelledby": "kpiEditTitle"
@@ -2971,7 +3006,7 @@
         },
         {
           "tag": "input",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "kpiEditName",
             "maxlength": "100",
@@ -2983,7 +3018,7 @@
         },
         {
           "tag": "select",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "kpiEditMetric"
           },
@@ -3010,7 +3045,7 @@
         },
         {
           "tag": "select",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "kpiEditMeasure"
           },
@@ -3020,7 +3055,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "button",
             "id": "cancelKpiEdit"
@@ -3031,7 +3066,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "submit",
             "id": "kpiSubmit"
@@ -3042,7 +3077,7 @@
         },
         {
           "tag": "dialog",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "metricDialog",
             "aria-labelledby": "metricDialogTitle"
@@ -3053,7 +3088,7 @@
         },
         {
           "tag": "input",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "metricName",
             "required": "true",
@@ -3066,7 +3101,7 @@
         },
         {
           "tag": "textarea",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "metricDescription",
             "maxlength": "240",
@@ -3079,7 +3114,7 @@
         },
         {
           "tag": "select",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "metricMeasure"
           },
@@ -3089,7 +3124,7 @@
         },
         {
           "tag": "select",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "metricAggregate"
           },
@@ -3120,7 +3155,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "button",
             "id": "cancelMetric"
@@ -3131,7 +3166,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "submit"
           },
@@ -3141,7 +3176,7 @@
         },
         {
           "tag": "dialog",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "relinkDashboardDialog"
           },
@@ -3151,7 +3186,7 @@
         },
         {
           "tag": "select",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "relinkDashboardSource",
             "required": "true"
@@ -3162,7 +3197,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "cancelRelinkDashboard",
             "type": "button"
@@ -3173,7 +3208,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "submit"
           },
@@ -3183,7 +3218,7 @@
         },
         {
           "tag": "dialog",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "createSourceLookupDialog",
             "aria-labelledby": "createSourceLookupTitle"
@@ -3194,7 +3229,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "closeCreateSourceLookup",
             "type": "button",
@@ -3206,7 +3241,7 @@
         },
         {
           "tag": "input",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "createSourceSearch",
             "aria-label": "연결 데이터 검색",
@@ -3218,7 +3253,7 @@
         },
         {
           "tag": "dialog",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "createDashboardDialog"
           },
@@ -3228,7 +3263,7 @@
         },
         {
           "tag": "input",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "newDashboardName",
             "required": "true",
@@ -3241,7 +3276,7 @@
         },
         {
           "tag": "input",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "newDashboardSource",
             "type": "hidden"
@@ -3252,7 +3287,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "lookupNewDashboardSource",
             "type": "button",
@@ -3264,7 +3299,7 @@
         },
         {
           "tag": "select",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "newDashboardTemplate"
           },
@@ -3287,7 +3322,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "button",
             "id": "cancelCreateDashboard"
@@ -3298,7 +3333,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "submit"
           },
@@ -3308,7 +3343,7 @@
         },
         {
           "tag": "dialog",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "manageDashboardDialog"
           },
@@ -3318,7 +3353,7 @@
         },
         {
           "tag": "input",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "renameDashboardName",
             "required": "true",
@@ -3330,7 +3365,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "cancelManageDashboard",
             "type": "button"
@@ -3341,7 +3376,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "commitManageDashboard",
             "type": "submit"
@@ -3352,7 +3387,7 @@
         },
         {
           "tag": "dialog",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "dashboardDialog"
           },
@@ -3362,7 +3397,7 @@
         },
         {
           "tag": "input",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "dashboardTitleInput",
             "maxlength": "60",
@@ -3375,7 +3410,7 @@
         },
         {
           "tag": "textarea",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "dashboardDescriptionInput",
             "maxlength": "240",
@@ -3388,7 +3423,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "button",
             "id": "cancelDashboardSave"
@@ -3399,7 +3434,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "submit",
             "id": "copyDashboard"
@@ -3410,7 +3445,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "type": "submit",
             "id": "updateDashboard"
@@ -3421,7 +3456,7 @@
         },
         {
           "tag": "dialog",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "deleteDashboardDialog"
           },
@@ -3431,7 +3466,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "cancelDashboardDelete"
           },
@@ -3441,7 +3476,7 @@
         },
         {
           "tag": "button",
-          "line": 15,
+          "line": 16,
           "attributes": {
             "id": "confirmDashboardDelete"
           },
@@ -4389,6 +4424,25 @@
       "dynamicLabels": []
     },
     {
+      "source": "apps/insight/config-bundle-admin.js",
+      "functions": [
+        "bundleBlock",
+        "bundleCall",
+        "bundleDiffTable",
+        "bundleNote",
+        "bundleStatus",
+        "exportConfigBundle",
+        "importConfigBundle",
+        "loadConfigBundle",
+        "renderBundleDraft",
+        "renderBundleExport",
+        "renderBundleHistory",
+        "renderBundleRequest",
+        "renderConfigBundle"
+      ],
+      "dynamicLabels": []
+    },
+    {
       "source": "apps/insight/dashboard-library.js",
       "functions": [
         "commitDashboardMetadata",
@@ -4626,6 +4680,23 @@
         "dashboardCompatibilityForView",
         "rememberViewState",
         "restoreViewState"
+      ],
+      "dynamicLabels": []
+    },
+    {
+      "source": "apps/insight/org-boards.js",
+      "functions": [
+        "bindOrgBoards",
+        "installOrgBoard",
+        "loadOrgBoards",
+        "orgBinding",
+        "orgBoardMessage",
+        "orgBoardState",
+        "orgDigest",
+        "orgMetric",
+        "orgRemap",
+        "renderOrgBoards",
+        "validateOrgBoards"
       ],
       "dynamicLabels": []
     },
@@ -5365,6 +5436,18 @@
       "dynamicLabels": []
     },
     {
+      "source": "config-bundle.js",
+      "functions": [
+        "build",
+        "diff",
+        "fileName",
+        "leaves",
+        "portableBoards",
+        "verify"
+      ],
+      "dynamicLabels": []
+    },
+    {
       "source": "content-cloud.js",
       "functions": [
         "call",
@@ -5437,8 +5520,8 @@
     {
       "source": "metadata-cloud.js",
       "functions": [
+        "call",
         "create",
-        "request",
         "translate"
       ],
       "dynamicLabels": []

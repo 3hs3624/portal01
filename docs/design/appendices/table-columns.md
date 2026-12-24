@@ -1,6 +1,6 @@
 # 테이블 컬럼 상세 부록
 
-소스 정의 테이블 45개. SQL에서 재생성한 물리 정의이며 운영 DB 실측 결과가 아닙니다.
+소스 정의 테이블 48개. SQL에서 재생성한 물리 정의이며 운영 DB 실측 결과가 아닙니다.
 
 NULL 표시는 PK의 암묵 NOT NULL을 반영합니다. UNIQUE/FK/CHECK/DEFAULT/IDENTITY는 원문 정의를 함께 제공합니다. `auth.users` 및 Supabase Storage 내부 테이블은 외부 관리 객체이며 별도 재생성하지 않습니다.
 
@@ -1177,5 +1177,106 @@ create table if not exists portal_metadata.policies(
  app_id text primary key check(app_id in('insight','projects')),
  required_approvals int not null default 1 check(required_approvals between 1 and 5),
  updated_by uuid not null,updated_at timestamptz not null default now()
+);
+```
+
+## TB-046 portal_metadata.bundle_requests
+
+설정 묶음 적용·되돌리기 요청과 적용 전 설정
+근거: [portal-config-bundle.sql:12](../../../portal-config-bundle.sql#L12). PK: `id`.
+
+| 컬럼 | 물리 타입 | NULL 허용 | 의미 | 원문 제약·기본값 |
+|---|---|---|---|---|
+| id | uuid | 아니오 | 행 UUID 식별자 | id uuid primary key default gen_random_uuid() |
+| kind | text | 아니오 | kind 도메인 값; 해당 원형 객체 계약 참조 | kind text not null check(kind in('release','rollback')) |
+| status | text | 아니오 | 작업 상태(코드 정의서 참조) | status text not null default 'review' check(status in('review','applied','rejected','withdrawn')) |
+| origin | text | 아니오 | origin 도메인 값; 해당 원형 객체 계약 참조 | origin text not null default '' check(length(origin)<=200) |
+| bundle_created_at | text | 아니오 | bundle_created_at 도메인 값; 해당 원형 객체 계약 참조 | bundle_created_at text not null default '' check(length(bundle_created_at)<=40) |
+| checksum | text | 예 | checksum 도메인 값; 해당 원형 객체 계약 참조 | checksum text check(checksum ~ '^sha256:[0-9a-f]{64}$') |
+| sections | jsonb | 아니오 | sections 도메인 값; 해당 원형 객체 계약 참조 | sections jsonb not null |
+| base_digest | text | 아니오 | base_digest 도메인 값; 해당 원형 객체 계약 참조 | base_digest text not null |
+| before | jsonb | 예 | before 도메인 값; 해당 원형 객체 계약 참조 | before jsonb |
+| reason | text | 아니오 | reason 도메인 값; 해당 원형 객체 계약 참조 | reason text not null check(length(btrim(reason)) between 1 and 240) |
+| required_approvals | int | 아니오 | required_approvals 도메인 값; 해당 원형 객체 계약 참조 | required_approvals int not null check(required_approvals between 1 and 5) |
+| target_request | uuid | 예 | target_request 도메인 값; 해당 원형 객체 계약 참조 | target_request uuid references portal_metadata.bundle_requests(id) |
+| requested_by | uuid | 아니오 | requested_by 도메인 값; 해당 원형 객체 계약 참조 | requested_by uuid not null |
+| requested_at | timestamptz | 아니오 | requested_at 도메인 값; 해당 원형 객체 계약 참조 | requested_at timestamptz not null default now() |
+| decided_by | uuid | 예 | decided_by 도메인 값; 해당 원형 객체 계약 참조 | decided_by uuid |
+| decided_at | timestamptz | 예 | decided_at 도메인 값; 해당 원형 객체 계약 참조 | decided_at timestamptz |
+| decision_note | text | 아니오 | decision_note 도메인 값; 해당 원형 객체 계약 참조 | decision_note text not null default '' check(length(decision_note)<=240) |
+
+관계·테이블 제약:
+- `check(status not in('applied','rejected') or decided_by is not null and decided_by<>requested_by)`
+- `check(status='review' or decided_at is not null)`
+- `check(status<>'applied' or before is not null)`
+
+```sql
+create table if not exists portal_metadata.bundle_requests(
+ id uuid primary key default gen_random_uuid(),
+ kind text not null check(kind in('release','rollback')),
+ status text not null default 'review' check(status in('review','applied','rejected','withdrawn')),
+ origin text not null default '' check(length(origin)<=200),
+ bundle_created_at text not null default '' check(length(bundle_created_at)<=40),
+ checksum text check(checksum ~ '^sha256:[0-9a-f]{64}$'),
+ sections jsonb not null,base_digest text not null,before jsonb,
+ reason text not null check(length(btrim(reason)) between 1 and 240),
+ required_approvals int not null check(required_approvals between 1 and 5),
+ target_request uuid references portal_metadata.bundle_requests(id),
+ requested_by uuid not null,requested_at timestamptz not null default now(),
+ decided_by uuid,decided_at timestamptz,decision_note text not null default '' check(length(decision_note)<=240),
+ check(status not in('applied','rejected') or decided_by is not null and decided_by<>requested_by),
+ check(status='review' or decided_at is not null),
+ check(status<>'applied' or before is not null)
+);
+```
+
+명시 인덱스:
+```sql
+create unique index if not exists bundle_one_open_request on portal_metadata.bundle_requests(status) where status='review';
+```
+
+## TB-047 portal_metadata.bundle_approvals
+
+설정 묶음 요청별 승인
+근거: [portal-config-bundle.sql:30](../../../portal-config-bundle.sql#L30). PK: `request_id, approver`.
+
+| 컬럼 | 물리 타입 | NULL 허용 | 의미 | 원문 제약·기본값 |
+|---|---|---|---|---|
+| request_id | uuid | 아니오 | request_id 도메인 값; 해당 원형 객체 계약 참조 | request_id uuid not null references portal_metadata.bundle_requests(id) |
+| approver | uuid | 아니오 | approver 도메인 값; 해당 원형 객체 계약 참조 | approver uuid not null |
+| note | text | 아니오 | note 도메인 값; 해당 원형 객체 계약 참조 | note text not null default '' check(length(note)<=240) |
+| approved_at | timestamptz | 아니오 | approved_at 도메인 값; 해당 원형 객체 계약 참조 | approved_at timestamptz not null default now() |
+
+관계·테이블 제약:
+- `primary key(request_id,approver)`
+
+```sql
+create table if not exists portal_metadata.bundle_approvals(
+ request_id uuid not null references portal_metadata.bundle_requests(id),approver uuid not null,
+ note text not null default '' check(length(note)<=240),approved_at timestamptz not null default now(),
+ primary key(request_id,approver)
+);
+```
+
+## TB-048 portal_metadata.board_library
+
+조직에 배포한 대시보드·지표 구성(데이터 행 없음)
+근거: [portal-config-bundle.sql:36](../../../portal-config-bundle.sql#L36). PK: `singleton`.
+
+| 컬럼 | 물리 타입 | NULL 허용 | 의미 | 원문 제약·기본값 |
+|---|---|---|---|---|
+| singleton | boolean | 아니오 | singleton 도메인 값; 해당 원형 객체 계약 참조 | singleton boolean primary key default true check(singleton) |
+| boards | jsonb | 아니오 | boards 도메인 값; 해당 원형 객체 계약 참조 | boards jsonb not null |
+| request_id | uuid | 아니오 | request_id 도메인 값; 해당 원형 객체 계약 참조 | request_id uuid not null references portal_metadata.bundle_requests(id) |
+| applied_by | uuid | 아니오 | applied_by 도메인 값; 해당 원형 객체 계약 참조 | applied_by uuid not null |
+| applied_at | timestamptz | 아니오 | applied_at 도메인 값; 해당 원형 객체 계약 참조 | applied_at timestamptz not null default now() |
+
+관계·테이블 제약:
+
+```sql
+create table if not exists portal_metadata.board_library(
+ singleton boolean primary key default true check(singleton),
+ boards jsonb not null,request_id uuid not null references portal_metadata.bundle_requests(id),
+ applied_by uuid not null,applied_at timestamptz not null default now()
 );
 ```

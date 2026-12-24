@@ -22,7 +22,7 @@ def changed_defaults():
  for v in vals:
   if v['code']=='보류':v['active']=False
  vals.append({'code':'재착수','tone':'warn','order':7,'active':True})
- d['policies']['delayGapPoints']['value']=5
+ d['policies']['delayGapPoints']['value']=5;d['policies']['wbsWarnGapPoints']['value']=3;d['policies']['wbsDangerGapPoints']['value']=7
  return 'window.PortalMetadataDefaults='+json.dumps(data,ensure_ascii=False)+';'
 
 
@@ -82,6 +82,10 @@ def run(base):
   form=options(fr)['form'];assert form[-1]=='보류' and fr.evaluate("document.querySelector('#p-pstat').value")=='보류',form
   fr.evaluate("()=>[...document.querySelectorAll('#list tbody tr')].find(r=>r.textContent.includes('갭4')).querySelector('[data-edit]').click()")
   assert '보류' not in options(fr)['form']
+  # A new project starts with the package's WBS warning points; the restored projects above are not rewritten.
+  f=fr.page.frame_locator('iframe');f.locator('#pm-cancel').click();f.locator('#btn-new').click();f.locator('#p-name').fill('새 경보 기준');f.locator('#p-client').fill('고객사');f.locator('#p-start').fill('2026-11-01');f.locator('#p-end').fill('2026-12-31')
+  with c.expect_page() as event:f.locator('#pm-ok').click()
+  w=event.value;w.locator('[data-view=excel]').wait_for(timeout=15000);got=[w.locator('#st-warn').input_value(),w.locator('#st-danger').input_value()];assert got==['3','7'],got
   assert not errors,errors;c.close();browser.close()
   print('PASS M4 changed package retires a code, adds a code and lowers the delay gap without code changes',flush=True)
 

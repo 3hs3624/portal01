@@ -245,7 +245,7 @@
 
 ## apps/insight/index.html
 
-컨트롤 수: 93
+컨트롤 수: 96
 
 | 종류 | ID/이름 | 표시·접근성 이름 | 속성·선택지 |
 |---|---|---|---|
@@ -272,6 +272,9 @@
 | button | exportBoard | 대시보드 전체 저장 ↓ |  |
 | select | interactionMode | interactionMode | ; 사용 안 함 [none] / 교차 필터 [cross] / 드릴다운 [drill] |
 | input | metadataFile | 메타데이터 패키지 파일 | type=file, accept=application/json,.json |
+| button | bundleExport | 묶음 파일 내려받기 | type=button |
+| button | bundleImport | 묶음 파일 가져오기 | type=button |
+| input | bundleFile | 설정 묶음 파일 | type=file, accept=application/json,.json |
 | dialog | connectionsDialog | connectionsDialog | aria-labelledby=connectionsHeading |
 | input | file | file | type=file, accept=.xlsx,.xlsm,.csv,.tsv,.xls |
 | button | closeConnections | 데이터 연결 닫기 |  |
@@ -488,6 +491,7 @@
 | apps/insight/app.js | actionIcon, analysisCardConfig, analysisTable, api, applyAnalysisFilters, applySlicerRows, bindAnalysisClick, cardFiltered, changeSheet, connection, currentConfig, dateBucket, demo, download, draw, field, filterComparable, filtered, grouped, init, isDate, listActionButton, multiSeriesData, multiSeriesOption, notify, numeric, optionFor, profile, recommendations, refreshControls, renderAll, renderBoard, renderChart, resetAnalysisView, safeAnalysisConfig, safeCardFilters, safeSlicers, selectOptions, setData, showPage, tableChartOption, upload | 해당 소스의 생성 로직 참조 |
 | apps/insight/board-studio.js | applyStudioSelection, canvasText, exportDashboard, initBoardStudio, initKpiEditor, kpiContent, kpiEditDraft, loadExportImage, makeBoardCanvas, openCardStudio, openKpiCreator, openKpiEditor, renderKpiEditPreview, withDefaultKpis | 해당 소스의 생성 로직 참조 |
 | apps/insight/card-filters.js | cardFilterRules, changeSlicer, initCardAndSlicerFilters, previewCardFilters, renderCardFilterEditor, renderDashboardSlicers, setCardFilterRules | 해당 소스의 생성 로직 참조 |
+| apps/insight/config-bundle-admin.js | bundleBlock, bundleCall, bundleDiffTable, bundleNote, bundleStatus, exportConfigBundle, importConfigBundle, loadConfigBundle, renderBundleDraft, renderBundleExport, renderBundleHistory, renderBundleRequest, renderConfigBundle | 해당 소스의 생성 로직 참조 |
 | apps/insight/dashboard-library.js | commitDashboardMetadata, creationSourceEntry, dashboardLibraryEntries, filteredDashboardLibrary, initCreateSourceLookup, initDashboardLibrary, initRelinkDashboard, openCreateDashboard, openDashboardManagement, openLibraryDashboard, openRelinkDashboard, renderCreateSourceLookup, renderDashboardList | 해당 소스의 생성 로직 참조 |
 | apps/insight/dashboards.js | applyPreset, applySavedDashboard, applyTileStyles, bindTileGesture, boardHistorySnapshot, buildPreset, createDashboardRecord, dashboardCompatibility, dashboardSnapshot, ensureBoardPositions, initBoardUndo, initDashboardEditor, initDashboards, openChartSourceRows, openDashboardSave, overlaps, previewTilePosition, proposeTilePositions, readDashboards, render, renderDashboardBoard, renderTemplatePicker, resetBoardHistory, safeConfig, saveDashboard, selectDashboardTemplate, setDashboardEditing, settlePositions, shouldUndoBoardEvent, snapshotSignature, syncEditMode, trackBoardHistory, undoBoardEdit, updateDashboardUI, updateUndoButton, validPosition, writeDashboards | 해당 소스의 생성 로직 참조 |
 | apps/insight/data-catalog.js | cacheDatabase, catalogEntries, clearSelectedData, dashboardsForSelectedData, findDataRecord, findLinkedDashboard, initDataManagement, linkedDashboardNames, loadDetachedSnapshots, openDataDetail, openDeleteData, registerConnectedData, removeConnectedData, renderConnectedDataPicker, renderDataCatalog, renderDataLookup, retainedEntries, saveDetachedSnapshot, savedForSource, selectConnectedData, sourceMatches, trackDataDashboard | 해당 소스의 생성 로직 참조 |
@@ -500,6 +504,7 @@
 | apps/insight/metadata-engine.js | buildTemplate, card, cards, column, context, define, interpolate, recommend, template, test, validate, value, variable | 해당 소스의 생성 로직 참조 |
 | apps/insight/metrics.js | activeMetricId, applyMetricToCard, deleteMetricDefinition, initMetrics, metricColumnType, metricFormula, metricUsage, metricsForCurrent, openMetricDialog, propagateMetric, readMetrics, renderMetricList, renderMetricPicker, safeMetric, saveMetricDefinition, selectMetric, submitMetricDialog, withMetricSchema, writeMetrics | 해당 소스의 생성 로직 참조 |
 | apps/insight/navigation-state.js | captureViewState, dashboardCompatibilityForView, rememberViewState, restoreViewState | 해당 소스의 생성 로직 참조 |
+| apps/insight/org-boards.js | bindOrgBoards, installOrgBoard, loadOrgBoards, orgBinding, orgBoardMessage, orgBoardState, orgDigest, orgMetric, orgRemap, renderOrgBoards, validateOrgBoards | 해당 소스의 생성 로직 참조 |
 | apps/insight/storage-worker.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | apps/insight/table-model.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | apps/insight/workspace-storage.js | activeStorage, captureWorkspace, hydrateStorageSource, initWorkspaceStorage, loadWorkspaceNow, renderStorageList, replaceDetachedStorage, restoreWorkspaceBundle, saveWorkspaceInWorker, saveWorkspaceNow, storageAPI, storageAction, storageChanged, storageSourceRecord, storageStatus, validateWorkspaceBundle | 해당 소스의 생성 로직 참조 |
@@ -540,6 +545,7 @@
 | bridge.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | cloud-files.js | bytes, capture, clean, directory, encode, fileHandle, hydrate, join, persist, validate, walk | 해당 소스의 생성 로직 참조 |
 | cloud-ui.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
+| config-bundle.js | build, diff, fileName, leaves, portableBoards, verify | 해당 소스의 생성 로직 참조 |
 | content-cloud.js | call, create, failure, user, validate | 해당 소스의 생성 로직 참조 |
 | excel.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | folder-storage.js | directory, read, record, writeFile | 해당 소스의 생성 로직 참조 |
@@ -547,7 +553,7 @@
 | item-sharing.js | decorate, load, members, message, openItem, openLocal, refresh, share, stamp, users, versions | 해당 소스의 생성 로직 참조 |
 | login.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | manual.js | go, open, results, shell, showArticle | 해당 소스의 생성 로직 참조 |
-| metadata-cloud.js | create, request, translate | 해당 소스의 생성 로직 참조 |
+| metadata-cloud.js | call, create, translate | 해당 소스의 생성 로직 참조 |
 | metadata-defaults.js | IIFE/객체/콜백 참조 | 해당 소스의 생성 로직 참조 |
 | metadata-registry.js | active, checksum, cloud, decide, discardDraft, exportPackage, importDraft, latest, notice, orgEntry, read, readOrg, record, registerValidator, release, requestChange, reset, rollback, state, submitReview, summarize, sync, validate, write | 해당 소스의 생성 로직 참조 |
 | pages-guard.js | detailHost | 해당 소스의 생성 로직 참조 |
@@ -565,4 +571,4 @@
 | apps/projects/index.html (inline) | applyTheme, checkStore, closeForm, deleteProject, download, fileExists, fillWindow, filtered, getTemplate, init, legacyBackup, listMetas, load, loadExcel, metaFor, newId, noticeHTML, openDashboard, openForm, openImport, openWindow, portalActivateCloudStore, readForm, readJSON, readProject, render, renderAll, renderImport, renderPstatOptions, renderStoreBox, rootOf, runImport, showBlocked, snapDir, snapFile, status, storeErr, submitForm, winFeatures, writeFile, writeMeta, writeProject | 해당 소스의 생성 로직 참조 |
 | apps/projects/index.html#dash-tpl (inline) | addLoaded, agg, applyCellEdit, applySaved, applyStaged, applyTheme, bindCal, bindCompare, bindGantt, bindGuide, bindProj, bindStatic, bindVersions, bindWBS, boot, buildDocument, buildImport, buildWorkbook, changed, closeConflict, closeLoad, closeSamplePop, closeSave, commitExt, compareSources, compute, confirmHTML, conflictForce, conflictReload, cv, diffStates, diffTable, doDelete, doSave, downloadHTML, downloadJSON, exitExt, exitPreview, exportXlsx, findNode, findTask, flatTasks, gapState, gotoTask, hostInfo, hostNotify, keepFocus, leafCalc, leavesOf, listSnapFolder, loadExcel, loadFolderList, loadPicked, lockBasic, makeCal, move, normalize, offerFile, openConflict, openLoad, openSamplePop, openSave, parentArr, parseWorkbook, preservedBytes, readFile, readSnapFile, recompute, regroup, renderAll, renderBanner, renderCal, renderCompare, renderDashboard, renderDiff, renderGantt, renderImport, renderLoad, renderLoc, renderPreview, renderProj, renderSample, renderSaveTargets, renderSavebox, renderStoreChip, renderVersions, renderWBS, restoreVersion, rollup, rowHTML, safeJSON, savedTask, scrollToBase, setDepth, setSub, setView, snapFileName, storeInfo, storeSave, storeSnapList, summarize, syncBasicFromHost, taskPanelHTML, tipHTML, toDateStr, toPct, toPkg, toast, visibleRows | 해당 소스의 생성 로직 참조 |
 
-정적 컨트롤 합계: 306 / 블록 명령: 102 / 모듈: 83
+정적 컨트롤 합계: 309 / 블록 명령: 102 / 모듈: 86

@@ -320,7 +320,7 @@ KPI rows는 필터 후 행 수, fields는 열 수, sum/avg는 선택 measure 숫
 
 ## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
 
-2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·77개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 9개 suite·82개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
 
 화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.
 
@@ -350,3 +350,11 @@ KPI rows는 필터 후 행 수, fields는 열 수, sum/avg는 선택 measure 숫
 | 서버 복원 | 백업 폴더·대상 주소 재입력 | 표 내용·행 수·첨부가 백업과 동일 | 사용 중인 서버 거부, 행 수 불일치 시 전체 취소, 첨부만 재시도 가능 |
 
 상세 규칙은 [공통 설계](common.md)의 같은 제목 절을 따릅니다.
+
+### FN-C23 설정 묶음 내보내기·비교·승인 적용 (2026-12-24)
+
+- 입력: 내보내기(설정 종류, 대시보드 선택), 요청(`kind` release/rollback, `sections`, `checksum`, `origin`, `createdAt`, 사유 또는 되돌릴 요청 ID), 결정(요청 ID, 의견).
+- 처리: `public.portal_config_bundle(p_action, p_args)`(invoker) → 비공개 `portal_metadata.bundle_action`(security definer). 동작 `library`·`state`·`get`·`submit`·`withdraw`·`approve`·`reject`. 제출 때 형식을 검사하고 대상 설정의 지문(`base_digest`)과 필요 승인 수를 고정합니다. 마지막 승인에서 지문을 다시 비교하고 업무 규칙, 역할, 필요 승인 수, 배포 대시보드를 한 트랜잭션에서 적용합니다.
+- 출력: 현재 설정, 열린 요청, 이력, 내 권한. 오류는 42501(권한·본인 승인·자기에게 없는 권한), 22023(형식·사유·승인 수), PT409(열린 요청·이미 결정·설정 변경됨·적용 예약 있음).
+- 배포 대시보드 가져오기는 서버 자료를 바꾸지 않고 사용자 작업공간에만 저장합니다. 지표 저장 뒤 대시보드 저장이 실패하면 지표를 되돌립니다.
+- 상세는 [공통 설계](common.md#설정-묶음-개발계-설정을-운영계로-배포-2026-12-24)를 따릅니다.

@@ -353,7 +353,23 @@ with expected as (
 ["함수","portal_metadata.apply_request(p_id uuid, p_actor uuid, p_trigger text)","027924f5cfd04801863756e3cfac8e10 invoker","13-metadata-change-control"],
 ["함수","portal_metadata.display_name(p uuid)","e5573c7faf7f86dcfa5fb3243dd39650 invoker","13-metadata-change-control"],
 ["함수","portal_metadata.guard_records()","993542234337b6e8d5ff458509547e19 invoker","13-metadata-change-control"],
-["함수","portal_metadata.request_json(r portal_metadata.change_requests, uid uuid, with_package boolean)","cbf8c423c493b6dcd06b0e553f6b6050 invoker","13-metadata-change-control"]
+["함수","portal_metadata.request_json(r portal_metadata.change_requests, uid uuid, with_package boolean)","cbf8c423c493b6dcd06b0e553f6b6050 invoker","13-metadata-change-control"],
+["권한","authenticated execute portal_metadata.bundle_action(p_action text, p_args jsonb)","","14-config-bundle"],
+["권한","authenticated execute public.portal_config_bundle(p_action text, p_args jsonb)","","14-config-bundle"],
+["테이블","portal_metadata.board_library","applied_at timestamp with time zone, applied_by uuid, boards jsonb, request_id uuid, singleton boolean +RLS","14-config-bundle"],
+["테이블","portal_metadata.bundle_approvals","approved_at timestamp with time zone, approver uuid, note text, request_id uuid +RLS","14-config-bundle"],
+["테이블","portal_metadata.bundle_requests","base_digest text, before jsonb, bundle_created_at text, checksum text, decided_at timestamp with time zone, decided_by uuid, decision_note text, id uuid, kind text, origin text, reason text, requested_at timestamp with time zone, requested_by uuid, required_approvals integer, sections jsonb, status text, target_request uuid +RLS","14-config-bundle"],
+["트리거","portal_metadata.bundle_approvals / bundle_approvals_guard","O","14-config-bundle"],
+["트리거","portal_metadata.bundle_requests / bundle_requests_guard","O","14-config-bundle"],
+["함수","portal_metadata.bundle_action(p_action text, p_args jsonb)","6eb4def4eff5a354428b3f40badf3ec2 definer","14-config-bundle"],
+["함수","portal_metadata.bundle_apply(p_id uuid, uid uuid)","a8a3ea2b8525d0812f9b666d7a3daaf3 invoker","14-config-bundle"],
+["함수","portal_metadata.bundle_current(p_scope jsonb)","0808d935751d5f586aac885a082404de invoker","14-config-bundle"],
+["함수","portal_metadata.bundle_digest(p jsonb)","66d99037b3b8fe133cd9aefc635a6f44 invoker","14-config-bundle"],
+["함수","portal_metadata.bundle_json(r portal_metadata.bundle_requests, uid uuid, with_content boolean)","c5145e95e70fc4fa88ed9123f8a60e1c invoker","14-config-bundle"],
+["함수","portal_metadata.bundle_record(r portal_metadata.bundle_requests, p_action text, uid uuid, p_details jsonb)","7c544bde27972118054bceca8b72a4ef invoker","14-config-bundle"],
+["함수","portal_metadata.bundle_validate(p jsonb)","a3205036569fa51a2c47402506d69e0e invoker","14-config-bundle"],
+["함수","portal_metadata.guard_bundles()","41ca15eeb4f934ae1bd89809a1a13e1e invoker","14-config-bundle"],
+["함수","public.portal_config_bundle(p_action text, p_args jsonb)","620cc2adda7b033bee2ca20a1695ea52 invoker","14-config-bundle"]
 ]$expected$::jsonb) x
 ), actual as (
  with scope as (

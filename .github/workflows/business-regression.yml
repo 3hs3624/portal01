@@ -36,6 +36,9 @@ jobs:
           python -m pip install -r ci/requirements.txt
           python -m playwright install --with-deps chromium
           python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print('CHROMIUM_BIN='+p.chromium.executable_path); p.stop()" >> "$GITHUB_ENV"
+      - name: Install SQL engine for the settings bundle browser test
+        if: matrix.suite == 'browser-editor'
+        run: npm ci --prefix ci --no-audit --no-fund
       - name: Download container images
         if: matrix.suite == 'docker'
         run: |

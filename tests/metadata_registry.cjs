@@ -22,11 +22,11 @@ const cloud0=require('../metadata-cloud.js');
  const badTpl=JSON.parse(M.exportPackage('insight'));delete badTpl.checksum;badTpl.definitions.templates[0].layout='wide';await assert.rejects(M.importDraft('insight',badTpl),/레이아웃/);
  const noBasic=JSON.parse(M.exportPackage('insight'));delete noBasic.checksum;noBasic.definitions.templates[0].id='basic9';await assert.rejects(M.importDraft('insight',noBasic),/basic1/);
  // Lifecycle.
- const p=pkg();p.packageVersion='1.1.0';p.definitions.policies.delayGapPoints.value=5;p.definitions.codeSets.projectStatus.values.push({code:'재착수',tone:'warn',order:7,active:true});
+ const p=pkg();p.packageVersion='1.2.0';p.definitions.policies.delayGapPoints.value=5;p.definitions.codeSets.projectStatus.values.push({code:'재착수',tone:'warn',order:7,active:true});
  const {draft,changes}=await M.importDraft('projects',JSON.stringify(p));assert.equal(draft.status,'draft');assert.deepEqual(changes.sort(),['codeSets.projectStatus 변경','policies.delayGapPoints 변경']);
  assert.equal(M.definitions('projects').policies.delayGapPoints.value,10,'a draft does not apply');
  assert.throws(()=>M.release('projects','x'),/검토 요청/);M.submitReview('projects');assert.throws(()=>M.release('projects',' '),/사유/);
- const rel=M.release('projects','지연 기준 강화');assert.equal(M.source('projects'),'override');assert.equal(M.definitions('projects').policies.delayGapPoints.value,5);assert.equal(rel.fromVersion,'1.0.0');assert.equal(rel.toVersion,'1.1.0');assert.equal(M.state('projects').draft,null);
+ const rel=M.release('projects','지연 기준 강화');assert.equal(M.source('projects'),'override');assert.equal(M.definitions('projects').policies.delayGapPoints.value,5);assert.equal(rel.fromVersion,'1.1.0');assert.equal(rel.toVersion,'1.2.0');assert.equal(M.state('projects').draft,null);
  const exported=JSON.parse(M.exportPackage('projects'));assert.equal(exported.checksum,await M.checksum(exported.definitions));assert.equal(exported.status,'released');
  M.reset('projects');assert.equal(M.source('projects'),'default');assert.throws(()=>M.reset('projects'),/이미 기본/);
  M.rollback('projects',rel.changeId);assert.equal(M.definitions('projects').policies.delayGapPoints.value,5);

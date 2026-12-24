@@ -238,6 +238,18 @@ SQLite·ODBC·외부 API·Drive 같은 연결 항목이 화면에 있더라도 �
 
 검증: `tests/metadata_change_control_sql.mjs`(서버 규칙), `tests/metadata_registry.cjs`(요청 옵션·정책 호출), `tests/insight_metadata.py` M7(화면).
 
+### 2026-12-24 추가: 설정 묶음과 조직 배포 대시보드
+
+Insight BI 설정에서 설정 묶음을 내려받고 다른 설치본에서 가져와 비교·승인 요청·승인·되돌리기 요청을 합니다. 승인된 대시보드는 `조직 배포 대시보드`에 나타나고 사용자가 가져와 자기 데이터에 연결합니다. 상세는 [공통 설계](../../design/common.md)와 [Insight BI 설계](../../design/insight-bi.md)의 2026-12-24 절을 따릅니다.
+
+| ID와 시나리오 | Given | When | Then |
+|---|---|---|---|
+| PTL-07-AT14 한 번에 적용 | 네 가지 설정이 든 요청이 있다 | 마지막 승인자가 승인한다 | 모두 적용되거나, 하나라도 거부되면 모두 그대로다 |
+| PTL-07-AT15 요청 뒤 변경 | 요청 뒤 운영계 역할이 바뀌었다 | 승인한다 | PT409로 거부하고 다시 비교해 요청하도록 안내한다 |
+| PTL-07-AT16 데이터 연결 | 배포 대시보드의 열 이름이 내 데이터와 다르다 | 데이터 연결에서 열을 맞춘다 | 지표와 같은 데이터의 다른 배포 대시보드도 함께 연결된다 |
+
+검증: `tests/config_bundle.cjs`, `tests/config_bundle_sql.mjs`, `tests/config_bundle_ui.py`.
+
 ## 근거와 연관 문서
 
 REA는 문서 분류와 형식만 참고합니다. Portal 업무 규칙은 자체 소스와 기존 설계에서 가져옵니다.

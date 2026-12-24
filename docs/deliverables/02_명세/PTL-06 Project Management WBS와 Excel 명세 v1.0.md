@@ -206,6 +206,16 @@ ExcelJS와 `workbook-preserve.js`/fflate를 사용합니다. 테스트는 파일
 
 검증: `tests/projects_metadata.py`.
 
+### 2026-12-24 추가: 새 프로젝트의 WBS 주의·위험 기준
+
+새 프로젝트의 WBS 주의·위험 기준은 조직의 `projects` 메타데이터 패키지(`wbsWarnGapPoints` 기본 5, `wbsDangerGapPoints` 기본 10)에서 시작합니다. 만든 뒤에는 프로젝트별 설정에서 바꿀 수 있고, 패키지를 바꿔도 기존 프로젝트의 값은 유지합니다.
+
+| ID와 시나리오 | Given | When | Then |
+|---|---|---|---|
+| WBS 기준 시작값 | 조직 패키지의 기준이 3·7이다 | 프로젝트를 등록한다 | WBS 대시보드 설정의 주의·위험 기준이 3·7이고 기존 프로젝트는 그대로다 |
+
+검증: `tests/projects_metadata.py`.
+
 ## 근거와 연관 문서
 
 REA는 문서 분류와 형식만 참고합니다. Portal 업무 규칙은 자체 소스와 기존 설계에서 가져옵니다.
