@@ -5509,11 +5509,14 @@
     {
       "source": "manual.js",
       "functions": [
+        "figure",
         "go",
+        "grid",
         "open",
         "results",
         "shell",
-        "showArticle"
+        "showArticle",
+        "zoom"
       ],
       "dynamicLabels": []
     },

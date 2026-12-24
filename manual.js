@@ -4,7 +4,26 @@
  let content=null,pending=null,query='',category='전체',current='',request=0;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const url=id=>'#manual/'+encodeURIComponent(id);
- const corpus=a=>[a.title,a.summary,a.group,...a.sections.flatMap(s=>[s.title,...(s.paragraphs||[]),...(s.steps||[]),...(s.notes||[])])].join(' ').toLocaleLowerCase();
+ const corpus=a=>[a.title,a.summary,a.group,...a.sections.flatMap(s=>[s.title,...(s.paragraphs||[]),...(s.steps||[]),...(s.notes||[]),...(s.table?[...s.table.head,...s.table.rows.flat()]:[]),s.image?.caption||''])].join(' ').toLocaleLowerCase();
+ // Screenshots are fixed local files; anything else in the content file is ignored.
+ const imagePath=src=>/^apps\/manual-assets\/[a-z0-9-]+\.jpg$/.test(src||'')?'/portal01/'+src:'';
+ function figure(image){
+  const path=imagePath(image.src);if(!path)return null;
+  const node=el('figure',undefined,'manual-figure'),open=el('button',undefined,'manual-zoom'),img=el('img');open.type='button';open.setAttribute('aria-label','크게 보기: '+(image.caption||image.alt));
+  img.src=path;img.alt=image.alt||'';img.loading='lazy';img.width=2040;img.height=1275;open.append(img);open.onclick=()=>zoom(path,image);
+  img.onerror=()=>{open.replaceWith(el('p','화면 그림을 불러오지 못했습니다. '+(image.alt||''),'manual-notice'));};
+  node.append(open);if(image.caption)node.append(el('figcaption',image.caption));return node;
+ }
+ function zoom(path,image){
+  const dialog=el('dialog',undefined,'manual-lightbox'),close=el('button','닫기'),img=el('img');close.type='button';dialog.setAttribute('aria-label',image.caption||image.alt||'화면 그림');img.src=path;img.alt=image.alt||'';
+  close.onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog||e.target===img)dialog.close();};dialog.onclose=()=>dialog.remove();dialog.append(close,img);document.body.append(dialog);dialog.showModal();
+ }
+ function grid(table,label){
+  const wrap=el('div',undefined,'manual-table'),node=el('table'),head=el('tr'),body=el('tbody');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',label+' 표');
+  for(const text of table.head){const th=el('th',text);th.scope='col';head.append(th);}
+  for(const row of table.rows){const tr=el('tr');row.forEach((text,i)=>{const cell=el(i?'td':'th',text),target=i&&content.articles.find(a=>a.title===text);if(target){const link=el('a',text,'manual-related');link.href=url(target.id);cell.replaceChildren(link);}if(!i)cell.scope='row';tr.append(cell);});body.append(tr);}
+  const top=el('thead');top.append(head);node.append(top,body);wrap.append(node);return wrap;
+ }
  function go(id){if(location.hash===url(id))showArticle(id,true);else location.hash=url(id);}
  function showArticle(id,focus=false){
   const root=document.querySelector('#manual-view'),article=root.querySelector('#manual-article'),toc=root.querySelector('#manual-toc');
@@ -15,7 +34,9 @@
   selected.sections.forEach((section,i)=>{
    const block=el('section'),heading=el('h2',section.title);heading.id='manual-section-'+i;block.append(heading);
    for(const p of section.paragraphs||[])block.append(el('p',p));
+   if(section.image){const shot=figure(section.image);if(shot)block.append(shot);}
    if(section.steps?.length){const list=el('ol');for(const p of section.steps)list.append(el('li',p));block.append(list);}
+   if(section.table)block.append(grid(section.table,section.title));
    for(const p of section.notes||[])block.append(el('p',p,'manual-notice'));
    article.append(block);const button=el('button',section.title);button.type='button';button.onclick=()=>{heading.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});heading.tabIndex=-1;heading.focus({preventScroll:true});};toc.append(button);
   });
@@ -23,6 +44,9 @@
   copy.onclick=async()=>{try{const target=new URL(location.href);target.hash=url(selected.id);await navigator.clipboard.writeText(target.href);status.textContent='링크를 복사했습니다.';}catch{status.textContent='복사하지 못했습니다. 주소창의 링크를 복사해 주세요.';}};
   footer.append(copy,status);article.append(footer);
   if(selected.related?.length){article.append(el('h2','관련 문서'));for(const id of selected.related){const a=content.articles.find(x=>x.id===id);if(a){const link=el('a',a.title,'manual-related');link.href=url(id);article.append(link);}}}
+  const at=content.articles.indexOf(selected),pager=el('div',undefined,'manual-pager');pager.setAttribute('role','navigation');pager.setAttribute('aria-label','이전·다음 문서');
+  for(const [step,text] of [[-1,'← 이전 문서'],[1,'다음 문서 →']]){const a=content.articles[at+step];if(!a)continue;const link=el('a');link.href=url(a.id);link.dataset.pager=step<0?'prev':'next';link.append(el('small',text),el('strong',a.title));pager.append(link);}
+  article.append(pager);
   root.querySelectorAll('[data-manual-id]').forEach(a=>{if(a.dataset.manualId===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(focus){article.tabIndex=-1;article.focus({preventScroll:true});root.scrollIntoView({block:'start'});}
  }
@@ -47,7 +71,7 @@
   const root=document.querySelector('#manual-view'),ticket=++request;
   try{
    if(!content){root.replaceChildren(el('p','매뉴얼을 불러오는 중입니다…'));root.setAttribute('aria-busy','true');
-    if(!pending)pending=fetch('/portal01/manual-content.json?v=565aad5122f2').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(data.version!==1||!Array.isArray(data.articles)||!data.articles.length)throw Error();return data;}).catch(e=>{pending=null;throw e;});
+    if(!pending)pending=fetch('/portal01/manual-content.json?v=9efd3de3f5c2').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(data.version!==1||!Array.isArray(data.articles)||!data.articles.length)throw Error();return data;}).catch(e=>{pending=null;throw e;});
     content=await pending;
    }
    if(root.hidden||ticket!==request)return;

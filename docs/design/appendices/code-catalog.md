@@ -138,7 +138,7 @@
 | item-sharing-adapters.js | capture, describe, init, protect, wait |
 | item-sharing.js | decorate, load, members, message, openItem, openLocal, refresh, share, stamp, users, versions |
 | login.js | 객체/IIFE/콜백; 원문 참조 |
-| manual.js | go, open, results, shell, showArticle |
+| manual.js | figure, go, grid, open, results, shell, showArticle, zoom |
 | metadata-cloud.js | call, create, translate |
 | metadata-defaults.js | 객체/IIFE/콜백; 원문 참조 |
 | metadata-registry.js | active, checksum, cloud, decide, discardDraft, exportPackage, importDraft, latest, notice, orgEntry, read, readOrg, record, registerValidator, release, requestChange, reset, rollback, state, submitReview, summarize, sync, validate, write |
