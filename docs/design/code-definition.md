@@ -313,3 +313,9 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 - 시트 `fieldIds`: `columns`와 같은 길이의 `f_`+영숫자·하이픈(6~64) 배열. 대시보드 `schema[]`의 선택 속성 `fieldId`, 지표의 선택 속성 `fieldId`(M1).
 - 차트 카드: 선택 속성 `metricId`(지표 ID 형식). 렌더링은 카드의 `measure/aggregate/cardFilters`를 사용합니다.
 - 공개 인터페이스: `PortalMetadata.package(app)`, `PortalMetadata.definitions(app)`, `InsightMetadataEngine.{context,buildTemplate,recommend,validate}`, `InsightExtensions.{around,describe}`.
+
+## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
+
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·68개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+
+화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.

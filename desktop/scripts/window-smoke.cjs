@@ -3,7 +3,7 @@
 // Checks the desktop window policy with the real app code: the PM WBS dashboard window (window.open('', 'wbs_<id>') + document.write),
 // the shell "별도 창" button (about:blank, then the app address), and that other windows and outside addresses stay blocked.
 const electron=require('electron');
-const {app,BrowserWindow,shell}=electron;
+const {app,BrowserWindow,dialog,shell}=electron;
 const fs=require('node:fs/promises');
 const os=require('node:os');
 const path=require('node:path');
@@ -57,6 +57,17 @@ app.whenReady().then(async()=>{
   await new Promise(r=>setTimeout(r,300));
   if(Object.values(tried).some(Boolean)||others(win).length||external.length!==1||external[0]!=='https://example.com/e04')throw Error('Outside window policy: '+JSON.stringify({tried,external,windows:others(win).length}));
   console.log('PASS desktop outside links: https handed to the OS browser, mailto/app pages/other names refused');
+  // 4. Unsaved changes: closing asks first. "계속 편집" keeps the window, "저장하지 않고 닫기" closes it.
+  await frame.executeJavaScript(`document.querySelector('[data-open="'+${JSON.stringify(id)}+'"]').click()`,true);
+  const edited=await wait(()=>others(win).find(w=>!w.isDestroyed()));
+  await wait(async()=>{try{return await edited.webContents.executeJavaScript(`!!document.getElementById('app-markup')&&document.title!=='불러오는 중…'`);}catch{return false;}});
+  await edited.webContents.executeJavaScript(`window.addEventListener('beforeunload',e=>{e.preventDefault();e.returnValue=''})`,true);
+  const asked=[];let answer=0;dialog.showMessageBoxSync=(...args)=>{asked.push(args.at(-1).message);return answer;};
+  edited.close();await wait(()=>asked.length===1);await new Promise(r=>setTimeout(r,300));
+  if(edited.isDestroyed())throw Error('Window closed although the person chose to keep editing');
+  answer=1;edited.close();await wait(()=>others(win).length===0);
+  if(asked.length!==2||!asked[0].includes('저장되지 않은 변경'))throw Error('Unsaved close prompt: '+JSON.stringify(asked));
+  console.log('PASS desktop unsaved close: asks before closing, keeps editing or closes as chosen');
   await fs.writeFile(path.resolve(__dirname,'../window-report.json'),JSON.stringify({platform:process.platform,arch:process.arch,electron:process.versions.electron,dashboard:dashState,separate:sepURL.href,external,scope:'Fixture account and project in a fresh profile; real login and native folder dialogs are not covered.'},null,2));
   clearTimeout(timeout);app.exit(0);
  }catch(error){console.error(error);clearTimeout(timeout);app.exit(1);}

@@ -2,12 +2,12 @@
 from threading import Thread
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
-from write_studio_blocks import StudioHandler
+from write_studio_blocks import StudioHandler,chromium_executable
 
 
 def run(base):
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  b=p.chromium.launch(executable_path=chromium_executable(),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('**/portal01/admin-delete-test',lambda r:r.fulfill(content_type='text/html',body='''<meta charset=utf-8><div id="system-admin-view"></div><script>
 window.__portalAuthenticated=true;window.PortalAccess={isAdmin:true,permissions:['system.access','system.users.read','system.users.manage','system.groups.read','system.groups.manage','system.roles.read','system.roles.manage','system.permissions.read','system.logs.read','system.audit.read','system.logs.manage']};
 window.data={users:[{id:'22222222-2222-4222-8222-222222222222',email:'target@example.test',display_name:'Target',enabled:true}],groups:[{id:'group',name:'Group',member_ids:[],role_ids:[]}],roles:[{id:'custom',name:'Custom role',permissions:[],builtin:false},{id:'builtin',code:'system_admin',name:'Admin',permissions:[],builtin:true}],permissions:[],access:[{id:'access-1',created_at:'2026-01-01',event:'login'}],audit:[{id:7,created_at:'2026-01-01',action:'test',details:{}}]};window.changes=[];window.deletedLogs=[];window.settings={retention_days:180,enabled:true};window.failDelete=true;window.invocations=[];

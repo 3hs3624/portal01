@@ -64,9 +64,9 @@ const {launch,record,shot}=require('./lib.cjs');const {compose}=require('./ime.c
  record('C3',other!==snapshot.title&&d.title===snapshot.title&&d.content===snapshot.content?'통과':'실패','다른 문서 "'+other+'" 이동 후 복귀, 제목·본문 일치 '+(d.content===snapshot.content));
  // C6: close the window with an unsaved change
  await f.locator('.block-editor-content').click();await page.keyboard.press('Control+End');await compose(cdp,' 미저장');
- const close=await app.evaluate(async({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];let prevented=false;w.webContents.once('will-prevent-unload',()=>{prevented=true});w.close();await new Promise(r=>setTimeout(r,1500));return {prevented,alive:!w.isDestroyed()}});
+ const close=await app.evaluate(async({BrowserWindow,dialog})=>{const w=BrowserWindow.getAllWindows()[0],show=dialog.showMessageBoxSync;let asked=0;dialog.showMessageBoxSync=()=>{asked++;return 0};w.close();await new Promise(r=>setTimeout(r,1500));dialog.showMessageBoxSync=show;return {asked,alive:!w.isDestroyed()}});
  await shot(page,'C6-after-close');
- record('C6',close.alive&&close.prevented?'확인 필요':'실패','미저장 상태에서 창 닫기: beforeunload 차단 '+close.prevented+', 창 유지 '+close.alive+'. 설치형은 확인 대화상자 없이 닫기만 무시됨');
+ record('C6',close.alive&&close.asked===1?'통과(모의 응답)':'실패','미저장 상태에서 창 닫기: 확인 대화상자 '+close.asked+'회, "계속 편집" 선택 후 창 유지 '+close.alive);
  await fr.waitForFunction(()=>!ST.dirty&&!ST.saving&&APP.generation===APP.localGeneration,null,{timeout:20000});
  // E5: manual search with composed Korean
  await page.locator('.sidebar-manual').first().click();await page.locator('#manual-search').waitFor();

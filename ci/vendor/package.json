@@ -1,0 +1,15 @@
+{
+  "name": "portal01-vendored-libraries",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Exact versions of the browser libraries served from apps/*/vendor. Not a build input; scripts/vendor_audit.py compares files and checks known vulnerabilities.",
+  "dependencies": {
+    "dompurify": "3.5.2",
+    "echarts": "6.1.0",
+    "exceljs": "4.4.0",
+    "jspdf": "4.2.1",
+    "katex": "0.16.22",
+    "marked": "17.0.1",
+    "mermaid": "12.4.1"
+  }
+}

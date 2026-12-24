@@ -2004,6 +2004,7 @@ async function renderStudioMermaid(dom, source) {
     window.mermaid.initialize({
       startOnLoad: false,
       securityLevel: "strict",
+      htmlLabels: false,
       flowchart: { htmlLabels: false },
       theme: APP.theme === "dark" ? "dark" : "default",
       suppressErrorRendering: true,

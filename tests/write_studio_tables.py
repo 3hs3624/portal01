@@ -3,12 +3,12 @@ from pathlib import Path
 from threading import Thread
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
-from write_studio_blocks import StudioHandler
+from write_studio_blocks import StudioHandler,chromium_executable
 
 
 def run(base):
  with sync_playwright() as p:
-  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);context=browser.new_context(viewport={'width':1500,'height':1100});page=context.new_page();errors=[]
+  browser=p.chromium.launch(executable_path=chromium_executable(),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);context=browser.new_context(viewport={'width':1500,'height':1100});page=context.new_page();errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   context.route('**/portal01/table-host',lambda r:r.fulfill(content_type='text/html',body='<meta charset=utf-8><script>window.__portalAuthenticated=true;window.PortalUserId="table-regression";</script><iframe src="/portal01/apps/markdown/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'))
   page.goto(base+'/portal01/table-host');f=page.frame_locator('iframe');f.locator('.block-editor-content').wait_for();frame=page.frames[1];frame.wait_for_function('!APP.loading')

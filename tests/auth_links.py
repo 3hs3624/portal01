@@ -2,12 +2,12 @@
 import os
 from threading import Thread
 from http.server import ThreadingHTTPServer
-from playwright.sync_api import sync_playwright
-from write_studio_blocks import StudioHandler
+from playwright.sync_api import sync_playwright,expect
+from write_studio_blocks import StudioHandler,chromium_executable
 
 def run(base):
  with sync_playwright() as p:
-  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+  browser=p.chromium.launch(executable_path=chromium_executable(),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
   for suffix,notice,clean in [
    ('#error=access_denied&error_code=otp_expired&error_description=untrusted','만료되었거나','/portal01/'),
    ('#access_token=untrusted&refresh_token=untrusted&type=invite','초대받은 이메일','/portal01/'),
@@ -36,7 +36,7 @@ def run(base):
     assert request.post_data_json['create_user'] is False
     assert 'redirect_to='+__import__('urllib.parse',fromlist=['quote']).quote(base+'/portal01/',safe='') in request.url,request.url
    else:
-    page.wait_for_function("document.querySelector('#login-message').textContent.includes('요청을 처리하지 못했습니다')")
+    expect(page.locator('#login-message')).to_contain_text('요청을 처리하지 못했습니다')
     assert page.locator('#code-form').is_hidden()
    context.close()
   print('PASS OTP uses portal redirect and blocks auto-signup; failed email request does not show false success',flush=True)

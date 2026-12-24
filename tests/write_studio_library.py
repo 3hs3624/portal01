@@ -3,12 +3,12 @@ from http.server import ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from write_studio_blocks import StudioHandler
+from write_studio_blocks import StudioHandler,chromium_executable
 
 
 def run(base):
  with sync_playwright() as p:
-  browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage']);c=browser.new_context(viewport={'width':1440,'height':1000});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  browser=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage']);c=browser.new_context(viewport={'width':1440,'height':1000});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   c.route('**/portal01/library-host',lambda r:r.fulfill(content_type='text/html',body='<meta charset=utf-8><script>window.__portalAuthenticated=true;window.PortalUserId="library-tests"</script><iframe src="/portal01/apps/markdown/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'))
   page.goto(base+'/portal01/library-host');f=page.frame_locator('iframe');f.locator('.block-editor-content').wait_for();fr=page.frames[1];fr.wait_for_function('!APP.loading');fr.evaluate('''()=>{const d=currentDoc();d.title='Alpha';d.tags=['doc','methodology'];d.createdAt='2025-01-01T00:00:00Z';d.updatedAt='2025-03-01T00:00:00Z';d.content='[Guide](https://example.com/guide.pdf)';const b=newRecord('Beta','beta content');b.createdAt='2026-01-01T00:00:00Z';b.updatedAt='2026-03-01T00:00:00Z';b.tags=['edu'];b.favorite=true;APP.documents.push(b);renderDocList()}''')
   f.locator('#openDocumentLibrary').click();lib=f.locator('#documentLibrary');expect(lib).to_be_visible();expect(lib.locator('.library-list-row')).to_have_count(2);expect(lib.locator('.library-list-row').first.locator('.library-document')).to_contain_text('Beta')

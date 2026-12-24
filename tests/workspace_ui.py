@@ -5,7 +5,7 @@ from pathlib import Path
 from threading import Thread
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
-from write_studio_blocks import StudioHandler
+from write_studio_blocks import StudioHandler,chromium_executable
 
 
 def run(base):
@@ -13,7 +13,7 @@ def run(base):
  assert json.dumps('<style data-portal-workspace>'+(root/'workspace-ui.css').read_text()+'</style></head>',ensure_ascii=False) in (root/'apps/projects/index.html').read_text(),'Embedded popup style must match the shared stylesheet'
 
  with sync_playwright() as p:
-  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+  browser=p.chromium.launch(executable_path=chromium_executable(),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
   for app in ['projects','insight']:
    context=browser.new_context(viewport={'width':1440,'height':1000},color_scheme='light');page=context.new_page();errors=[];csp=[]
    context.on('page',lambda new_page:new_page.on('pageerror',lambda e:errors.append(str(e))))

@@ -25,7 +25,7 @@
  if(window.PortalShareSession)window.PagesStorage={handle:(action,payload)=>window.PortalShareSession.storage(action,payload)};
  function csv(text,delimiter=','){
   const rows=[];let row=[],cell='',quoted=false;
-  for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else if(!cell||quoted)quoted=!quoted;else cell+=c}else if(c===delimiter&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c;if(rows.length>100000)throw Error('최대 100,000행까지 지원합니다.')}
+  for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else if(!cell||quoted)quoted=!quoted;else cell+=c}else if(c===delimiter&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c;if(rows.length>100001)throw Error('최대 100,000행까지 지원합니다.')}
   if(quoted)throw Error('CSV 따옴표 형식을 확인해 주세요.');if(cell||row.length){row.push(cell);rows.push(row)}return rows;
  }
  function table(rows){if(!rows.length)return {columns:[],rows:[]};const seen=new Set();const columns=rows[0].map((v,i)=>{let name=String(v??'').trim()||'열 '+(i+1),base=name,n=2;while(seen.has(name))name=base+' ('+n+++')';seen.add(name);return name});if(columns.length>1000||rows.length>100001)throw Error('최대 1,000열 / 100,000행입니다.');return {columns,rows:rows.slice(1).map(r=>columns.map((_,i)=>r[i]??null))}}

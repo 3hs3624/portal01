@@ -4,12 +4,12 @@ from threading import Thread
 from http.server import ThreadingHTTPServer
 import re
 from playwright.sync_api import sync_playwright, expect
-from write_studio_blocks import StudioHandler, ROOT
+from write_studio_blocks import StudioHandler, ROOT,chromium_executable
 
 
 def run(base):
  with sync_playwright() as p:
-  browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage']);c=browser.new_context(viewport={'width':1450,'height':1100});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  browser=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage']);c=browser.new_context(viewport={'width':1450,'height':1100});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   c.add_init_script('window.__portalAuthenticated=true;window.PortalUserId="page-regression";window.PortalStorage=localStorage;')
   c.route('**/portal01/page-host',lambda r:r.fulfill(content_type='text/html',body='<meta charset=utf-8><iframe src="/portal01/apps/markdown/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'))
   page.goto(base+'/portal01/page-host');f=page.frame_locator('iframe');f.locator('.block-editor-content').wait_for();fr=page.frames[1];fr.wait_for_function('!APP.loading');owner=fr.evaluate('APP.activeId');target=fr.evaluate(r'''()=>{const d=newRecord('사업진행 계획(by 전략사업팀)','# Project plan\n\nPreview body\n\n<script>window.__badPreview=true</script>');APP.documents.push(d);return d.id}''')

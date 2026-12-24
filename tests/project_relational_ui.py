@@ -4,11 +4,11 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 import json,base64
 from playwright.sync_api import sync_playwright,expect
-from write_studio_blocks import StudioHandler
+from write_studio_blocks import StudioHandler,chromium_executable
 
 def run(base):
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage']);c=b.new_context(accept_downloads=True,viewport={'width':1450,'height':1100});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  b=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage']);c=b.new_context(accept_downloads=True,viewport={'width':1450,'height':1100});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   host='''<meta charset=utf-8><script src="/portal01/project-cloud.js"></script><script>
 window.__portalAuthenticated=true;window.PortalUserId='relational-ui';window.assets=new Map();window.cloud=null;window.uploads=0;
 const client={auth:{getUser:async()=>({data:{user:{id:'relational-ui'}}})},functions:{invoke:async()=>({data:{}})},storage:{from:()=>({upload:async(path,blob,options)=>{if(options.upsert)throw Error('mutable asset');uploads++;if(assets.has(path))return {error:{statusCode:'409'}};assets.set(path,new Uint8Array(await blob.arrayBuffer()));return {}},download:async path=>({data:new Blob([assets.get(path)])})})},rpc:async(name,args)=>{if(name==='portal_project_workspace_info')return {data:cloud?{hasWorkspace:true,revision:cloud.revision,backend:'relational',savedAt:cloud.savedAt}:{hasWorkspace:false,revision:null,backend:'relational'}};if(name==='portal_project_workspace_get')return {data:cloud?structuredClone(cloud):{hasWorkspace:false,revision:null,backend:'relational'}};if(name==='portal_project_workspace_save'){if((cloud?.revision??null)!==args.p_expected)return {error:{code:'PT409'}};cloud={hasWorkspace:true,revision:crypto.randomUUID(),savedAt:new Date().toISOString(),backend:'relational',workspace:structuredClone(args.p_workspace)};cloud.workspace.files.reverse();return {data:{hasWorkspace:true,revision:cloud.revision,savedAt:cloud.savedAt,backend:'relational'}}}throw Error(name)}};

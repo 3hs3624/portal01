@@ -14,6 +14,19 @@ def fixtures(directory):
  return paths
 
 class ReleaseGate(unittest.TestCase):
+ def test_vendor_audit_blocks_new_advisories_only(self):
+  from vendor_audit import blocking
+  item=lambda severity,*via:{'severity':severity,'via':list(via)};own={'title':'XSS'}
+  accepted={'exceljs':item('high','unzipper','uuid'),'unzipper':item('high',own),'uuid':item('moderate',own),'katex':item('low',own)}
+  self.assertEqual(blocking({'vulnerabilities':accepted}),[])
+  self.assertEqual([x[0] for x in blocking({'vulnerabilities':{**accepted,'dompurify':item('high',own),'exceljs':item('high','uuid',own)}})],['dompurify','exceljs'])
+ def test_every_test_file_runs_in_a_suite(self):
+  registered={arg for cases in SUITES.values() for _,command in cases for arg in command if arg.startswith('tests/')}
+  files={'tests/'+p.name for p in (ROOT/'tests').iterdir() if p.suffix in('.py','.cjs','.mjs')}
+  self.assertEqual(files-registered,set(),'Register new tests in scripts/regression.py SUITES');self.assertEqual(registered-files,set())
+ def test_workflow_runs_every_suite(self):
+  matrix=yaml.safe_load((ROOT/'.github/workflows/business-regression.yml').read_text())['jobs']['suite']['strategy']['matrix']['suite']
+  self.assertEqual(set(matrix),set(SUITES))
  def test_failure_stops_suite_and_retains_report(self):
   with tempfile.TemporaryDirectory() as tmp:
    r=execute('probe',[('failure',[sys.executable,'-c','raise SystemExit(7)']),('later',[sys.executable,'-c','raise SystemExit(0)'])],tmp,sha=SHA)
