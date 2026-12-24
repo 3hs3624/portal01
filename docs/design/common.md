@@ -238,7 +238,7 @@ ISO/IEC 20000-1:2018 대응(참고): 모두 8.5.1.3 변경관리 활동의 증�
 
 ## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
 
-2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·73개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·77개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
 
 화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.
 
@@ -254,3 +254,18 @@ ISO/IEC 20000-1:2018 대응(참고): 모두 8.5.1.3 변경관리 활동의 증�
 - 공유가 연결된 개인 항목에는 `공유 연결 · 소유자` 옆에 `개인 원본 열기`가 있습니다. 항목 자체를 열면 기존처럼 공유 작업공간이 열립니다. 개인 원본 수정은 공유본에 자동 반영되지 않습니다.
 
 남은 범위: 공유본 저장 충돌 때 내 변경을 자동으로 보관·비교하는 화면, 개인 원본과 공유본 사이의 비교 후 반영. 검증: `item_versions_sql.mjs`, `item_versions_ui.py`, `sharing_cloud.cjs`.
+
+## 고객사 구축 키트 (2026-12-24)
+
+새 고객사 환경은 `customer-kit/`과 `scripts/build_customer_kit.py`로 만듭니다. 운영 포털의 화면·데이터·접속 주소는 바뀌지 않습니다. 사용법은 [구축 키트 안내](../../customer-kit/README.md), 고객사 설치 순서는 [설치 안내 원본](../../customer-kit/INSTALL.md)에 있습니다.
+
+- 설정: JSON 하나에 `name`, `siteOrigin`, `supabaseUrl`, `publishableKey` 네 값만 둡니다. 두 주소는 경로 없는 https 주소여야 하며, `sb_secret_`·`service_role` 키는 거부합니다. 고객사 설정(`customer-kit/customers/`)과 `.env`는 커밋하지 않습니다.
+- 웹: 공개 배포와 같은 파일 목록을 복사하고 `auth-config.json`과 HTML 7개의 CSP `connect-src`만 고객사 주소로 바꿉니다. 폴더 이름은 `/portal01/`로 고정입니다. 원래 주소가 남거나 CSP 형식이 다르면 실패합니다.
+- 서버 함수: 3개 함수의 기본 허용 주소를 고객사 주소로 바꿉니다. `PORTAL_ORIGIN` 설정을 빠뜨려도 원래 포털 주소를 허용하지 않습니다.
+- 설치 SQL: `install-order.json`의 13단계를 한 트랜잭션으로 묶은 `install.sql`을 만듭니다. 실패하면 전부 취소되고, 포털 표나 전용 스키마가 이미 있으면 실행을 거부합니다. `portal-workspaces-100mb.sql`은 이전 서버의 용량 변경용이며 1단계에 같은 내용이 있어 제외합니다.
+- 설치 확인: `install-check.sql`은 읽기 전용입니다. 표의 열·RLS, 함수 본문 해시·실행 권한 방식, 정책, 트리거, 브라우저 역할 권한, 로그 예약 작업을 기준과 비교해 `없음`, `내용 다름`, `허용하면 안 되는 권한`과 관련 단계를 표시합니다. 기준은 `scripts/build_install_check.mjs`가 SQL 원본을 빈 PostgreSQL에 설치해 만듭니다. 정책 조건식과 제약·인덱스는 비교하지 않습니다.
+- 첫 관리자: `first-admin.sql`은 이메일을 바꾸지 않았거나, 계정이 없거나, 활성 관리자가 이미 있으면 거부하고 감사 로그 `first_admin_assigned`를 남깁니다.
+- 서버 백업: `backup.mjs`는 포털 표와 `auth.users`·`auth.identities`를 `pg_dump` 한 번으로 받고 비공개 첨부 파일을 내려받아 이름의 SHA-256과 비교합니다. 끝까지 성공한 백업만 최종 이름이 됩니다. Git 저장소 안에는 만들지 않고, DB와 API의 프로젝트가 다르면 거부합니다. 비밀번호와 서버 키는 출력·파일·프로세스 인자에 남기지 않습니다.
+- 서버 복원: 같은 버전의 설치 SQL을 적용한 빈 서버에만 합니다. 대상 주소를 `--confirm`으로 다시 적어야 하며 계정이나 작업공간이 있으면 거부합니다. 데이터는 한 트랜잭션으로 넣고 표별 행 수가 다르면 취소합니다. 첨부 단계에서 실패하면 `restore-files`로 이어서 합니다. 권한은 백업이 아니라 설치 SQL에서 옵니다.
+
+남은 범위: 백업 자동 예약과 암호화는 제공하지 않으며 고객사 환경에서 정합니다. 설치형 고객사판, 화면 상호·로고 변경, `/portal01/` 외 경로는 지원하지 않습니다. 검증: `customer_kit.py`, `customer_install_sql.mjs`, `customer_backup.mjs`, `customer_kit_site.py`. 실제 Supabase 새 프로젝트 설치는 미검증입니다.

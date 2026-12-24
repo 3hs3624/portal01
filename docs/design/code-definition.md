@@ -338,6 +338,14 @@ Widget kind는portable-chart, 구조는 {version:1,title,type:'line'|'bar'|'time
 
 ## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
 
-2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·73개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·77개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
 
 화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.
+
+## 고객사 구축 키트 형식 (2026-12-24)
+
+- 설정: `{name, siteOrigin, supabaseUrl, publishableKey}`. 다른 항목이 있거나 빠지면 거부합니다.
+- `kit.json`: `{schema:1, name, source_sha, uncommitted_changes, siteOrigin, supabaseUrl, files:[{path, sha256}]}`.
+- `install-order.json`: `{schema:1, steps:[{id, file, title}]}`. 순서가 설치 순서이며 `scripts/spec_catalog.py`의 SQL 목록과 같아야 합니다.
+- 백업 `manifest.json`: `{format:'portal-server-backup', version:1, created_at, source, data_sha256, tables:{표:[열]}, rows:{표:행 수}, files:[{name, bytes}]}`. 데이터는 `data.sql`(COPY), 첨부는 `files/<사용자 ID>/<SHA-256>`입니다. 키나 비밀번호는 들어가지 않습니다.
+- 환경 변수 이름: `SUPABASE_DB_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(백업 도구), `PORTAL_ORIGIN`(서버 함수).

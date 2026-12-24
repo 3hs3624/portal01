@@ -5,18 +5,22 @@ import argparse,hashlib,json,shutil,sys
 from regression import ROOT,source_sha,verify_reports
 PUBLIC_DOWNLOADS={'portal-workspaces.sql','portal-workspaces-100mb.sql','portal-projects-relational.sql','portal-projects-consistency.sql','portal-content-relational.sql'} # Existing public cloud-setup downloads.
 SUFFIXES={'.html','.css','.js','.json','.svg','.png','.jpg','.jpeg','.webp','.woff','.woff2','.ttf','.ico'}
+def public_files(source):
+ """Yield (file, relative path) for everything the public web site may contain."""
+ source=Path(source)
+ for p in sorted(list(source.iterdir())+list((source/'apps').rglob('*'))):
+  if p.is_symlink():raise ValueError('Symlink is not a public asset: '+str(p))
+  if not p.is_file() or p.suffix.lower() not in SUFFIXES and p.name not in PUBLIC_DOWNLOADS:continue
+  relative=p.relative_to(source)
+  if any(x in relative.parts for x in ['node_modules','.git','work','__pycache__']):continue
+  yield p,relative
 def stage(source,destination,reports,sha):
  source=Path(source).resolve();destination=Path(destination).resolve()
  if source==destination or not destination.is_relative_to(source/'work'):raise ValueError('Release output must be under work/')
  proof=verify_reports(sorted(Path(reports).rglob('report.json')),sha)
  if destination.exists():shutil.rmtree(destination)
  destination.mkdir(parents=True);files=[]
- candidates=list(source.iterdir())+list((source/'apps').rglob('*'))
- for p in sorted(candidates):
-  if p.is_symlink():raise ValueError('Symlink is not a public asset: '+str(p))
-  if not p.is_file() or p.suffix.lower() not in SUFFIXES and p.name not in PUBLIC_DOWNLOADS:continue
-  relative=p.relative_to(source)
-  if any(x in relative.parts for x in ['node_modules','.git','work','__pycache__']):continue
+ for p,relative in public_files(source):
   target=destination/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,target);files.append({'path':relative.as_posix(),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()})
  if not (destination/'index.html').exists():raise ValueError('Missing site index')
  manifest={'schema':1,'source_sha':sha,'suites':sorted(proof),'case_count':sum(len(r['cases']) for r in proof.values()),'files':files}

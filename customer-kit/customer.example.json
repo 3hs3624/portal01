@@ -1,0 +1,6 @@
+{
+  "name": "example-customer",
+  "siteOrigin": "https://portal.example.com",
+  "supabaseUrl": "https://abcdefghijklmnopqrst.supabase.co",
+  "publishableKey": "sb_publishable_REPLACE_ME"
+}
