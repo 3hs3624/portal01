@@ -461,18 +461,18 @@
     "google_docs": "all_files의 기존 Google 문서는 삭제하지 않고 그대로 둠",
     "files": [
       {
-        "title": "G0_실행_체크리스트_v1.0.xlsx",
-        "file_id": "11nvLslosEISbQnLRexL3Sc4TIn95Vo68",
-        "url": "https://drive.google.com/file/d/11nvLslosEISbQnLRexL3Sc4TIn95Vo68/view",
+        "title": "G0_실행_체크리스트_v0.9.xlsx",
+        "file_id": "1PHImWuj4ok_bekwwzGUjlEuhmCVRaZt8",
+        "url": "https://drive.google.com/file/d/1PHImWuj4ok_bekwwzGUjlEuhmCVRaZt8/view",
         "parent_folder": "1AoK-6qM1exIMFVU_UyVa84XSLW7zybLf",
-        "sha256": "78a2ea267b7d610190e0fa83e02e40853a850829a425860220ed5fd4a1548fd3"
+        "sha256": "fe67bdb9770b92348236b084257a79a23953a2cdfaf7c33d147f4927f3546fa3"
       },
       {
-        "title": "PTL_MC204-02_리스크_관리대장_v1.0.xlsx",
-        "file_id": "1zzMeYkTUhec2N3XfZOizJY7CvOJAA_9p",
-        "url": "https://drive.google.com/file/d/1zzMeYkTUhec2N3XfZOizJY7CvOJAA_9p/view",
+        "title": "PTL_MC204-02_리스크_관리대장_v0.9.xlsx",
+        "file_id": "1JITG06L0uqrLNTCOsPd6cENON31QWRSF",
+        "url": "https://drive.google.com/file/d/1JITG06L0uqrLNTCOsPd6cENON31QWRSF/view",
         "parent_folder": "1AoK-6qM1exIMFVU_UyVa84XSLW7zybLf",
-        "sha256": "d2e383853155e6f03b25dfd4f62293deafa451d87b1a0cb4323e98b585946640"
+        "sha256": "5736ecbb5408ad3068d329a59aa772881494d6b8c95e66cab9ebe7c65362f19f"
       },
       {
         "title": "PTL_MP101-03_수행계획서_(팀_운영_비교안)_v0.1.docx",
@@ -489,116 +489,116 @@
         "sha256": "54829bcaafc58a843b8c72e65f18317681c7de436531c0e8d94b6bcdd864cc3d"
       },
       {
-        "title": "개선_검토_및_실행_계획_v1.0.docx",
-        "file_id": "1jOurHuK84muPZdiWeg787W8lev_N9lWS",
-        "url": "https://drive.google.com/file/d/1jOurHuK84muPZdiWeg787W8lev_N9lWS/view",
+        "title": "개선_검토_및_실행_계획_v0.9.docx",
+        "file_id": "17U37uKJ17kE-GYhkge02yDTjdawjOVDr",
+        "url": "https://drive.google.com/file/d/17U37uKJ17kE-GYhkge02yDTjdawjOVDr/view",
         "parent_folder": "1AoK-6qM1exIMFVU_UyVa84XSLW7zybLf",
-        "sha256": "0d0b79e3d734a3f21607a2d6df9e8115f17c34d6821b4661bcd096464c92fe87"
+        "sha256": "af17f414815492bf3a562ee05537b68218735a117f95010319e67e77eb653638"
       },
       {
-        "title": "기능_범위_정의서_v1.0.docx",
-        "file_id": "1yeWV6USCkdnK7K8Ew0xS_0L5Oy45yve4",
-        "url": "https://drive.google.com/file/d/1yeWV6USCkdnK7K8Ew0xS_0L5Oy45yve4/view",
+        "title": "기능_범위_정의서_v0.9.docx",
+        "file_id": "1XX_fumS-TC-PB7Slzo6QyPiBix1kHHlG",
+        "url": "https://drive.google.com/file/d/1XX_fumS-TC-PB7Slzo6QyPiBix1kHHlG/view",
         "parent_folder": "1AoK-6qM1exIMFVU_UyVa84XSLW7zybLf",
-        "sha256": "88929125bf898d4ce69302bba36c0a416bf1a76e760e6d38f8dda480fdaf1fbb"
+        "sha256": "35dfab838e57ab87e8b24081c326d01e1187b63388d168dc9237f731dc8aba4a"
       },
       {
-        "title": "PTL_ED502_화면설계서_v1.0.docx",
-        "file_id": "1oweNqOMYqmGKspgPf_s37mZYSf0GtGDA",
-        "url": "https://drive.google.com/file/d/1oweNqOMYqmGKspgPf_s37mZYSf0GtGDA/view",
+        "title": "PTL_ED502_화면설계서_v0.9.docx",
+        "file_id": "1E-MY6Y-NO82KZkJpGFQ9fF6KsmJdsn0p",
+        "url": "https://drive.google.com/file/d/1E-MY6Y-NO82KZkJpGFQ9fF6KsmJdsn0p/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "5956c4dbdb0235d4a450183fc9a012b8c1aa2ca6347f88aa4a4c136a9b29941a"
+        "sha256": "52399840bdae6699c1a6ce32ae30e26abce766053716c1148ad9424d929a18c9"
       },
       {
-        "title": "FN-SPEC-01_기능설계서_v1.0.docx",
-        "file_id": "1dkHeA2x_SdckrkFCGQiU6_KCQrnxokY7",
-        "url": "https://drive.google.com/file/d/1dkHeA2x_SdckrkFCGQiU6_KCQrnxokY7/view",
+        "title": "FN-SPEC-01_기능설계서_v0.9.docx",
+        "file_id": "1viScuiz5kqncy0d6t_V_MWenB_v94CVo",
+        "url": "https://drive.google.com/file/d/1viScuiz5kqncy0d6t_V_MWenB_v94CVo/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "04d40a8d7e864f8e244e32a80651d69431f22515258723f138e48aa138b24251"
+        "sha256": "e095b5768ca1c5fd128c4b0d3966effa21b3ee6f8fc6b702f408a06b69ce54cd"
       },
       {
-        "title": "CD-SPEC-01_코드_정의서_v1.0.docx",
-        "file_id": "1-liKDU9AgaUr6q-PbmO6IRFTYY645cq7",
-        "url": "https://drive.google.com/file/d/1-liKDU9AgaUr6q-PbmO6IRFTYY645cq7/view",
+        "title": "CD-SPEC-01_코드_정의서_v0.9.docx",
+        "file_id": "1BSCU7vS8TSzfTe-dIbE-vKI6ZjH60XMW",
+        "url": "https://drive.google.com/file/d/1BSCU7vS8TSzfTe-dIbE-vKI6ZjH60XMW/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "90f34fdcf7ee099b71515c186f76d4f13162aa3c5d9a2ff089f5b6a69525a0a3"
+        "sha256": "d8d70269ae56502fb53d5a236686e99d64b89e596fb60b647c872a2722146001"
       },
       {
-        "title": "PTL_ED504_테이블정의서_v1.0.docx",
-        "file_id": "1U4Cn7q1ZriT5Ll6DClCO53Xpe0iioy2F",
-        "url": "https://drive.google.com/file/d/1U4Cn7q1ZriT5Ll6DClCO53Xpe0iioy2F/view",
+        "title": "PTL_ED504_테이블정의서_v0.9.docx",
+        "file_id": "1JoRpODycPxDZutI6doN6TOdEigqDJdoL",
+        "url": "https://drive.google.com/file/d/1JoRpODycPxDZutI6doN6TOdEigqDJdoL/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "3fea66d0be5d24936a192cea7c51088e2558f5f1c0ea1da2b9574a79015ad297"
+        "sha256": "2dffc21a49b03a52694d22a569433edbe0a163f3cfd3d4fdebc1b750a1c6d978"
       },
       {
-        "title": "PTL-01_인증과_권한_관리_명세_v1.0.docx",
-        "file_id": "1HQIKAM_u43IjSEcXAVqQxYq6wKP0m75Q",
-        "url": "https://drive.google.com/file/d/1HQIKAM_u43IjSEcXAVqQxYq6wKP0m75Q/view",
+        "title": "PTL-01_인증과_권한_관리_명세_v0.9.docx",
+        "file_id": "1pvDgrf3b1ahZNBu6KbJkwFD8ohaHAm-W",
+        "url": "https://drive.google.com/file/d/1pvDgrf3b1ahZNBu6KbJkwFD8ohaHAm-W/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "c4cbb58eb0137cd9a8846795c937860c80debeeb0db30ac4fb6d51b8cd6f9598"
+        "sha256": "1fe8f639e0cc03c585b5897f969efadfc2e605b98e67b41f03bc3f3d0e2ed589"
       },
       {
-        "title": "PTL-02_자동저장과_저장소_연결_명세_v1.0.docx",
-        "file_id": "1im0AEtUEvBkCgjvekulMyQMeAFEWZAsZ",
-        "url": "https://drive.google.com/file/d/1im0AEtUEvBkCgjvekulMyQMeAFEWZAsZ/view",
+        "title": "PTL-02_자동저장과_저장소_연결_명세_v0.9.docx",
+        "file_id": "1caroLoXbNfgDeUA0kpBuj1RCkodCDHAX",
+        "url": "https://drive.google.com/file/d/1caroLoXbNfgDeUA0kpBuj1RCkodCDHAX/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "892b33861e5aa468f0b03deb707abaa69e66606963a8db83426ad1dea64e00dc"
+        "sha256": "fb89a4cf3a89e65dda9db8997e3c6e744dd2ab55e84e42ca348dc715c30d5a2e"
       },
       {
-        "title": "PTL-03_충돌_비교와_백업_복구_명세_v1.0.docx",
-        "file_id": "1TlJsuJjI79cb2BMiycxdgRecyu-JSKxz",
-        "url": "https://drive.google.com/file/d/1TlJsuJjI79cb2BMiycxdgRecyu-JSKxz/view",
+        "title": "PTL-03_충돌_비교와_백업_복구_명세_v0.9.docx",
+        "file_id": "1KPDUJ4j1GTZTykU3TmzMapj34_XzKOj2",
+        "url": "https://drive.google.com/file/d/1KPDUJ4j1GTZTykU3TmzMapj34_XzKOj2/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "c921a0c4f19bc9c2779479aef6aa4e8596abf39d7e8b8bc00cc359c7ef829852"
+        "sha256": "e5b66dc949e8a9236d1ead5a8ca4bf729b7f227b81b7e01660d0217a3613b6df"
       },
       {
-        "title": "PTL-04_항목_공유와_공동_작업_명세_v1.0.docx",
-        "file_id": "16S1gUUkIBYYJTJb5VGOfNJZgsbY3_mpX",
-        "url": "https://drive.google.com/file/d/16S1gUUkIBYYJTJb5VGOfNJZgsbY3_mpX/view",
+        "title": "PTL-04_항목_공유와_공동_작업_명세_v0.9.docx",
+        "file_id": "1p6HsFN_NSYSNhyYs9SCFrqP6Kp_LWsY9",
+        "url": "https://drive.google.com/file/d/1p6HsFN_NSYSNhyYs9SCFrqP6Kp_LWsY9/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "f8423493f607aa38552675f77c54ba50591441c800f5f45a367e3cbc165404b5"
+        "sha256": "c7a4927c85264f36af3d9ecbd00793cf4ba90bd37c5377171f61e980f20f9090"
       },
       {
-        "title": "PTL-05_Write_Studio_문서와_표_편집_명세_v1.0.docx",
-        "file_id": "1sVo79QV8CInJVKdSBvKoP1Kmsag8AhYp",
-        "url": "https://drive.google.com/file/d/1sVo79QV8CInJVKdSBvKoP1Kmsag8AhYp/view",
+        "title": "PTL-05_Write_Studio_문서와_표_편집_명세_v0.9.docx",
+        "file_id": "1Go6Y8yWCpZ6nH0ZgL4LhR3fKgJWtD0H7",
+        "url": "https://drive.google.com/file/d/1Go6Y8yWCpZ6nH0ZgL4LhR3fKgJWtD0H7/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "4c726ac6b7cb5140c07ccf27f18a3469a8f280821755745c0ecd9a6316d472e4"
+        "sha256": "3405e058b615f48e506cb2ff460539f60ab55c30729c86e35a4ced07de550663"
       },
       {
-        "title": "PTL-06_Project_Management_WBS와_Excel_명세_v1.0.docx",
-        "file_id": "19SS95NNiFnoyiDv92wA22lqQ8MvXmzoc",
-        "url": "https://drive.google.com/file/d/19SS95NNiFnoyiDv92wA22lqQ8MvXmzoc/view",
+        "title": "PTL-06_Project_Management_WBS와_Excel_명세_v0.9.docx",
+        "file_id": "16E6YMipblfENu5yMKDI0LsswXlxmqice",
+        "url": "https://drive.google.com/file/d/16E6YMipblfENu5yMKDI0LsswXlxmqice/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "524c90ba0615a1b2c87f07c4479ab1defa7333cf7bb7a6fa373495a71edf2753"
+        "sha256": "584c1d87b9788a0e0e8faac30471f672dd9e0c8b8ede253141fa850d2d772c96"
       },
       {
-        "title": "PTL-07_Insight_BI_데이터와_대시보드_명세_v1.0.docx",
-        "file_id": "1SLyL3WvvsyAf039tN5bP23APK_7i2t-3",
-        "url": "https://drive.google.com/file/d/1SLyL3WvvsyAf039tN5bP23APK_7i2t-3/view",
+        "title": "PTL-07_Insight_BI_데이터와_대시보드_명세_v0.9.docx",
+        "file_id": "1qv_uzvYQ37tzrM7REFnd4JMnZHtD-6du",
+        "url": "https://drive.google.com/file/d/1qv_uzvYQ37tzrM7REFnd4JMnZHtD-6du/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "8aa62f2d406de74041f375a3653c669aa94c7cabb43d72f7c62770e1baad59b4"
+        "sha256": "16bd85695fadbe743a5fa54b44477dd2d90db5cb3890d7bb50048fad91e20261"
       },
       {
-        "title": "PTL-08_설치형과_릴리스_관문_명세_v1.0.docx",
-        "file_id": "1B7WMW8EvM9qgYmDwxsDfTxH6qQkenWy-",
-        "url": "https://drive.google.com/file/d/1B7WMW8EvM9qgYmDwxsDfTxH6qQkenWy-/view",
+        "title": "PTL-08_설치형과_릴리스_관문_명세_v0.9.docx",
+        "file_id": "1KU1M3y0ZtVfUjSD2MgsFOh0RDx_HUWkQ",
+        "url": "https://drive.google.com/file/d/1KU1M3y0ZtVfUjSD2MgsFOh0RDx_HUWkQ/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "e61f73fe802d6a031350103bdc55e46d64a3a629ed7a59f5c5cbdf2002634b05"
+        "sha256": "ebcf7a702145eb5f57e458ccac5e3c48cd6dabd5c904eaa1b7b2ecada5c7848b"
       },
       {
-        "title": "PTL_ES801-05_사용자_매뉴얼_위키_v1.0.docx",
-        "file_id": "1ZrzgqmY6pm_-bgA7OASqMW-KA3YMoRUX",
-        "url": "https://drive.google.com/file/d/1ZrzgqmY6pm_-bgA7OASqMW-KA3YMoRUX/view",
+        "title": "PTL_ES801-05_사용자_매뉴얼_위키_v0.9.docx",
+        "file_id": "1YoPrjZ2IyOFFy_1pKnE5XDtvRwiXlyCC",
+        "url": "https://drive.google.com/file/d/1YoPrjZ2IyOFFy_1pKnE5XDtvRwiXlyCC/view",
         "parent_folder": "1Jz4SDgJa4ZZkfZHH1Ra4xV7C0C1o1-_W",
-        "sha256": "afda2b2a72e6157a39ba4a2c30ddd5116dd5fc882631ad2d793bd6881caf5ec2"
+        "sha256": "513fade7d1a597a236d4f69530f249dc6eec5ad4451897fb6c04989580c53d60"
       },
       {
-        "title": "ADR_모음_(PADR-001~011)_v1.0.docx",
-        "file_id": "1NctjVLQl5owtAMM8nGdN1B7K3eb6_dpm",
-        "url": "https://drive.google.com/file/d/1NctjVLQl5owtAMM8nGdN1B7K3eb6_dpm/view",
+        "title": "ADR_모음_(PADR-001~011)_v0.9.docx",
+        "file_id": "1p27_h9Re_mAXWoKt0Ux1_FrjSQDWJWQ6",
+        "url": "https://drive.google.com/file/d/1p27_h9Re_mAXWoKt0Ux1_FrjSQDWJWQ6/view",
         "parent_folder": "1ORXuUHkc8gsLhf_M4IMo1XazrHRRpXpn",
-        "sha256": "7cff1a56562b532d57b093a6e5cd9770479b76641e4191171ee59e2041ba9d3c"
+        "sha256": "906bb02bf57c2553b92a64fbbc29ca6db9e3dda6259decfa1a9cac6c2d539cec"
       },
       {
         "title": "개선_계획_대비_실행_이력_v0.9.docx",
@@ -608,12 +608,13 @@
         "sha256": "89bc0436f68e8e0e05e7c31474779d7f10e73e4d9ba7cf87af1971aac975ebbb"
       },
       {
-        "title": "산출물_구성과_명세_정합성_점검_결과_v1.0.docx",
-        "file_id": "1W44jS31xfIieQ2xgiSnIiGXjxEdfY758",
-        "url": "https://drive.google.com/file/d/1W44jS31xfIieQ2xgiSnIiGXjxEdfY758/view",
+        "title": "산출물_구성과_명세_정합성_점검_결과_v0.9.docx",
+        "file_id": "1zQ996ZLDTPOSmrD2PYrKZhtrP1G63AFp",
+        "url": "https://drive.google.com/file/d/1zQ996ZLDTPOSmrD2PYrKZhtrP1G63AFp/view",
         "parent_folder": "1YvcYS4JxW4akkHWpn7pAMhYqIGlS648V",
-        "sha256": "483cc14ed6466f3e430c387cdac6f6c64486b738adee6b3d5aed60efebdd1e0b"
+        "sha256": "7b76e8f3fe98aee190945d8dcb6089a187e9affbecf26df3cf0459ec3475d0b2"
       }
-    ]
+    ],
+    "version_rule": "승인 전이므로 v0.x(2026-12-25 사용자 결정으로 v1.0 표시 19개를 v0.9로 정정)"
   }
 }
