@@ -37,7 +37,11 @@ python scripts/build_customer_kit.py --verify work/customer/<이름>
 | `setup.sh` | 비밀번호·접속 키·DB 연결 인증서를 만드는 도구 |
 | `INSTALL.md` | 설치·백업·복원·버전 올리기 순서 |
 
-원본은 `customer-kit/docker`에 있습니다. 바꾸면 `python tests/customer_docker.py`로 실제 컨테이너 설치부터 복원까지 확인합니다. Docker, `openssl`, `CHROMIUM_BIN`이 필요합니다.
+### PC 한 대용
+
+`customer.docker-pc.example.json`의 `target`은 `docker-pc`이고 주소는 `http://localhost:포트`입니다. 결과 폴더의 `install.cmd` 하나로 비밀값 생성, AP·DB 시작, 설치, 첫 관리자 지정을 끝냅니다. 도메인·인증서·메일 서버 대신 PC 전용 주소와 로컬 메일함(포트 +1)을 씁니다. 서버용 파일에 `customer-kit/docker-pc`의 파일을 더해 만듭니다.
+
+원본은 `customer-kit/docker`와 `customer-kit/docker-pc`에 있습니다. 바꾸면 `python tests/customer_docker.py`와 `python tests/customer_docker_pc.py`(PowerShell 필요)로 실제 컨테이너 설치부터 복원까지 확인합니다. Docker, `openssl`, `CHROMIUM_BIN`이 필요합니다.
 
 ## SQL을 추가하거나 바꿀 때
 

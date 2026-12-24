@@ -1,0 +1,16 @@
+server_tokens off;
+gzip on;
+gzip_min_length 1024;
+gzip_proxied any;
+gzip_types text/css application/javascript application/json image/svg+xml text/plain;
+server {
+ listen 80;
+ include /etc/nginx/conf.d/site.inc;
+}
+# 컨테이너끼리만 쓰는 주소이며 밖으로 열지 않습니다.
+server {
+ listen 8080;
+ location = /health { return 200 ok; }
+ location /mail/ { root /srv; default_type text/html; charset utf-8; }
+ include /etc/nginx/api.inc;
+}
