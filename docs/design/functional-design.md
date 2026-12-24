@@ -179,7 +179,7 @@ L = E * K
 
 ### FN-B01 파일 연결·표 모델·안정 식별자
 
-정적 웹은 XLSX/CSV/TSV/JSON 객체 배열을 읽습니다. 파일30MiB, 최대1,000열/100,000행. CSV의 인용부호/개행을 파싱하고 빈/중복 헤더는 고유 열명으로 바꿉니다. 유효한 열이 하나도 없으면 거부합니다. 연결 소스 ID/signature와 시트 names, columns 순서, rows 값 배열을 보존합니다. saved dashboard는 dataSource.id+sheet로 연결하고 이름만 같은 소스로 임의 연결하지 않습니다.
+정적 웹은 XLSX/CSV/TSV/JSON 객체 배열을 읽습니다. 파일30MiB, 최대1,000열/100,000행(제목 줄 제외). CSV의 인용부호/개행을 파싱하고 빈/중복 헤더는 고유 열명으로 바꿉니다. 유효한 열이 하나도 없으면 거부합니다. 연결 소스 ID/signature와 시트 names, columns 순서, rows 값 배열을 보존합니다. saved dashboard는 dataSource.id+sheet로 연결하고 이름만 같은 소스로 임의 연결하지 않습니다.
 
 기존 ID 교체 시 연결된 저장 대시보드 schema의 시트/열이 사라지면 변경 전 거부하고 필요한 이름을 안내합니다. 상세 창 수정은 origin/opener·source/sheet·revision을 검사하고 mapping을 먼저 검증합니다. 헤더 rename은 차원·지표·filters/slicers/schema/카드 참조를 함께 갱신합니다.
 
@@ -317,3 +317,9 @@ KPI rows는 필터 후 행 수, fields는 열 수, sum/avg는 선택 measure 숫
 - 처리: 모든 호출 시작에 예약 시각이 지난 `scheduled` 요청을 적용(`apply_due`, skip locked, 실패는 `failed`). `submit`은 긴급 권한·시각 범위(5분~180일)·예약 중 거부를 확인하고 필요 승인 수를 고정. `approve`는 승인자별 1표, 수에 도달하면 예약 또는 적용. `reject`는 미승인 승인자만. `policy`는 `meta.policy`와 도달 가능 수 확인. `post_review`는 적용된 긴급 변경에 요청자가 아닌 승인자가 한 번.
 - 출력: 요청 JSON에 `urgency`·`requiredApprovals`·`approvals[{by,me,at,note}]`·`approvedByMe`·`applyAt`·`appliedAt`·`outcomeNote`·`postReviewRequired`·`postReview`. `state`에 `changeControl:2`·`canEmergency`·`canPolicy`·`approverCount`·`policies`·`postReview[]`, `open`에 예약 요청 포함. 오류는 42501(긴급·정책 권한, 본인 사후 검토), 22023(시각·수·의견), PT409(예약 있음·이미 승인·예약 아님).
 - 클라이언트: `PortalMetadata.requestChange(app,{…, urgency, applyAt})`, `decide(id,'cancel'|'post_review',note)`, `setPolicy(app,n)`. 승인 결과가 `applied`일 때만 조직 사본을 다시 받습니다. 상세는 [공통 설계 M7](common.md#메타데이터-긴급-변경cab-다중-승인예약-적용-2026-12-20-메타데이터-엔진-m7).
+
+## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
+
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·68개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+
+화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.

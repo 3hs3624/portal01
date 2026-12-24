@@ -1,0 +1,24 @@
+name: Vendored library audit
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  pull_request:
+    paths: ['apps/*/vendor/**', 'ci/vendor/**', 'scripts/vendor_audit.py', '.github/workflows/vendor-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python scripts/vendor_audit.py

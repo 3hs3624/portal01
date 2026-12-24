@@ -4,11 +4,11 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 import json
 from playwright.sync_api import sync_playwright,expect
-from write_studio_blocks import StudioHandler
+from write_studio_blocks import StudioHandler,chromium_executable
 
 def run(base):
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage']);c=b.new_context(accept_downloads=True,viewport={'width':1450,'height':1050});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));c.route('**/view-options-host',lambda r:r.fulfill(content_type='text/html',body='<meta charset=utf-8><script>window.__portalAuthenticated=true;window.PortalUserId="view-options-test"</script><iframe src="/portal01/apps/markdown/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'));page.goto(base+'/view-options-host');f=page.frame_locator('iframe');f.locator('.block-editor-content').wait_for();fr=page.frames[1];fr.wait_for_function('()=>!APP.loading&&ST.ready')
+  b=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage']);c=b.new_context(accept_downloads=True,viewport={'width':1450,'height':1050});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));c.route('**/view-options-host',lambda r:r.fulfill(content_type='text/html',body='<meta charset=utf-8><script>window.__portalAuthenticated=true;window.PortalUserId="view-options-test"</script><iframe src="/portal01/apps/markdown/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'));page.goto(base+'/view-options-host');f=page.frame_locator('iframe');f.locator('.block-editor-content').wait_for();fr=page.frames[1];fr.wait_for_function('()=>!APP.loading&&ST.ready')
   def flags():return [f.locator('#'+id).is_checked() for id in ['previewEditable','syncScroll','syncScrollBoth']]
   def settled():fr.wait_for_function('()=>!ST.dirty&&!ST.saving&&!ST.busy')
   f.locator('#docTitle').fill('문서 A');fr.evaluate("setView('edit')");f.locator('#editor').fill('# 원본 본문\n\n설정만 바꾸어도 본문을 유지합니다.');settled();fr.evaluate("setView('split')");a=fr.evaluate('APP.activeId');timestamp=fr.evaluate('currentDoc().updatedAt');body=fr.evaluate('currentDoc().content')

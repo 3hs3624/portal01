@@ -235,3 +235,9 @@ ISO/IEC 20000-1:2018 대응(참고): 모두 8.5.1.3 변경관리 활동의 증�
 - 실패 표시: 폴더 미선택(`folder`), 권한 만료(`permission`, 자동 실행에서는 권한을 요청하지 않음), 쓰기·검사 오류를 `autoFailure`로 기록합니다. 영역은 `data-recovery-auto=failed`로, 상단 저장소 버튼은 `recovery-warning` 표시와 `외부 자동 백업 실패 · <사유>` 제목으로 알립니다. 사용자가 `폴더 접근 허용 후 지금 백업`을 누르면 권한을 다시 요청합니다. 끄기는 경고를 지우고 이미 만든 파일은 남깁니다.
 - 상태 기록: 기존 `portal-recovery-status-<app>-<태그16자|local>`에 `policy`(설정), `auto`(마지막 성공), `autoFailure`(마지막 실패)를 추가합니다. 서버 API·DB·권한 변경은 없습니다.
 - 설치형: 같은 웹 자산을 쓰므로 복구본 만들기·검사·복원이 동작합니다. 새 Electron profile 복원은 `desktop/scripts/recovery-check.cjs`로 검증합니다. 2026-12-20 E04부터 설치형은 앱 출처의 `fileSystem` 권한만 허용하므로 폴더 자동 백업·저장소 폴더 연결이 웹과 같이 동작합니다. 실제 OS 폴더 대화상자로 선택→켜기→파일 쓰기를 `desktop/scripts/folder-smoke.cjs`(Linux)로 검증합니다([desktop](desktop.md)).
+
+## 회귀 범위 확대와 외부 라이브러리 점검 (2026-12-24)
+
+2026-11-16 절의 6개 suite·24개 명령은 당시 기준입니다. 현재 기준선은 `scripts/regression.py`의 8개 suite·68개 명령입니다. 로그인·초대·삭제·관리자 화면은 `browser-portal`, Write Studio 편집·DB는 `browser-studio`, Edge Function 처리기는 `unit`, 초대·삭제·작업공간 SQL은 `sql`에서 실행합니다. `tests/`에 있는 파일이 어느 suite에도 없으면 `tests/release_gate.py`가 실패합니다.
+
+화면에 제공하는 외부 라이브러리 버전은 `ci/vendor/package.json`에 고정합니다. `python scripts/vendor_audit.py`는 6개 파일이 해당 npm 배포본과 같은지, 보통 이상 취약점이 있는지 확인합니다. 네트워크가 필요하므로 별도 workflow(`vendor-audit.yml`, 매주 월요일과 vendor 파일 변경 PR)에서 실행합니다. 알려진 예외와 사유는 스크립트의 `ACCEPTED`에 적습니다.

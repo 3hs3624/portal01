@@ -4,11 +4,11 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 import json
 from playwright.sync_api import sync_playwright,expect
-from write_studio_blocks import StudioHandler
+from write_studio_blocks import StudioHandler,chromium_executable
 
 def run(base):
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+  b=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage'])
   for app in ['markdown','insight']:
    c=b.new_context(accept_downloads=True,viewport={'width':1450,'height':1050});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    host='''<meta charset=utf-8><script src="/portal01/content-cloud.js"></script><script>window.__portalAuthenticated=true;window.PortalUserId='content-ui';window.cloud={};const canonical=w=>JSON.parse(JSON.stringify(w,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x));const client={auth:{getUser:async()=>({data:{user:{id:'content-ui'}}})},rpc:async(name,a)=>{const old=cloud[a.p_app];if(name==='portal_content_workspace_save'){if((old?.revision??null)!==a.p_expected)return {error:{code:'PT409'}};cloud[a.p_app]={hasWorkspace:true,revision:crypto.randomUUID(),savedAt:new Date().toISOString(),workspace:canonical(a.p_workspace),backend:'relational'};return {data:{hasWorkspace:true,revision:cloud[a.p_app].revision,savedAt:cloud[a.p_app].savedAt}}}if(name==='portal_content_workspace_info')return {data:old?{hasWorkspace:true,revision:old.revision,savedAt:old.savedAt,backend:'relational'}:{hasWorkspace:false,revision:null,backend:'relational'}};return {data:old?structuredClone(old):{hasWorkspace:false,revision:null,backend:'relational'}}}};window.PortalCloudAPI=PortalContentCloud.create(client,()=>__portalAuthenticated);</script><iframe src="/portal01/apps/APP/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'''.replace('APP',app)

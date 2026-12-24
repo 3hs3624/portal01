@@ -2,11 +2,11 @@
 from threading import Thread
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright,expect
-from write_studio_blocks import StudioHandler
+from write_studio_blocks import StudioHandler,chromium_executable
 
 def run(base):
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage']);c=b.new_context(viewport={'width':1500,'height':1000});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  b=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage']);c=b.new_context(viewport={'width':1500,'height':1000});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   c.route('**/autosave-host',lambda r:r.fulfill(content_type='text/html',body='<script>window.__portalAuthenticated=true;window.PortalUserId="autosave-test"</script><iframe src="/portal01/apps/markdown/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'))
   page.goto(base+'/autosave-host');f=page.frame_locator('iframe');f.locator('.block-editor-content').wait_for();fr=page.frames[1];fr.wait_for_function('()=>Boolean(!APP.loading&&ST.ready)');assert f.locator('#saveWorkspace').evaluate('(e)=>e.tagName')=='SPAN';assert f.get_by_role('button',name='저장',exact=True).count()==0
   fr.evaluate("storageAPI('preferences',{autoSave:false})");page.reload();f.locator('.block-editor-content').wait_for(state='attached');fr=page.frames[1];fr.wait_for_function('()=>Boolean(!APP.loading&&ST.ready&&ST.settings.autoSave)');assert fr.evaluate("$('#storageAutoSave').checked&&$('#storageAutoSave').disabled")

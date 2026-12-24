@@ -5,12 +5,12 @@ from pathlib import Path
 from urllib.parse import quote
 import json,re
 from playwright.sync_api import sync_playwright, expect
-from write_studio_blocks import StudioHandler,ROOT
+from write_studio_blocks import StudioHandler,ROOT,chromium_executable
 
 
 def run(base):
  with sync_playwright() as p:
-  browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage']);c=browser.new_context(viewport={'width':1600,'height':1200},accept_downloads=True);page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));c.add_init_script('window.__portalAuthenticated=true;window.PortalUserId="db-layout-tests";window.PortalStorage=localStorage;');c.route('**/portal01/db-host',lambda r:r.fulfill(content_type='text/html',body='<meta charset=utf-8><iframe src="/portal01/apps/markdown/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'));page.goto(base+'/portal01/db-host');f=page.frame_locator('iframe');f.locator('.block-editor-content').wait_for();fr=page.frames[1];fr.wait_for_function('!APP.loading')
+  browser=p.chromium.launch(executable_path=chromium_executable(),args=['--no-sandbox','--disable-dev-shm-usage']);c=browser.new_context(viewport={'width':1600,'height':1200},accept_downloads=True);page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));c.add_init_script('window.__portalAuthenticated=true;window.PortalUserId="db-layout-tests";window.PortalStorage=localStorage;');c.route('**/portal01/db-host',lambda r:r.fulfill(content_type='text/html',body='<meta charset=utf-8><iframe src="/portal01/apps/markdown/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'));page.goto(base+'/portal01/db-host');f=page.frame_locator('iframe');f.locator('.block-editor-content').wait_for();fr=page.frames[1];fr.wait_for_function('!APP.loading')
   fields=[{'id':'title','name':'이름','type':'text'},{'id':'status','name':'상태','type':'select'},{'id':'date','name':'회의 일자','type':'date'},{'id':'end','name':'종료일','type':'date'},{'id':'value','name':'금액','type':'number'},{'id':'lat','name':'위도','type':'number'},{'id':'lng','name':'경도','type':'number'},{'id':'content','name':'내용','type':'text'}]
   records=[{'id':'r'+str(i),'title':'Report '+str(i),'status':'진행 중' if i%2==0 else '완료','date':'2026-11-'+str(i%20+1).zfill(2),'end':'2026-11-'+str(i%20+2).zfill(2),'value':i-3,'lat':37+i/100,'lng':127+i/100,'content':'body '+str(i),'createdBy':'Tester'} for i in range(27)]
   def reset(data=None):

@@ -9,6 +9,8 @@ app.setPath('userData', path.join(app.getPath('appData'), 'Portal01-Preview'));
 const root = app.isPackaged ? path.join(process.resourcesPath,'web') : path.resolve(__dirname,'..','staged-web');
 const SAFE_PREFERENCES = {nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true};
 const windows = new Set();
+const UNSAVED_DIALOG = {type:'warning',title:'Portal01 Preview',message:'저장되지 않은 변경 내용이 있습니다.',
+  detail:'저장하지 않고 닫으면 마지막 저장 이후의 변경 내용이 사라질 수 있습니다.',buttons:['계속 편집','저장하지 않고 닫기'],defaultId:0,cancelId:0,noLink:true};
 function createWindow(url = ORIGIN + '/portal01/') {
   const win = new BrowserWindow({width:1440,height:960,minWidth:900,minHeight:600,show:false,
     title:'Portal01 Preview',webPreferences:{...SAFE_PREFERENCES}});
@@ -25,6 +27,11 @@ function harden(contents) {
   });
   contents.on('will-navigate',(event,target)=>{if(!appURL(target))event.preventDefault();});
   contents.on('will-attach-webview',event=>event.preventDefault());
+  // Electron cancels a close silently when the page reports unsaved changes (beforeunload), which looks like a frozen window. Ask instead.
+  contents.on('will-prevent-unload',event=>{
+    const win=BrowserWindow.fromWebContents(contents),options=UNSAVED_DIALOG;
+    if((win?dialog.showMessageBoxSync(win,options):dialog.showMessageBoxSync(options))===1)event.preventDefault();
+  });
   contents.setWindowOpenHandler(details=>{
     const decision=windowOpenDecision(details);
     if(decision==='external'){shell.openExternal(details.url).catch(()=>{});return {action:'deny'};}
