@@ -18,7 +18,7 @@
 
 1. 기존 docs/design의 현재 기능과 코드 근거를 확인합니다. scripts/build_deliverables.py의 기준 SHA와 계획 내용을 실제 변경 범위에 맞춰 검토합니다. 날짜/승인/테스트 성공을 추정하지 않습니다.
 2. `python scripts/build_deliverables.py`로 Markdown17종과 manifest.json을 생성합니다. 네 정의서는 원본 경로를 그대로 참조합니다.
-3. manifest.json의 source_hashes와 문서별sha256을 비교합니다. 변경된 역할의 Google Docs를 drive-publication.json의 기존 ID로 갱신합니다. 이 스크립트 자체는 Drive에 쓰거나 앱을 배포하지 않습니다.
+3. manifest.json의 source_hashes와 문서별sha256을 비교합니다. 변경된 역할의 문서는 회사 기준양식 Office 파일로 다시 만들어 drive-publication.json의 `office_files`에 기록합니다(규칙은 AGENTS.md). 이전 버전 파일은 `99_이전자료` 폴더로 옮깁니다. 이 스크립트 자체는 Drive에 쓰거나 앱을 배포하지 않습니다.
 4. 기존 계획/이력은 통째 교체하지 않고 날짜별 상태/변경만 추가합니다. 발행 본문/제목/표 셀과 부모 폴더를 확인한 뒤 publication manifest의 해시/검증일을 갱신합니다.
 5. 이전 계획 대비 실행/실패/미완료를 작업 기록에 추가합니다. 사용자 검수·운영 OS·부하·인쇄 검증이 없으면 별도 미검증으로 유지합니다.
 
