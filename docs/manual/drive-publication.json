@@ -18,27 +18,29 @@
     "location": "내 드라이브 > Claude > Portal(Tool)",
     "parent_folder": "1Yk7OBLZry5HrkydkbevMDdcctzzCzzDn",
     "source": "manual-content.json",
-    "previous_version": "v0.10 (2026-11-17) 문서는 같은 폴더에 그대로 둠",
+    "previous_version": "v0.10 (2026-11-17) 문서도 같은 양식으로 바꿔 같은 폴더에 둠",
+    "format": "회사 기준양식 A형(Word). 내용은 그대로 두고 표지·문서 변경 이력·목차·머리글·바닥글을 적용(2026-12-25). 새 문서로 올려 ID와 링크가 바뀜",
+    "previous_format_folder": "13w25ZhCijQSa53FIhP_sLGvCazYAqqu8",
     "documents": [
       {
         "title": "3HS Biz Portal 사용자 매뉴얼 - 포털 공통·시스템관리 v0.20",
-        "document_id": "1ApWDm9CZWKnP2hI2Vv6qCLJYsTOTpsiy4Xs2LEy9Vm4",
-        "url": "https://docs.google.com/document/d/1ApWDm9CZWKnP2hI2Vv6qCLJYsTOTpsiy4Xs2LEy9Vm4"
+        "document_id": "1U-f9AwmUZwiS_h6AbZe-D9eyPw7wC7U3FFCMKYJTz-k",
+        "url": "https://docs.google.com/document/d/1U-f9AwmUZwiS_h6AbZe-D9eyPw7wC7U3FFCMKYJTz-k"
       },
       {
         "title": "3HS Biz Portal 사용자 매뉴얼 - Write Studio v0.20",
-        "document_id": "1JBZLYy8z_lvZC0TX2VdI3YsgwOyAzoh1O4i6EfQT-3g",
-        "url": "https://docs.google.com/document/d/1JBZLYy8z_lvZC0TX2VdI3YsgwOyAzoh1O4i6EfQT-3g"
+        "document_id": "1cU_kj4HjBODjKAXEXOy5tjtjwIG7htJCM8_og1wyuiY",
+        "url": "https://docs.google.com/document/d/1cU_kj4HjBODjKAXEXOy5tjtjwIG7htJCM8_og1wyuiY"
       },
       {
         "title": "3HS Biz Portal 사용자 매뉴얼 - Project Management v0.20",
-        "document_id": "1-vEDn7n2LEzZ_VFhRXQ-pg9m8OlixCQpBXw8kkUFbdk",
-        "url": "https://docs.google.com/document/d/1-vEDn7n2LEzZ_VFhRXQ-pg9m8OlixCQpBXw8kkUFbdk"
+        "document_id": "1-8Qklh87LxUm3UTCdm4hqIUSwcdV8tZs-HIS058Ey54",
+        "url": "https://docs.google.com/document/d/1-8Qklh87LxUm3UTCdm4hqIUSwcdV8tZs-HIS058Ey54"
       },
       {
         "title": "3HS Biz Portal 사용자 매뉴얼 - Insight BI v0.20",
-        "document_id": "1PyoRponrYd0x4t0jKthwNTPKBJGQpA77BSAbUMW4Ikc",
-        "url": "https://docs.google.com/document/d/1PyoRponrYd0x4t0jKthwNTPKBJGQpA77BSAbUMW4Ikc"
+        "document_id": "1VNMg58EF5tNrZ6yOD_tQ1vwtvlCmFsOOYOqZvTIZHzU",
+        "url": "https://docs.google.com/document/d/1VNMg58EF5tNrZ6yOD_tQ1vwtvlCmFsOOYOqZvTIZHzU"
       }
     ]
   }
