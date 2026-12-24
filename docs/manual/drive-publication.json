@@ -18,8 +18,9 @@
     "location": "내 드라이브 > Claude > Portal(Tool)",
     "parent_folder": "1Yk7OBLZry5HrkydkbevMDdcctzzCzzDn",
     "source": "manual-content.json",
-    "previous_version": "v0.10 (2026-11-17) Word 파일은 99_이전자료 폴더(1QTc-yDwmGr0RG1eC6VMUTO5OD2wfv2lg)",
-    "format": "회사 기준양식 A형 Word 파일(office_files, 2026-12-25). 내용은 그대로 둠. documents의 Google 문서는 같은 양식의 이전 발행본이며 삭제하지 않음",
+    "previous_version": "v0.10 (2026-11-17) Word 파일은 99_이전자료 폴더(13w25ZhCijQSa53FIhP_sLGvCazYAqqu8)",
+    "format": "회사 기준양식 A형 Word 파일(office_files, 2026-12-25). 내용은 그대로 둠. documents의 Google 문서는 같은 양식의 이전 발행본이며 삭제하지 않고 superseded_google_docs_folder로 옮김",
+    "superseded_google_docs_folder": "1w48QS8tPPbnnNfnCW3B1AJppOcflmY2K",
     "previous_format_folder": "13w25ZhCijQSa53FIhP_sLGvCazYAqqu8",
     "documents": [
       {
