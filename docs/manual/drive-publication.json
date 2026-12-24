@@ -18,27 +18,60 @@
     "location": "내 드라이브 > Claude > Portal(Tool)",
     "parent_folder": "1Yk7OBLZry5HrkydkbevMDdcctzzCzzDn",
     "source": "manual-content.json",
-    "previous_version": "v0.10 (2026-11-17) 문서는 같은 폴더에 그대로 둠",
+    "previous_version": "v0.10 (2026-11-17) Word 파일은 99_이전자료 폴더(13w25ZhCijQSa53FIhP_sLGvCazYAqqu8)",
+    "format": "회사 기준양식 A형 Word 파일(office_files, 2026-12-25). 내용은 그대로 둠. documents의 Google 문서는 같은 양식의 이전 발행본이며 삭제하지 않고 superseded_google_docs_folder로 옮김",
+    "superseded_google_docs_folder": "1w48QS8tPPbnnNfnCW3B1AJppOcflmY2K",
+    "previous_format_folder": "13w25ZhCijQSa53FIhP_sLGvCazYAqqu8",
     "documents": [
       {
         "title": "3HS Biz Portal 사용자 매뉴얼 - 포털 공통·시스템관리 v0.20",
-        "document_id": "1ApWDm9CZWKnP2hI2Vv6qCLJYsTOTpsiy4Xs2LEy9Vm4",
-        "url": "https://docs.google.com/document/d/1ApWDm9CZWKnP2hI2Vv6qCLJYsTOTpsiy4Xs2LEy9Vm4"
+        "document_id": "1U-f9AwmUZwiS_h6AbZe-D9eyPw7wC7U3FFCMKYJTz-k",
+        "url": "https://docs.google.com/document/d/1U-f9AwmUZwiS_h6AbZe-D9eyPw7wC7U3FFCMKYJTz-k"
       },
       {
         "title": "3HS Biz Portal 사용자 매뉴얼 - Write Studio v0.20",
-        "document_id": "1JBZLYy8z_lvZC0TX2VdI3YsgwOyAzoh1O4i6EfQT-3g",
-        "url": "https://docs.google.com/document/d/1JBZLYy8z_lvZC0TX2VdI3YsgwOyAzoh1O4i6EfQT-3g"
+        "document_id": "1cU_kj4HjBODjKAXEXOy5tjtjwIG7htJCM8_og1wyuiY",
+        "url": "https://docs.google.com/document/d/1cU_kj4HjBODjKAXEXOy5tjtjwIG7htJCM8_og1wyuiY"
       },
       {
         "title": "3HS Biz Portal 사용자 매뉴얼 - Project Management v0.20",
-        "document_id": "1-vEDn7n2LEzZ_VFhRXQ-pg9m8OlixCQpBXw8kkUFbdk",
-        "url": "https://docs.google.com/document/d/1-vEDn7n2LEzZ_VFhRXQ-pg9m8OlixCQpBXw8kkUFbdk"
+        "document_id": "1-8Qklh87LxUm3UTCdm4hqIUSwcdV8tZs-HIS058Ey54",
+        "url": "https://docs.google.com/document/d/1-8Qklh87LxUm3UTCdm4hqIUSwcdV8tZs-HIS058Ey54"
       },
       {
         "title": "3HS Biz Portal 사용자 매뉴얼 - Insight BI v0.20",
-        "document_id": "1PyoRponrYd0x4t0jKthwNTPKBJGQpA77BSAbUMW4Ikc",
-        "url": "https://docs.google.com/document/d/1PyoRponrYd0x4t0jKthwNTPKBJGQpA77BSAbUMW4Ikc"
+        "document_id": "1VNMg58EF5tNrZ6yOD_tQ1vwtvlCmFsOOYOqZvTIZHzU",
+        "url": "https://docs.google.com/document/d/1VNMg58EF5tNrZ6yOD_tQ1vwtvlCmFsOOYOqZvTIZHzU"
+      }
+    ],
+    "office_files": [
+      {
+        "title": "PTL_ES801-01_사용자_매뉴얼_-_포털_공통·시스템관리_v0.20.docx",
+        "file_id": "16ixAFHZ6rNUzRxzW018mioFSCdj20ZWK",
+        "url": "https://drive.google.com/file/d/16ixAFHZ6rNUzRxzW018mioFSCdj20ZWK/view",
+        "parent_folder": "1Yk7OBLZry5HrkydkbevMDdcctzzCzzDn",
+        "sha256": "85866e3f3769d12007678e3a43985b67b54843b1b746e0f76dbca12a0585f62b"
+      },
+      {
+        "title": "PTL_ES801-02_사용자_매뉴얼_-_Write_Studio_v0.20.docx",
+        "file_id": "1iMqKSgLLsuoWrCdrWZjkHz0vEXHWaS2B",
+        "url": "https://drive.google.com/file/d/1iMqKSgLLsuoWrCdrWZjkHz0vEXHWaS2B/view",
+        "parent_folder": "1Yk7OBLZry5HrkydkbevMDdcctzzCzzDn",
+        "sha256": "1847197eb416fd66a11f1a404b4444a367fb76ae0a8a52b8a6c025bb8bb65c42"
+      },
+      {
+        "title": "PTL_ES801-03_사용자_매뉴얼_-_Project_Management_v0.20.docx",
+        "file_id": "1TWC1F3TqfXB3X5bgrNxWceKtCz7oy061",
+        "url": "https://drive.google.com/file/d/1TWC1F3TqfXB3X5bgrNxWceKtCz7oy061/view",
+        "parent_folder": "1Yk7OBLZry5HrkydkbevMDdcctzzCzzDn",
+        "sha256": "d956ac1916d4931128e263b80e89a68637a9ab78a6e02dedaa164e965cda8b2e"
+      },
+      {
+        "title": "PTL_ES801-04_사용자_매뉴얼_-_Insight_BI_v0.20.docx",
+        "file_id": "1U58ustTDJO6XF7B41cTRe6KWATrJBqWq",
+        "url": "https://drive.google.com/file/d/1U58ustTDJO6XF7B41cTRe6KWATrJBqWq/view",
+        "parent_folder": "1Yk7OBLZry5HrkydkbevMDdcctzzCzzDn",
+        "sha256": "03760430a44795b2ed195b937a7e1f02cb1f17f198e2d5d1196db1b83791187f"
       }
     ]
   }
