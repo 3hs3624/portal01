@@ -17,7 +17,9 @@
 
 ## 실행 결과 (로컬 Linux)
 
-- `scripts/regression.py` 8 suite·68 명령: 로컬 68/68 통과. CI·병합·배포 결과는 후속 기록에 추가합니다.
+- `scripts/regression.py` 8 suite·68 명령: 로컬 68/68 통과. PR CI도 8 suite 전부와 `vendor-audit` 통과.
+- 병합 [PR 23](https://github.com/3hs3624/portal01/pull/23) 7d257e8, 웹 배포 [성공](https://github.com/3hs3624/portal01/actions/runs/51489902506). 배포된 사이트의 직접 접속 확인은 작업 환경의 네트워크 제한으로 미검증입니다.
+- 설치형 [개발판 실행](https://github.com/3hs3624/portal01/actions/runs/51488483791): Windows, Linux, Mac Intel의 스모크·창 시험·패키징 통과. Mac ARM은 2026-12-24 11:20(KST) 현재 실행 대기로 미확인입니다.
 - `scripts/vendor_audit.py`: 6개 파일 일치, 차단 대상 취약점 0건. 참고로 남은 항목은 KaTeX 0.16.22(낮음)와 ExcelJS의 `unzipper`·`uuid`(브라우저 파일에 해당 기능이 없거나 쓰지 않음)입니다.
 - `desktop`: `npm test` 4/4, `window-smoke.cjs` PASS 4줄.
 
