@@ -1,3 +1,5 @@
 __pycache__/
 work/
 node_modules/
+customer-kit/customers/
+.env

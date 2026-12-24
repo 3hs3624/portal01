@@ -1,0 +1,40 @@
+# 고객사 구축 키트
+
+새 고객사의 포털을 설치할 파일 묶음을 설정 파일 하나로 만듭니다. 기존 포털의 동작이나 운영 서버는 바꾸지 않습니다.
+
+## 만들기
+
+1. `customer.example.json`을 `customer-kit/customers/<이름>.json`으로 복사해 네 값을 채웁니다. 이 폴더는 커밋되지 않습니다.
+   - `name`: 폴더 이름으로 쓸 영문 이름
+   - `siteOrigin`: 포털을 올릴 웹 주소(경로 없이)
+   - `supabaseUrl`: 고객사 Supabase 프로젝트 주소
+   - `publishableKey`: 공개 키. 비밀 키를 넣으면 만들기를 거부합니다.
+2. 저장소 루트에서 실행합니다. Python 3.9 이상과 Git이 필요합니다.
+
+```sh
+python scripts/build_customer_kit.py --config customer-kit/customers/<이름>.json
+python scripts/build_customer_kit.py --verify work/customer/<이름>
+```
+
+결과 폴더의 `INSTALL.md`에 고객사 주소가 채워진 설치 순서가 있습니다.
+
+| 결과 | 내용 |
+|---|---|
+| `web/portal01` | 접속 주소와 접속 허용 정책을 고객사 값으로 바꾼 웹 파일 |
+| `database` | 전체 설치 SQL, 설치 확인 SQL, 첫 관리자 SQL, 단계별 원본 |
+| `supabase` | 허용 주소를 고객사 값으로 바꾼 서버 함수 3개 |
+| `tools` | 서버 백업·복원 도구 |
+| `kit.json` | 원본 커밋과 파일별 해시 |
+
+## SQL을 추가하거나 바꿀 때
+
+1. `install-order.json`에 새 단계를 넣습니다. `scripts/spec_catalog.py`의 목록도 같이 바꿉니다.
+2. `node scripts/build_install_check.mjs`로 확인 SQL을 다시 만듭니다. 준비는 `npm ci --prefix ci`와 `PGLITE_MODULE` 지정입니다.
+3. `customer_install_sql`, `customer_backup` 검사가 빈 데이터베이스 설치와 백업·복원을 확인합니다.
+
+## 제한
+
+- 웹 경로는 `/portal01/`로 고정입니다.
+- 로고·상호 등 화면 문구는 바꾸지 않습니다.
+- 설치형(Electron) 고객사판은 만들지 않습니다.
+- Supabase 프로젝트 생성, 메일 설정, SQL 실행, 웹 서버 업로드는 담당자가 합니다.

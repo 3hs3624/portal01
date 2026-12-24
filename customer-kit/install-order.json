@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "steps": [
+    {"id": "01-workspaces", "file": "portal-workspaces.sql", "title": "작업공간 저장"},
+    {"id": "02-admin", "file": "portal-admin.sql", "title": "사용자·역할·로그"},
+    {"id": "03-admin-update", "file": "portal-admin-update.sql", "title": "관리 기능 보완"},
+    {"id": "04-invitations", "file": "supabase/migrations/202611030001_user_invitations.sql", "title": "사용자 초대"},
+    {"id": "05-user-deletion", "file": "supabase/migrations/20261103062618_user_deletion.sql", "title": "사용자 삭제"},
+    {"id": "06-log-retention", "file": "supabase/migrations/20261103062619_log_retention.sql", "title": "로그 보관·자동 정리"},
+    {"id": "07-projects", "file": "portal-projects-relational.sql", "title": "프로젝트 저장"},
+    {"id": "08-projects-consistency", "file": "portal-projects-consistency.sql", "title": "프로젝트 정합성"},
+    {"id": "09-content", "file": "portal-content-relational.sql", "title": "문서·대시보드 저장"},
+    {"id": "10-item-sharing", "file": "portal-item-sharing.sql", "title": "항목 공유"},
+    {"id": "11-item-versions", "file": "portal-item-versions.sql", "title": "공유본 이전 버전"},
+    {"id": "12-metadata", "file": "portal-metadata-governance.sql", "title": "메타데이터 승인"},
+    {"id": "13-metadata-change-control", "file": "portal-metadata-change-control.sql", "title": "긴급·예약 변경"}
+  ]
+}

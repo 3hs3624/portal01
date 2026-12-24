@@ -1,0 +1,45 @@
+"""Customer kit: settings validation, address replacement, no secrets or leftovers, and tamper detection."""
+from pathlib import Path
+import base64,json,re,shutil,subprocess,sys
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
+import build_customer_kit as kit
+work=ROOT/'work/customer-kit-test';shutil.rmtree(work,ignore_errors=True);work.mkdir(parents=True)
+good={'name':'demo-corp','siteOrigin':'https://portal.demo.example','supabaseUrl':'https://zyxwvutsrqponmlkjihg.supabase.co','publishableKey':'sb_publishable_demo-key_0123456789'}
+def load(**changes):
+ p=work/'c.json';p.write_text(json.dumps({**good,**changes}));return kit.load_config(p)
+jwt=lambda role:'.'.join(base64.urlsafe_b64encode(json.dumps(x).encode()).decode().rstrip('=') for x in [{'alg':'HS256'},{'role':role}])+'.sig'
+assert load()==good and load(publishableKey=jwt('anon'))
+for bad in [{'publishableKey':'sb_secret_0123456789abcdef'},{'publishableKey':jwt('service_role')},{'publishableKey':'a.b.c'},{'publishableKey':'sb_publishable_REPLACE_ME'},{'siteOrigin':'http://portal.demo.example'},{'siteOrigin':'https://portal.demo.example/portal01/'},{'supabaseUrl':good['supabaseUrl']+'/'},{'supabaseUrl':"https://x.example; script-src *"},{'name':'../up'},{'extra':1}]:
+ try:load(**bad)
+ except ValueError:continue
+ raise AssertionError('accepted '+str(bad))
+try:kit.load_config(ROOT/'customer-kit/customer.example.json')
+except ValueError:pass
+else:raise AssertionError('the example must not be deployable')
+(work/'c.json').write_text(json.dumps(good));out=work/'out'
+run=lambda *a:subprocess.run([sys.executable,'scripts/build_customer_kit.py',*map(str,a)],cwd=ROOT,capture_output=True,text=True)
+r=run('--config',work/'c.json','--output',out);assert r.returncode==0,r.stderr
+r=run('--config',work/'c.json','--output',out);assert r.returncode==1 and '이미 있습니다' in r.stderr and (out/'kit.json').exists()
+original=json.loads((ROOT/'auth-config.json').read_text());web=out/'web/portal01'
+assert json.loads((web/'auth-config.json').read_text())=={k:good[k] for k in ['supabaseUrl','publishableKey']}
+pages=[p for p in web.rglob('*.html') if ("connect-src 'self' "+good['supabaseUrl']+';') in p.read_text()];assert len(pages)==7,pages
+for p in out.rglob('*'):
+ if not p.is_file():continue
+ data=p.read_bytes();name=str(p.relative_to(out))
+ assert original['supabaseUrl'].split('//')[1].split('.')[0].encode() not in data,name+' still names the original project'
+ assert original['publishableKey'].encode() not in data,name
+ if name.startswith('supabase/'):assert b'3hs3624.github.io' not in data,name
+for p in (ROOT/'apps').rglob('*.js'):assert (web/p.relative_to(ROOT)).read_bytes()==p.read_bytes(),p # Only addresses change.
+for name in kit.FUNCTIONS:assert good['siteOrigin'] in (out/'supabase/functions'/name/'handler.mjs').read_text()
+guide=(out/'INSTALL.md').read_text();assert 'https://portal.demo.example/portal01/' in guide and '--project-ref zyxwvutsrqponmlkjihg' in guide and '{{ .Token }}' in guide
+for f in re.findall(r'`((?:database|tools|web)/?[\w./-]*)`',guide):assert (out/f).exists(),f
+steps=[p.name for p in sorted((out/'database/steps').iterdir())];assert steps==[s['id']+'.sql' for s in kit.steps()]
+assert (out/'database/install.sql').read_text()==kit.install_sql()
+assert run('--verify',out).returncode==0
+with (web/'app.js').open('a') as f:f.write(' ')
+r=run('--verify',out);assert r.returncode==1 and 'app.js' in r.stderr
+shutil.copyfile(ROOT/'app.js',web/'app.js');(web/'extra.js').write_text('');r=run('--verify',out);assert r.returncode==1 and 'extra.js' in r.stderr
+# The operating portal itself must keep one address across its settings and every page policy.
+for p in [ROOT/'index.html',ROOT/'404.html',ROOT/'cloud-setup.html',*(ROOT/'apps').glob('*/*.html')]:
+ assert set(re.findall(r'https://[a-z0-9]{20}\.supabase\.co',p.read_text()))=={original['supabaseUrl']},p
+shutil.rmtree(work);print('PASS settings validation, secret refusal, address replacement, guide values, integrity check and single operating address')

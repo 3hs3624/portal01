@@ -26,7 +26,8 @@
 - 새 테스트 5개: `item_versions_sql.mjs`, `item_versions_ui.py`, `sharing_cloud.cjs`, `trash_model.cjs`, `write_studio_trash.py`.
 - `scripts/regression.py` 8 suite·73 명령: 로컬 73/73 통과. PR CI 8 suite도 모두 통과.
 - 병합 [PR 25](https://github.com/3hs3624/portal01/pull/25) dccd97b, 웹 배포 [성공](https://github.com/3hs3624/portal01/actions/runs/51511823486).
-- 운영 Supabase 적용, 실제 두 계정의 공유·복원, 배포 사이트 직접 조작은 미검증입니다.
+- 운영 Supabase: 2026-12-24 소유자가 SQL Editor에서 `portal-item-versions.sql`을 실행했고 성공 결과(`Success. No rows returned`)를 화면으로 확인했습니다.
+- 운영 화면의 이전 버전 목록, 실제 두 계정의 공유·복원은 미검증입니다.
 
 ## 남은 범위와 복구 경로
 
