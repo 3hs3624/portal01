@@ -62,5 +62,7 @@ chmod 644 ap/db-ca.crt # 공개 인증서이며 컨테이너의 일반 계정이
  echo 'HTTPS_PORT=443'
 } > ap/.env
 mkdir -p ap/certs
+# 컨테이너(root)에서 실행해도 이 폴더의 소유자가 읽을 수 있게 합니다. Windows에서는 필요 없어 실패해도 넘어갑니다.
+[ -z "$PC" ] || chown -R "$(stat -c %u:%g .)" ap/.env ap/certs ap/db-ca.crt db/.env db/tls 2>/dev/null || true
 echo '완료: ap/.env, db/.env, DB 연결 인증서를 만들었습니다.'
 [ -n "$PC" ] || echo '다음: ap/.env의 SMTP 값을 채우고 ap/certs에 fullchain.pem, privkey.pem을 넣으세요.'

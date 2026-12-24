@@ -24,7 +24,7 @@ if (-not (Test-Path 'ap/.env') -or -not (Test-Path 'db/.env')) {
 }
 Step '2/4 AP와 DB 시작'
 docker compose up -d --wait
-if ($LASTEXITCODE) { docker compose ps -a; Fail "컨테이너가 시작되지 않았습니다. 포트 {{SITE_PORT}}, {{MAIL_PORT}}, 15432를 다른 프로그램이 쓰는지 확인하세요." }
+if ($LASTEXITCODE) { docker compose ps -a; Fail "컨테이너가 시작되지 않았습니다. 위 메시지를 확인하세요. 포트 오류라면 {{SITE_PORT}}, {{MAIL_PORT}}, 15432를 다른 프로그램이 쓰는지 확인하세요." }
 Step '3/4 설치 도구 준비'
 docker compose --profile tools build --quiet installer
 if ($LASTEXITCODE) { Fail '설치 도구를 만들지 못했습니다.' }
