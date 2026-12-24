@@ -1,4 +1,6 @@
 """Shared workspace UI and native app behavior, using isolated local data only."""
+import base64
+import gzip
 import os
 import json
 from pathlib import Path
@@ -27,6 +29,8 @@ def run(base):
    assert f.locator('#portal-app-sidebar').bounding_box()['width']==227
    assert f.locator('.portal-workspace-header').bounding_box()['height']==67
    if app=='projects':
+    guide=gzip.decompress(base64.b64decode(f.locator('#dash-tpl').text_content().strip())).decode()
+    assert '저장소 설정' not in guide and '상단의 <b>저장소</b>에서' in guide,'WBS window must describe the current storage menu'
     assert f.locator('[data-tab]').count()==1 and f.locator('[data-tab=store],#tab-store,#stbox,#cmodal').count()==0,'PM must not keep a separate WBS-PM storage menu'
     f.locator('#tab-list').wait_for(state='visible');assert f.locator('.title-row h1').inner_text()=='프로젝트 관리'
     expect(f.locator('#btn-new')).to_be_enabled();assert frame.evaluate('PortalWorkspaceAdapter.isEmpty()')==False,'PM must start on the working copy without a folder connection'
