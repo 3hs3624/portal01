@@ -13,6 +13,7 @@ services:
       PORTAL_ANON_KEY: ${ANON_KEY:?setup.sh를 먼저 실행하세요}
     volumes:
       - ./nginx/portal.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/site.inc.template:/etc/nginx/templates/site.inc.template:ro
       - ./nginx/api.inc:/etc/nginx/api.inc:ro
       - ./web:/srv/web:ro
       - ./mail:/srv/mail:ro

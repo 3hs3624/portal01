@@ -32,8 +32,11 @@ def load_config(path):
  c=json.loads(Path(path).read_text(encoding='utf-8'))
  docker=isinstance(c,dict) and 'target' in c;fields=DOCKER_FIELDS if docker else FIELDS
  if not isinstance(c,dict) or set(c)!=fields:raise ValueError('설정 항목은 '+', '.join(sorted(fields))+' '+str(len(fields))+'개여야 합니다.')
- if docker and c['target']!='docker':raise ValueError('target: docker만 쓸 수 있습니다. Supabase 클라우드 설치에는 이 항목을 넣지 않습니다.')
+ if docker and c['target'] not in ('docker','docker-pc'):raise ValueError('target: docker 또는 docker-pc만 쓸 수 있습니다. Supabase 클라우드 설치에는 이 항목을 넣지 않습니다.')
  if not isinstance(c['name'],str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,40}',c['name']):raise ValueError('name: 영문 소문자·숫자·하이픈으로 41자 이내여야 합니다.')
+ if docker and c['target']=='docker-pc':
+  if not re.fullmatch(r'http://localhost:[1-9]\d{3,4}',c['siteOrigin'] if isinstance(c['siteOrigin'],str) else '') or not 1024<=int(c['siteOrigin'].rsplit(':',1)[1])<65535:raise ValueError('siteOrigin: PC용은 http://localhost:포트 형식이며 포트는 1024~65534입니다.')
+  return c
  https_origin(c['siteOrigin'],'siteOrigin')
  if docker:return c
  https_origin(c['supabaseUrl'],'supabaseUrl');check_key(c['publishableKey']);return c
@@ -98,9 +101,14 @@ def finish(destination,config,url,sha,dirty):
 
 def build_docker(c,destination,sha,dirty):
  """AP server (web, sign-in, data API, files) and DB server (standard PostgreSQL) as two Docker Compose folders."""
- origin=c['siteOrigin'];values={'NAME':c['name'],'SITE_ORIGIN':origin,'SITE_URL':origin+BASE_PATH,'SITE_HOST':urlsplit(origin).netloc,'SOURCE':sha[:12]+(' (커밋되지 않은 변경 포함)' if dirty else '')}
- for p in sorted((KIT/'docker').rglob('*')):
-  if p.is_file():write(destination/p.relative_to(KIT/'docker'),fill(p.read_text(encoding='utf-8'),values,p.name))
+ origin=c['siteOrigin'];pc=c['target']=='docker-pc';port=urlsplit(origin).port or 443
+ values={'NAME':c['name'],'SITE_ORIGIN':origin,'SITE_URL':origin+BASE_PATH,'SITE_HOST':urlsplit(origin).netloc,'SITE_SCHEME':urlsplit(origin).scheme,'SITE_PORT':str(port),'MAIL_PORT':str(port+1),'SOURCE':sha[:12]+(' (커밋되지 않은 변경 포함)' if dirty else '')}
+ for source_dir in [KIT/'docker',*([KIT/'docker-pc'] if pc else [])]: # The PC edition adds to and replaces files of the server edition.
+  for p in sorted(source_dir.rglob('*')):
+   if not p.is_file():continue
+   text=fill(p.read_text(encoding='utf-8'),values,p.name)
+   # Windows PowerShell 5.1 reads Korean correctly only with a BOM; cmd.exe needs CRLF.
+   write(destination/p.relative_to(source_dir),text.replace('\n','\r\n').encode('utf-8-sig' if p.suffix=='.ps1' else 'utf-8') if p.suffix in ('.ps1','.cmd') else text)
  write_web(destination/'ap/web'/BASE_PATH.strip('/'),origin,'provided-by-the-web-server')
  for name in FUNCTIONS:write(destination/'ap/functions'/name/'handler.mjs',(ROOT/'supabase/functions'/name/'handler.mjs').read_bytes())
  sql=destination/'db/sql';write(sql/'install.sql',docker_sql(install_sql()))
@@ -115,7 +123,7 @@ def build(config,destination):
  c=config;destination=Path(destination).resolve()
  if destination.exists():raise ValueError('출력 폴더가 이미 있습니다: '+str(destination))
  sha,dirty=source()
- if c.get('target')=='docker':return build_docker(c,destination,sha,dirty)
+ if 'target' in c:return build_docker(c,destination,sha,dirty)
  write_web(destination/'web'/BASE_PATH.strip('/'),c['supabaseUrl'],c['publishableKey'])
  write(destination/'database/install.sql',install_sql())
  for name in ['install-check.sql','first-admin.sql']:write(destination/'database'/name,(KIT/name).read_bytes())

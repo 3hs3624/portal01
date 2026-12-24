@@ -58,6 +58,11 @@ assert not list(d.rglob('.env')) and not (d/'db/tls').exists()
 hosted=kit.install_sql().splitlines();assert set(hosted)-set(text['db/sql/install.sql'].splitlines())=={l for l in hosted if 'pg_cron' in l or 'cron.schedule' in l or l.startswith('-- Cron wakes')}
 for name in kit.FUNCTIONS:assert text['ap/functions/'+name+'/handler.mjs']==(ROOT/'supabase/functions'/name/'handler.mjs').read_text()
 assert run('--verify',d).returncode==0
+pc=json.loads((ROOT/'customer-kit/customer.docker-pc.example.json').read_text());assert load_docker(pc)==pc
+for origin in ['https://localhost:8480','http://localhost','http://localhost:80','http://localhost:65535','http://192.168.0.2:8480','http://localhost:8480/']:
+ try:load_docker({**pc,'siteOrigin':origin})
+ except ValueError:continue
+ raise AssertionError('accepted '+origin)
 # The operating portal itself must keep one address across its settings and every page policy.
 for p in [ROOT/'index.html',ROOT/'404.html',ROOT/'cloud-setup.html',*(ROOT/'apps').glob('*/*.html')]:
  assert set(re.findall(r'https://[a-z0-9]{20}\.supabase\.co',p.read_text()))=={original['supabaseUrl']},p

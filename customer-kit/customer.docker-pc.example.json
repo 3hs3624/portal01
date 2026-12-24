@@ -1,0 +1,5 @@
+{
+  "target": "docker-pc",
+  "name": "my-pc",
+  "siteOrigin": "http://localhost:8480"
+}

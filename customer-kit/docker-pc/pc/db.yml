@@ -1,0 +1,12 @@
+services:
+  tools:
+    # Shares the web container's network so that attachments are read from the internal address on localhost.
+    network_mode: service:web
+    environment: {SUPABASE_URL: 'http://localhost:8080'}
+  installer:
+    profiles: [tools]
+    build: ./tools
+    image: portal-tools
+    entrypoint: [sh, /pc/installer.sh]
+    environment: {PGHOST: db, PGUSER: postgres, PGDATABASE: postgres, PGPASSWORD: '${POSTGRES_PASSWORD}', PGSSLMODE: require, API_URL: 'http://web:8080', SERVICE_ROLE_KEY: '${SERVICE_ROLE_KEY}'}
+    volumes: ['./sql:/sql:ro', '../pc:/pc:ro', '../ap/functions/create-user.mjs:/app/create-user.mjs:ro']

@@ -1,0 +1,9 @@
+# PC 한 대용. AP와 DB는 서버용과 같은 컨테이너로 나뉘고, 모든 주소는 이 PC에서만 열립니다.
+name: portal
+include:
+  - path: [db/compose.yml, pc/db.yml]
+    project_directory: db
+    env_file: db/.env
+  - path: [ap/compose.yml, pc/ap.yml]
+    project_directory: ap
+    env_file: ap/.env

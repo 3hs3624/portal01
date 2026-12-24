@@ -5,7 +5,7 @@ proxy_http_version 1.1;
 proxy_set_header Host $host;
 proxy_set_header X-Real-IP $remote_addr;
 proxy_set_header X-Forwarded-For $remote_addr;
-proxy_set_header X-Forwarded-Proto https;
+proxy_set_header X-Forwarded-Proto {{SITE_SCHEME}};
 proxy_read_timeout 150s;
 proxy_send_timeout 150s;
 location /auth/v1/ { set $auth auth:9999; rewrite ^/auth/v1/(.*)$ /$1 break; proxy_pass http://$auth; }

@@ -13,25 +13,7 @@ server {
  ssl_certificate /certs/fullchain.pem;
  ssl_certificate_key /certs/privkey.pem;
  ssl_protocols TLSv1.2 TLSv1.3;
- # 계정 관리 기능은 서버 안에서만 호출합니다.
- location ~* ^/+auth/+v1/+(admin|invite) { return 403; }
- include /etc/nginx/api.inc;
- location = / { return 302 /portal01/; }
- # 공개 키는 서버를 설치할 때 만들어지므로 여기서 알려 줍니다.
- location = /portal01/auth-config.json {
-  default_type application/json;
-  add_header Cache-Control no-store always;
-  return 200 '{"supabaseUrl":"{{SITE_ORIGIN}}","publishableKey":"${PORTAL_ANON_KEY}"}';
- }
- location /portal01/ {
-  root /srv/web;
-  charset utf-8;
-  add_header Cache-Control no-cache always;
-  add_header X-Content-Type-Options nosniff always;
-  add_header X-Frame-Options SAMEORIGIN always;
-  add_header Referrer-Policy strict-origin-when-cross-origin always;
- }
- error_page 404 /portal01/404.html;
+ include /etc/nginx/conf.d/site.inc;
 }
 # 컨테이너끼리만 쓰는 주소이며 밖으로 열지 않습니다.
 server {

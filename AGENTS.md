@@ -59,7 +59,7 @@ Drive `ChatGPT > Portal` 하위는 `01_계획`, `02_명세`, `03_설계(ADR)`, `
 
 ## 고객사 구축 키트
 
-SQL 파일을 추가·수정하면 `customer-kit/install-order.json`(새 단계일 때)과 `scripts/spec_catalog.py`를 맞추고 `node scripts/build_install_check.mjs`로 `customer-kit/install-check.sql`을 다시 만든다. 새 서버 함수·접속 주소·공개 HTML을 추가하면 `scripts/build_customer_kit.py`가 고객사 값으로 바꾸는지 확인한다. Docker 설치형(`customer-kit/docker`)은 같은 SQL과 서버 함수를 쓰므로 PostgreSQL 확장이나 Supabase 전용 기능을 새로 쓰지 않고, 바꾸면 `docker` 회귀 묶음을 실행한다. 고객사 설정과 백업은 커밋하지 않는다.
+SQL 파일을 추가·수정하면 `customer-kit/install-order.json`(새 단계일 때)과 `scripts/spec_catalog.py`를 맞추고 `node scripts/build_install_check.mjs`로 `customer-kit/install-check.sql`을 다시 만든다. 새 서버 함수·접속 주소·공개 HTML을 추가하면 `scripts/build_customer_kit.py`가 고객사 값으로 바꾸는지 확인한다. Docker 설치형(`customer-kit/docker`, PC용은 `customer-kit/docker-pc`)은 같은 SQL과 서버 함수를 쓰므로 PostgreSQL 확장이나 Supabase 전용 기능을 새로 쓰지 않고, 바꾸면 `docker` 회귀 묶음을 실행한다. 고객사 설정과 백업은 커밋하지 않는다.
 
 ## 검증
 
@@ -68,6 +68,6 @@ SQL 파일을 추가·수정하면 `customer-kit/install-order.json`(새 단계�
 - 회귀: `python scripts/regression.py --suite <이름>`. 이름은 unit, sql, browser-storage, browser-sharing, browser-excel, browser-editor, browser-portal, browser-studio, docker입니다. 새 테스트는 `scripts/regression.py`의 `SUITES`에 등록합니다.
 - 문서: `python scripts/design_inventory.py --check`, `python scripts/spec_catalog.py --check`, `python scripts/sync_manual.py --check`, `python scripts/check_design_docs.py --base origin/main --head HEAD`.
 - 구축 키트 SQL 검사(`sql` 묶음)는 PostgreSQL 서버 프로그램(`/usr/lib/postgresql/*/bin`)이 필요합니다.
-- Docker 설치형 검사(`docker` 묶음)는 실행 중인 Docker Engine 25 이상과 `openssl`이 필요합니다.
+- Docker 설치형 검사(`docker` 묶음)는 실행 중인 Docker Engine 25 이상, `openssl`, PowerShell(`pwsh` 또는 `PWSH_BIN`)이 필요합니다.
 - 외부 라이브러리를 바꾸면 `ci/vendor/package.json`과 잠금 파일을 함께 바꾸고 `python scripts/vendor_audit.py`를 실행합니다.
 - 설치형: `npm --prefix desktop ci`, `npm --prefix desktop test`, `npm --prefix desktop run stage` 후 `desktop/scripts/window-smoke.cjs`를 Electron으로 실행합니다.

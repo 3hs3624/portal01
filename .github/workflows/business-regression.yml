@@ -40,6 +40,7 @@ jobs:
         if: matrix.suite == 'docker'
         run: |
           docker pull -q node:24-bookworm-slim
+          docker pull -q axllent/mailpit:v1.35
           (cd customer-kit/docker/db && DB_BIND=127.0.0.1 POSTGRES_PASSWORD=x AUTH_DB_PASSWORD=x REST_DB_PASSWORD=x STORAGE_DB_PASSWORD=x SERVICE_ROLE_KEY=x docker compose pull -q db)
           (cd customer-kit/docker/ap && ANON_KEY=x SERVICE_ROLE_KEY=x JWT_SECRET=x DB_HOST=x AUTH_DB_PASSWORD=x REST_DB_PASSWORD=x STORAGE_DB_PASSWORD=x SMTP_HOST=x SMTP_FROM=x docker compose pull -q)
       - name: Run fixture suite

@@ -281,6 +281,15 @@ ISO/IEC 20000-1:2018 대응(참고): 모두 8.5.1.3 변경관리 활동의 증�
 - 첨부 파일 저장소가 없을 때 storage-api는 HTTP 400에 실제 코드 404를 담아 응답합니다. `portal-project-assets`가 두 형식을 모두 처리하도록 고쳤습니다.
 - 제한: AP와 DB는 각각 한 대이며 이중화와 시점 복구는 제공하지 않습니다. 화면의 저장소 이름은 `Supabase`로 남습니다.
 
+PC 한 대용(`target:"docker-pc"`)은 서버용 파일에 `customer-kit/docker-pc`를 더해 만듭니다.
+
+- Windows에서 `install.cmd` 하나로 설치합니다. 다시 실행해도 비밀값과 자료를 바꾸지 않습니다. AP와 DB 컨테이너는 서버용과 같습니다.
+- 주소는 `http://localhost:<포트>`이고 웹·메일함·DB 포트를 모두 `127.0.0.1`에만 엽니다. 로그인 메일은 Mailpit 컨테이너가 받아 다음 포트의 메일함에서 보여 주며 외부로 보내지 않습니다.
+- 로그인 화면은 서버 주소가 https가 아니면 거부합니다. 예외는 `http://localhost`이면서 화면과 서버의 출처가 같은 경우뿐입니다. 운영 포털의 동작은 같습니다.
+- GitHub Pages에 화면을 두고 PC의 API에 연결하는 방식은 쓰지 않습니다. 브라우저의 로컬 네트워크 접근 제한과 CORS 설정이 추가로 필요하고, 자료가 PC에 있어 다른 기기에서는 어차피 쓸 수 없습니다.
+
+검증: `customer_docker_pc.py`가 PowerShell 스크립트로 설치, 메일함 코드 로그인, 저장, 첨부, 재실행, 백업, 복원을 확인합니다. Linux의 PowerShell 7로 실행했으며 실제 Windows와 Docker Desktop은 미검증입니다.
+
 검증: `customer_docker.py`가 실제 컨테이너로 설치, 로그인, 저장, 첨부, 공유, 초대, 삭제, 로그 정리, 백업, 빈 서버 복원을 확인합니다. 한 장비에서 AP와 DB를 별도 Compose 프로젝트로 나눠 실행했으며, 물리적으로 분리된 두 서버는 미검증입니다.
 
 남은 범위: 백업 자동 예약과 암호화는 제공하지 않으며 고객사 환경에서 정합니다. 설치형 고객사판, 화면 상호·로고 변경, `/portal01/` 외 경로는 지원하지 않습니다. 검증: `customer_kit.py`, `customer_install_sql.mjs`, `customer_backup.mjs`, `customer_kit_site.py`. 실제 Supabase 새 프로젝트 설치는 미검증입니다.
