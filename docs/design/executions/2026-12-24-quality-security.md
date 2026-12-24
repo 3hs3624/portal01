@@ -17,7 +17,7 @@
 
 ## 실행 결과 (로컬 Linux)
 
-- `scripts/regression.py` 8 suite·68 명령: 로컬 결과와 CI 링크는 아래 후속 행.
+- `scripts/regression.py` 8 suite·68 명령: 로컬 68/68 통과. CI·병합·배포 결과는 후속 기록에 추가합니다.
 - `scripts/vendor_audit.py`: 6개 파일 일치, 차단 대상 취약점 0건. 참고로 남은 항목은 KaTeX 0.16.22(낮음)와 ExcelJS의 `unzipper`·`uuid`(브라우저 파일에 해당 기능이 없거나 쓰지 않음)입니다.
 - `desktop`: `npm test` 4/4, `window-smoke.cjs` PASS 4줄.
 
