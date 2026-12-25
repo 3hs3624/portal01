@@ -457,7 +457,7 @@
   "office_files": {
     "date_kst": "2026-12-25",
     "format": "회사 기준양식 A형 Word·Excel 파일(함초롬바탕, Google 형식으로 변환하지 않음)",
-    "number_rule": "COM-STD-001, MTH-STD-101 부록 1. 사업 코드 PTL. 규칙에 맞는 번호가 없는 문서는 비움",
+    "number_rule": "COM-STD-001, MTH-STD-101 부록 1. 앞 코드 3HS-PTL(2026-12-25 사용자 결정). 규칙에 맞는 번호가 없는 문서는 비움",
     "google_docs": "all_files의 기존 Google 문서는 삭제하지 않고 그대로 둠",
     "files": [
       {
