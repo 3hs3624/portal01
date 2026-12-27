@@ -74,5 +74,21 @@
         "sha256": "bb2664f6382c997ba0ab11c08b44618b9b21ef3d8b363c0b10e07e377e682d95"
       }
     ]
+  },
+  "install_manual": {
+    "version": "v0.10",
+    "date_kst": "2026-12-27",
+    "location": "내 드라이브 > Claude > Portal(Tool)",
+    "source": "docs/manual/install-guide.md",
+    "format": "회사 기준양식 A형 Word 파일",
+    "office_files": [
+      {
+        "title": "3HS-PTL_ES801-06_포털_설치_매뉴얼_v0.10.docx",
+        "file_id": "14kQBz-G9OAzJea8rVyuazBT_h2ajaNTG",
+        "url": "https://drive.google.com/file/d/14kQBz-G9OAzJea8rVyuazBT_h2ajaNTG/view",
+        "parent_folder": "1Yk7OBLZry5HrkydkbevMDdcctzzCzzDn",
+        "sha256": "d0ffbadaeb0db220284a7c52e1704b197a5871386c9866a1c480e1ef968cdd6e"
+      }
+    ]
   }
 }

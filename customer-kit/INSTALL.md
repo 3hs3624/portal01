@@ -41,9 +41,9 @@ supabase functions deploy portal-project-assets --project-ref {{PROJECT_REF}} --
 
 ## 4. 로그인 메일 설정
 
-1. Authentication > URL Configuration에서 Site URL과 Redirect URLs를 모두 `{{SITE_URL}}`로 지정합니다.
+1. 고객사 SMTP를 먼저 연결합니다. 기본 메일은 Supabase 프로젝트 팀원에게만, 시간당 2통까지만 발송됩니다. 2026-06-03 이후 만든 무료 프로젝트는 SMTP를 연결하기 전에는 메일 템플릿을 고칠 수 없습니다. [공식 안내](https://supabase.com/docs/guides/auth/auth-smtp)
 2. Authentication의 메일 템플릿에서 **Magic link or OTP**와 **Confirm sign up**에 `{{ .Token }}`을 넣습니다. 포털은 메일의 숫자 코드로 로그인합니다.
-3. 고객사 SMTP를 연결합니다. 기본 메일은 Supabase 프로젝트 팀원에게만, 시간당 2통까지만 발송됩니다. [공식 안내](https://supabase.com/docs/guides/auth/auth-smtp)
+3. Authentication > URL Configuration에서 Site URL과 Redirect URLs를 모두 `{{SITE_URL}}`로 지정합니다.
 4. 새 계정의 직접 가입(Allow new users to sign up)은 끕니다. 사용자는 관리자가 초대합니다.
 
 **확인**: 저장한 주소의 끝에 `/portal01/`이 있습니다.

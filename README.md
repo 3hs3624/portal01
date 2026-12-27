@@ -6,6 +6,7 @@ Write Studio, Project Management, Insight BI를 제공하는 포털입니다.
 - [UI·코드 인벤토리](docs/design/ui-inventory.md): 화면 컨트롤과 블록 메뉴의 코드 기반 목록.
 - [설계 변경 이력](docs/design/CHANGELOG.md): 기능 변경과 설계서 반영 기록.
 - [공통 저장소 관리](STORAGE-MANAGEMENT.md), [항목 공유](ITEM-SHARING.md), [사용자 관리](USER-MANAGEMENT.md).
+- [포털 설치 매뉴얼](docs/manual/install-guide.md): 기존 환경(Supabase + GitHub Pages 또는 웹 서버), PC Docker, 서버 Docker 설치를 처음부터 따라 하는 안내.
 - [고객사 구축 키트](customer-kit/README.md): 새 고객사 환경의 설치 파일·확인 SQL·서버 백업. Supabase 클라우드용과 Docker 자체 서버용(AP 서버 + 표준 PostgreSQL).
 - [설치형 현재 설계](docs/design/desktop.md): 개발 빌드 범위와 정식 설치형까지 남은 항목.
 
