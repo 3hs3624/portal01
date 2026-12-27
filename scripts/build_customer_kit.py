@@ -116,6 +116,8 @@ def build_docker(c,destination,sha,dirty):
  write(sql/'first-admin.sql',(KIT/'first-admin.sql').read_text(encoding='utf-8').replace('Authentication > Users의 계정 생성','create-user.sh의 계정 생성').replace('Authentication > Users에 % 계정','% 계정'))
  for s in steps():
   text=(ROOT/s['file']).read_text(encoding='utf-8');write(sql/'steps'/(s['id']+'.sql'),docker_sql(text) if 'pg_cron' in text else text)
+ # Only these steps may be applied to an installed server: running them again changes no data.
+ write(sql/'rerun.txt',''.join(s['id']+'\n' for s in steps() if s.get('rerun')))
  write(destination/'db/tools/backup.mjs',(KIT/'backup.mjs').read_bytes())
  return finish(destination,c,origin,sha,dirty)
 
