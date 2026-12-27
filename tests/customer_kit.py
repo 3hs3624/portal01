@@ -54,6 +54,7 @@ for name,data in text.items():
  assert not re.search(r'\{\{[A-Z_]+\}\}',data),name
  if name.startswith('db/sql'):assert 'cron.' not in data and 'pg_cron' not in data,name
 assert 'image: postgres:17-bookworm' in text['db/compose.yml'] and 'supabase/postgres' not in text['db/compose.yml']
+assert (d/'db/sql/rerun.txt').read_text().split()==['14-config-bundle'] and (d/'db/sql/steps/14-config-bundle.sql').is_file()
 assert not list(d.rglob('.env')) and not (d/'db/tls').exists()
 hosted=kit.install_sql().splitlines();assert set(hosted)-set(text['db/sql/install.sql'].splitlines())=={l for l in hosted if 'pg_cron' in l or 'cron.schedule' in l or l.startswith('-- Cron wakes')}
 for name in kit.FUNCTIONS:assert text['ap/functions/'+name+'/handler.mjs']==(ROOT/'supabase/functions'/name/'handler.mjs').read_text()

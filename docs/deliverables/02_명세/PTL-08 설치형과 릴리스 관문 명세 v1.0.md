@@ -191,6 +191,7 @@ GitHub Actions의 pages:write 토큰으로 Pages source를 legacy에서 workflow
 - 사용 중인 서버에는 설치와 복원이 거부됩니다.
 - Docker 자체 서버용은 AP 서버와 표준 PostgreSQL DB 서버로 나뉘고, 같은 설치 확인·백업·복원 기준을 만족하며, 밖에서 계정 관리 API와 암호화하지 않은 DB 접속이 거부됩니다.
 - PC 한 대용은 `install.cmd` 하나로 설치되고, 도메인·메일 서버 없이 로그인되며, 모든 포트가 그 PC에서만 열립니다.
+- PC 한 대용의 새 버전을 다른 폴더에서 `install.cmd`로 실행하면 계정·문서·첨부가 유지되고, DB를 바꾸기 전에 백업이 남습니다.
 
 실제 Supabase 새 프로젝트에서의 설치와 메일 로그인은 아직 확인하지 않았습니다. 상세는 `docs/design/common.md`의 같은 제목 절에 있습니다.
 

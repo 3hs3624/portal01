@@ -120,7 +120,7 @@ docker compose run --rm tools restore /backup/<백업 폴더> --confirm {{SITE_H
 1. 먼저 백업합니다.
 2. 새 키트에 기존 `ap/.env`, `ap/db-ca.crt`, `ap/certs`, `db/.env`, `db/tls`, `db/tools-ca.pem`을 복사합니다. `setup.sh`는 다시 실행하지 않습니다.
 3. DB 서버에서 `docker compose up -d --wait`와 `sh install.sh`를 실행합니다.
-4. `없음`이나 `내용 다름`이 나오면 `조치`에 적힌 번호의 파일을 `db/sql/steps`에서 찾아, 변경 안내에 다시 실행해도 된다고 적힌 것만 번호 순서대로 적용합니다.
+4. `없음`이나 `내용 다름`이 나오면 `조치`에 적힌 번호의 파일을 `db/sql/steps`에서 찾아, `db/sql/rerun.txt`에 있는 것만 번호 순서대로 적용합니다. 다시 실행해도 자료가 바뀌지 않는 단계의 목록입니다. 예: `docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres < sql/steps/14-config-bundle.sql`
 5. AP 서버에서 `docker compose up -d --wait --force-recreate`를 실행합니다.
 
 PostgreSQL의 주 버전(17 → 18)은 이미지 이름만 바꾸면 시작되지 않습니다. 백업한 뒤 새 버전 서버에 복원합니다.
