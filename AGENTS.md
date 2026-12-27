@@ -57,7 +57,7 @@ Drive `ChatGPT > Portal` 하위는 `01_계획`, `02_명세`, `03_설계(ADR)`, `
 
 포털의 매뉴얼 위키 원문은 `manual-content.json`, 읽기용 사본은 `docs/manual/README.md`다. 사용자 동작·문구·절차·권한·제약을 바꾸면 관련 안내도 같은 작업에서 갱신한다. `python scripts/sync_manual.py`와 `--check`로 사본/ID/관련 문서 링크를 확인한다. `tests/manual_wiki.py`는 browser-editor 회귀 묶음에 포함된다. Google Drive 사용자 매뉴얼의 기존 발행ID/위치는 `docs/manual/drive-publication.json`에서 확인해 갱신하고 중복 생성하지 않는다. 설계서·인수 기준을 사용자 매뉴얼이나 실제 실행 결과와 혼동하지 않는다.
 
-Google Drive에 새로 만들거나 갱신하는 매뉴얼·산출물은 회사 기준양식(A형)으로 만든 실제 Office 파일(docx·xlsx·pptx)로 올린다(2026-12-24 사용자 지시). Google 문서 형식으로 변환하지 않고 글꼴은 양식의 함초롬바탕을 유지한다. 양식은 Drive `체계 수립 > 90_기준양식`에 있으며, 원본은 수정하지 않고 복사해 쓴다. 문서번호·버전·파일명은 `체계 수립`의 COM-STD-001과 MTH-STD-101 부록 1을 따른다. 사업 코드는 `PTL`이고 파일명은 `<문서번호>_<문서명>_v<버전>`, 승인 전 버전은 v0.x다. 규칙에 맞는 번호가 없으면 비워 두고, 승인자는 비워도 된다. 발행한 파일 ID는 `docs/manual/drive-publication.json`과 `docs/deliverables/drive-publication.json`의 `office_files`에 있다. `Claude > Portal(Tool)`의 기존 Google 문서와 이전 버전은 `99_이전자료`에 보관하고 지우지 않는다. `ChatGPT > Portal`의 기존 문서는 옮기거나 지우지 않는다(2026-12-25 사용자 지시).
+Google Drive에 새로 만들거나 갱신하는 매뉴얼·산출물은 회사 기준양식(A형)으로 만든 실제 Office 파일(docx·xlsx·pptx)로 올린다(2026-12-24 사용자 지시). Google 문서 형식으로 변환하지 않고 글꼴은 양식의 함초롬바탕을 유지한다. 양식은 Drive `체계 수립 > 90_기준양식`에 있으며, 원본은 수정하지 않고 복사해 쓴다. 문서번호·버전·파일명은 `체계 수립`의 COM-STD-001과 MTH-STD-101 부록 1을 따른다. 문서번호의 앞 코드는 `3HS-PTL`이고(2026-12-25 사용자 결정, 예: `3HS-PTL_ES801-01`) 파일명은 `<문서번호>_<문서명>_v<버전>`, 승인 전 버전은 v0.x다. 규칙에 맞는 번호가 없으면 비워 두고, 승인자는 비워도 된다. 발행한 파일 ID는 `docs/manual/drive-publication.json`과 `docs/deliverables/drive-publication.json`의 `office_files`에 있다. `Claude > Portal(Tool)`의 기존 Google 문서와 이전 버전은 `99_이전자료`에 보관하고 지우지 않는다. `ChatGPT > Portal`의 기존 문서는 옮기거나 지우지 않는다(2026-12-25 사용자 지시).
 
 ## 고객사 구축 키트
 
